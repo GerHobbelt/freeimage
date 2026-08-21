@@ -154,7 +154,7 @@ as opposed to a live git worktree) doesn't hit the same thing.
    -DUSE_SYSTEM_LIBTIFF=ON -DUSE_SYSTEM_LIBWEBP=ON -DUSE_SYSTEM_LIBRAW=ON
    -DUSE_SYSTEM_LIBOPENEXR=ON -DUSE_SYSTEM_LIBHEIF=ON
    -DFREEIMAGE_WITH_LIBJPEGXL=OFF -DFREEIMAGE_WITH_PYTHON_BINDINGS=OFF`
-   plus the three patches in `patches/`, against Debian's own libjpeg-dev,
+   plus the patches in `patches/`, against Debian's own libjpeg-dev,
    libpng-dev, libtiff-dev, libwebp-dev, libopenexr-dev, libraw-dev,
    libheif-dev. Confirmed with a standalone test program dynamically
    linked against the result, run via `LD_LIBRARY_PATH`: it reports
@@ -220,26 +220,35 @@ Debian ships a local patch meanwhile.
 
 ## Open items, roughly in priority order
 
-1. **FreeImagePlus (the C++ wrapper) is not built by FreeImageRe's CMake
-   at all.** There is no `Wrapper/` directory in the fork's source tree —
-   it appears to have been dropped, not just left out of `CMakeLists.txt`.
-   This affects 3 of the current 5 binary packages
+1. **FreeImagePlus (the C++ wrapper) — RESOLVED, carry it forward, don't
+   wait on upstream.** See `PORTING_NOTES-FreeImagePlus.md` for the full
+   writeup. Short version: took the old FreeImage 3.18
+   `Wrapper/FreeImagePlus/` source, applied purely mechanical type
+   renames (`BOOL`→`FIBOOL`, `BYTE`→`uint8_t`, `WORD`→`uint16_t`,
+   `DWORD`→`uint32_t`, `RGBQUAD`→`FIRGBA8`, etc. — all byte-identical
+   underlying types, matching FreeImageRe's own renames), ported the one
+   real casualty (`fipImage::getHistogram()`, a thin wrapper over the now-
+   removed `FreeImage_GetHistogram` — see item 2 below), and wrote a small
+   `Wrapper/FreeImagePlus/CMakeLists.txt` from scratch (upstream has none
+   — the whole `Wrapper/` directory is gone, not just unwired). **Built
+   `libFreeImagePlus.so` successfully as part of FreeImageRe's own CMake
+   tree, and ran an end-to-end test**: `fipImage::load()` on a real PNG,
+   pixel access, byte order all correct and matching the current package.
+   The whole port was ~20 minutes of work, all but ~10 lines of it
+   mechanical. The ported tree is in `FreeImagePlus-ported/`.
+   Remaining before this ships: fold it into the orig tarball assembly as
+   a second component (documented in copyright as Debian-added, sourced
+   from FreeImage 3.18), double-check the `getHistogram()` bin math
+   against a real multi-pixel image, and — optional, not blocking — send
+   the port upstream as a courtesy PR once it's shipped, since
+   FreeImageRe dropping the wrapper reads like a deliberate restructure
+   (their energy is visibly going into the Python bindings instead) with
+   no sign it's coming back on any useful timeline.
+   This also affects 3 of the current 5 binary packages
    (`libfreeimageplus3`, `libfreeimageplus-dev`, `libfreeimageplus-doc`),
    and at least one live reverse-dependency needs it specifically
    (`photoqt` build-depends on `libfreeimageplus-dev`, per the `dak rm`
-   dry-run pasted into the bug). Three options, needing a decision before
-   going further:
-   a. Drop the freeimageplus packages, and separately notify/help the
-      photoqt maintainer migrate to the plain C API or another library.
-   b. Carry the FreeImagePlus wrapper source forward from the *old*
-      FreeImage 3.18 tree (`Wrapper/FreeImagePlus/`) as a second orig
-      component, built with a small CMakeLists.txt of our own (the API
-      should still be source/binary compatible against FreeImageRe's
-      headers/lib, but this is unverified) — a "hybrid" source package.
-   c. Ask/patch upstream FreeImageRe to bring the wrapper back. Given how
-      responsive/active the project has been in 2026 (per the July PR),
-      this may be realistic, but is not something to block the Debian
-      side on.
+   dry-run pasted into the bug) — this port removes that blocker.
 2. **ABI/SONAME — DONE, see the "ABI comparison" section above for the
    full result.** `add_library(FreeImage SHARED)` in
    `Source/CMakeLists.txt` sets no `OUTPUT_NAME`/`VERSION`/`SOVERSION`, so

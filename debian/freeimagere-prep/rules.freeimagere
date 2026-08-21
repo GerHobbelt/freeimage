@@ -5,12 +5,13 @@
 # NOT wired in yet -- see debian/freeimagere-prep/NEXT_STEPS.md.
 #
 # This is the cmake invocation actually verified (2026-08-21) to configure,
-# compile and link libFreeImage.so against Debian sid/forky's system
-# libraries, with `patches/*.patch` applied, and to survive linking a test
-# program with -Wl,-z,now (i.e. it would survive Debian's default
-# hardening=+all bindnow). It does NOT yet build FreeImagePlus (see
-# NEXT_STEPS.md item 1) -- dh_auto_install/dh_missing will need adjusting
-# once/if that's resolved, and this rules file will need an
+# compile and link libFreeImage.so (and, with FreeImagePlus-ported/ merged
+# into the source tree at Wrapper/FreeImagePlus/ and the one-line
+# add_subdirectory() added to the top-level CMakeLists.txt --
+# see PORTING_NOTES-FreeImagePlus.md -- libFreeImagePlus.so too) against
+# Debian sid/forky's system libraries, with `patches/*.patch` applied, and
+# to survive linking a test program with -Wl,-z,now (i.e. it would survive
+# Debian's default hardening=+all bindnow). Still needs an
 # override_dh_auto_install to strip the CMake package-config junk installed
 # under lib/cmake/FreeImageRe, if any (check `dh_missing --list-missing`).
 

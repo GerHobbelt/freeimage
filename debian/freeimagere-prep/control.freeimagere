@@ -2,12 +2,11 @@
 # NOT wired in yet -- see debian/freeimagere-prep/NEXT_STEPS.md.
 #
 # Binary packages libfreeimageplus3 / libfreeimageplus-dev / libfreeimageplus-doc
-# are kept below for continuity but are currently ASPIRATIONAL: FreeImageRe's
-# CMake build does not build the FreeImagePlus C++ wrapper at all yet
-# (see NEXT_STEPS.md item 1). Until that's resolved, drop these three
-# stanzas and the affected .install files, and note the feature loss
-# (affects at least the photoqt reverse dependency) in d/changelog and the
-# transition bug.
+# depend on the FreeImagePlus port in ../FreeImagePlus-ported/ (FreeImageRe's
+# own CMake build has no equivalent at all -- see NEXT_STEPS.md item 1 /
+# PORTING_NOTES-FreeImagePlus.md). That port is verified to build and run
+# correctly; it still needs folding into the actual orig tarball assembly
+# before these three stanzas are anything but draft text.
 
 Source: freeimage
 Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>
@@ -94,7 +93,7 @@ Description: Support library for graphics image formats (library)
  .
  This package contains the FreeImage library.
 
-# --- ASPIRATIONAL below this line, see header comment ---
+# --- FreeImagePlus packages below, built from ../FreeImagePlus-ported/, see header comment ---
 
 Package: libfreeimageplus-dev
 Architecture: any
