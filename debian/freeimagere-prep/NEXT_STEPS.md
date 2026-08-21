@@ -1,0 +1,228 @@
+# FreeImageRe transition: verified findings and open items
+
+Evidence gathered 2026-08-21 by actually cloning
+https://github.com/agruzdev/FreeImageRe (git HEAD `97e3a99`, "Merge pull
+request #84 from apteryks/cmake-system-libs", merged 2026-07-01 — just
+after the `v4.2.0` tag, `FREEIMAGERE_PATCH_VERSION` says 4.2.1) and
+building it against Debian sid/forky's system libraries. This is not a
+simulation — every claim below with "verified" was actually run in this
+environment (cmake 4.3.4, gcc 16.2.0).
+
+## Bug thread summary (https://bugs.debian.org/1121912)
+
+- Filed 2025-12-04 by Emilio Pozuelo Monfort: freeimage is dead upstream
+  (last release 2018, upstream maintainer's email bounces per #1082375),
+  "many open security issues" per the security tracker, RC-severity to
+  drop it from testing/unstable.
+- ~20 reverse dependencies identified (apriltag, colmap, deepin-album,
+  deepin-image-viewer, forge, gl-image-display, libkysdk-applications,
+  mrcal, ogre-1.9/1.12, opencascade, perceptualdiff, photoqt, posterazor,
+  ruby-image-science, imv, kew, dtkgui, xtrkcad, med-imaging-dev,
+  science-imageanalysis-dev). Since then: ogre-1.12/ogre-14 dropped the
+  freeimage build-dep entirely; opencascade did the same (uploaded
+  2026-02-01, "Build without freeimage").
+- 2025-12-13 Tobias Frost proposes FreeImageRe as a fork that "might be
+  able to close the gap", noting an open MR there targeting some CVEs, and
+  offers science-team help.
+- 2026-01-17 **you** (Anton Gladky, gladk@debian.org) replied: "I will try
+  to have a look and maybe upload to experimental the proposed fork." No
+  further action from you is recorded in the bug since. Andreas Metzler
+  asked in April if you needed help; no reply visible.
+- 2026-05-19 bug forwarded upstream to the FreeImageRe repo.
+- 2026-06-18 bug retitled to "freeimage: open security issues" (dropped
+  "dead upstream" framing).
+- No specific CVE list was ever posted to the bug itself; it points at
+  https://security-tracker.debian.org/tracker/source-package/freeimage.
+  FreeImageRe's own changelog (`FreeImage-Whatsnew.txt`) claims fixes for
+  CVE-2021-33367, CVE-2023-47992..47997 (v0.3) and "multiple CVEs in TIFF,
+  RAS, ICO, HDR, PSD, XBM, EXR, JXR plugins" (v4.0.0, unspecified).
+  **Not independently verified against the security tracker's current
+  list** — do that before citing "fixes all known CVEs" anywhere.
+
+## What's proven to work
+
+1. **The core plan is sound.** FreeImageRe's own README states the shared
+   library "is binary compatible with FreeImage 3.18 and can replace it."
+   Its CMakeLists.txt gained proper `USE_SYSTEM_<LIB>` / `USE_SYSTEM_LIBS`
+   switches for zlib, libjpeg, libpng, libtiff, libwebp, libraw, OpenEXR
+   and libheif in a PR merged 2026-07-01 (by GitHub user `apteryks`, a
+   known Guix packager) — i.e. upstream is *already* actively working on
+   distro-friendliness, very recently.
+2. **`libFreeImage.so` builds successfully** with:
+   `cmake -DUSE_SYSTEM_ZLIB=ON -DUSE_SYSTEM_LIBJPEG=ON -DUSE_SYSTEM_LIBPNG=ON
+   -DUSE_SYSTEM_LIBTIFF=ON -DUSE_SYSTEM_LIBWEBP=ON -DUSE_SYSTEM_LIBRAW=ON
+   -DUSE_SYSTEM_LIBOPENEXR=ON -DUSE_SYSTEM_LIBHEIF=ON
+   -DFREEIMAGE_WITH_LIBJPEGXL=OFF -DFREEIMAGE_WITH_PYTHON_BINDINGS=OFF`
+   plus the three patches in `patches/`, against Debian's own libjpeg-dev,
+   libpng-dev, libtiff-dev, libwebp-dev, libopenexr-dev, libraw-dev,
+   libheif-dev. Confirmed with a standalone test program dynamically
+   linked against the result, run via `LD_LIBRARY_PATH`: it reports
+   version `4.2.1`, enumerates 37 registered formats (BMP, ICO, JPEG, JNG,
+   KOALA, IFF, MNG, PBM/PGM/PPM(+RAW), PCD, PCX, PNG, RAS, TARGA, WBMP,
+   PSD, CUT, XBM, XPM, DDS, GIF, HDR, G3, SGI, EXR, J2K, JP2, PFM, PICT,
+   RAW, WebP, JPEG-XR).
+3. **Test program links successfully with `-Wl,-z,now`**, i.e. it would
+   survive Debian's default `hardening=+all` (bindnow) — this matters
+   because it's exactly what exposed finding #C below.
+4. Yato (agruzdev's own header-only utility library, Apache-2.0, MIT-
+   compatible, no copyleft concerns) built fine via its `ExternalProject`
+   path for this test. For a real package it must be vendored into the
+   orig tarball instead of fetched at build time (item 6 below) since it
+   has no Debian package of its own.
+5. Two of three legacy Debian patches for private-libtiff-header usage
+   (originally `Disable-vendored-dependencies.patch`) port over to
+   FreeImageRe's refactored source tree almost mechanically — same three
+   files affected (`Source/Plugins/PluginG3.cpp`, `Source/Plugins/XTIFF.cpp`
+   /formerly `Source/Metadata/XTIFF.cpp`/, plus `FreeImage.h`), same root
+   cause (`tiffiop.h`/`transupp.h` are private headers Debian's
+   libtiff-dev/libjpeg-dev don't ship). See `patches/disable-private-tiff-api-usage.patch`,
+   verified to compile.
+   `Fix-compatibility-with-system-libpng.patch` and
+   `Use-system-jpeg_read_icc_profile.patch` (the two other structural
+   patches on the current package) are **no longer needed**: FreeImageRe's
+   `PluginPNG.cpp`/`PluginJPEG.cpp` already compiled cleanly against sid's
+   libpng 1.6.58 / libjpeg-turbo without them (upstream already modernized
+   past what those patches worked around).
+
+## Bugs found in FreeImageRe's brand-new system-libs support (2026-07-01 PR)
+
+These are genuine upstream bugs, not packaging-only workarounds — worth
+reporting to https://github.com/agruzdev/FreeImageRe regardless of whether
+Debian ships a local patch meanwhile.
+
+- **A. `cmake/dependency.tiff.cmake` typo**: defines the alias target as
+  `libTIFF` (lowercase `l`) but `Source/CMakeLists.txt` links against
+  `LibTIFF` (capital `L`). CMake target names are case-sensitive; this
+  makes `USE_SYSTEM_LIBTIFF=ON` fail at link time with
+  `cannot find -lLibTIFF`. Fixed in `patches/fix-libtiff-alias-typo.patch`.
+- **B. `cmake/dependency.webp.cmake` incomplete pkg-config module list**:
+  only pulls in `libwebp`, but `PluginWebP.cpp` also calls the `WebPMux*`
+  API from the separate `libwebpmux` pkg-config module. The resulting
+  `libFreeImage.so` builds "successfully" (Linux allows unresolved
+  symbols in a `.so` by default) but fails to link against with
+  `-Wl,-z,now`/bindnow, and would `dlopen`/crash-on-call in the field.
+  **This is the kind of bug that would only surface after upload**, when
+  something built with Debian's default hardening actually calls a
+  WebP-with-metadata code path. Fixed in `patches/fix-libwebpmux-linking.patch`.
+- **C. HEIF support silently doesn't register at runtime.** `PluginHEIF.cpp`
+  compiles fine and `CreatePluginHEIF` is present as an exported symbol,
+  but `ldd libFreeImage.so` shows **no dependency on `libheif.so` at all**,
+  and the test program's `FreeImage_GetFIFCount()`/format list did not
+  include HEIF. There's a `LibHeif` C++ wrapper class in the object
+  (`LibHeif::GetInstance()`) suggesting HEIF may be loaded lazily via
+  `dlopen` at runtime rather than linked normally (matching the
+  changelog's "2-level dependencies info reporting" note in v4.0.0), which
+  would explain both observations if the runtime `dlopen` silently fails
+  in this environment. **Not root-caused** — needs actual runtime
+  debugging (strace the dlopen, check `GetHeifDependencyInfo()`) before
+  relying on HEIF support in the packaged library.
+
+## Open items, roughly in priority order
+
+1. **FreeImagePlus (the C++ wrapper) is not built by FreeImageRe's CMake
+   at all.** There is no `Wrapper/` directory in the fork's source tree —
+   it appears to have been dropped, not just left out of `CMakeLists.txt`.
+   This affects 3 of the current 5 binary packages
+   (`libfreeimageplus3`, `libfreeimageplus-dev`, `libfreeimageplus-doc`),
+   and at least one live reverse-dependency needs it specifically
+   (`photoqt` build-depends on `libfreeimageplus-dev`, per the `dak rm`
+   dry-run pasted into the bug). Three options, needing a decision before
+   going further:
+   a. Drop the freeimageplus packages, and separately notify/help the
+      photoqt maintainer migrate to the plain C API or another library.
+   b. Carry the FreeImagePlus wrapper source forward from the *old*
+      FreeImage 3.18 tree (`Wrapper/FreeImagePlus/`) as a second orig
+      component, built with a small CMakeLists.txt of our own (the API
+      should still be source/binary compatible against FreeImageRe's
+      headers/lib, but this is unverified) — a "hybrid" source package.
+   c. Ask/patch upstream FreeImageRe to bring the wrapper back. Given how
+      responsive/active the project has been in 2026 (per the July PR),
+      this may be realistic, but is not something to block the Debian
+      side on.
+2. **ABI/SONAME**: `add_library(FreeImage SHARED)` in
+   `Source/CMakeLists.txt` sets no `OUTPUT_NAME`/`VERSION`/`SOVERSION`, so
+   as-is it installs as `libFreeImage.so` with *no* `.so.N` at all —
+   nothing like the current `libfreeimage.so.3.18.0 -> .so.3 -> .so`
+   scheme reverse-deps link against. Before deciding whether to keep
+   package names `libfreeimage3`/`libfreeimageplus3` (implying ABI compat)
+   or bump to new names (implying an explicit transition), both:
+   - add a small patch setting `OUTPUT_NAME "freeimage" VERSION ...
+     SOVERSION 3` (and the FreeImagePlus equivalent, once it exists), and
+   - actually run `abidiff` between the resulting `.so` and the
+     `libfreeimage.so.3` currently shipped in sid, on a real build with
+     JPEG-XL/HEIF/etc. matched to the current package's feature set.
+   Do not take the README's "binary compatible" claim as a substitute for
+   this check for a package with ~15 live reverse-dependencies.
+3. **No `USE_SYSTEM_LIBOPENJPEG` switch exists** in
+   `cmake/dependency.openjpeg.cmake` (unlike png/tiff/webp/raw/jpeg/zlib/
+   heif/yato, which all gained one in the July PR). Needed to keep JP2/J2K
+   support without an unacceptable network fetch at build time. This is a
+   small, mechanical patch (copy the pattern from
+   `dependency.png.cmake`, target `openjp2` via `pkg_check_modules(... 
+   libopenjp2)` since Debian ships `.pc` for it) — not yet written.
+   `FREEIMAGE_WITH_LIBJPEGXL` has the same problem but is a much bigger
+   lift (its own `ExternalProject` unconditionally builds `brotli`,
+   `highway`, `lcms2` from source too) — recommend just disabling it
+   (`-DFREEIMAGE_WITH_LIBJPEGXL=OFF`, as done in the verified build above)
+   for a first upload and following up with upstream separately, since
+   JPEG-XL is a new format the current package doesn't support anyway (no
+   regression).
+4. **LibJXR**: FreeImageRe vendors its own copy under `3rdParty/LibJXR`
+   (small, self-contained, no network fetch, Microsoft's permissive "JPEG
+   XR Device Porting Kit" license — see `3rdParty/LibJXR/LICENCE`).
+   The *current* freeimage package instead strips the equivalent
+   `Source/LibJXR` via `Files-Excluded` and links Debian's own
+   `libjxr-dev` package (see the historical `Use-system-dependencies.patch`
+   for the exact include-path/`-ljxrglue` adjustments). Decide: keep
+   FreeImageRe's embedded copy (simpler, one new copyright stanza +
+   probably a lintian override for the embedded-code-copy warning) or
+   port the old system-libjxr patch (matches existing Debian practice,
+   more work, drops one embedded copy). Leaning towards keeping the
+   embedded copy for a first upload given its small size and permissive
+   license, revisit later.
+5. **HEIF runtime registration** — see bug C above. Root-cause before
+   advertising HEIF/HEIC support in the package description.
+6. **Yato must be vendored, not fetched.** No Debian package provides it.
+   `USE_SYSTEM_YATO=ON` requires a CMake package config Debian doesn't
+   have; the network-fetch path is obviously unacceptable for a real
+   build. Practical options: (a) add a small local `YatoConfig.cmake` /
+   patch `dependency.yato.cmake` to point at a vendored copy shipped in
+   the orig tarball (e.g. as a second orig component `+dfsg-yato`, pinned
+   to the same commit upstream's `ExternalProject_Add` currently fetches:
+   `4920cfc8cf8fa2c4879f3b7679b2a1aa6092bae4`), documented in
+   `debian/copyright` (Apache-2.0, no issue); or (b) pester upstream to
+   tag proper Yato releases and get it packaged separately in Debian
+   first. (a) is the pragmatic short-term choice.
+7. **Full CVE audit against the security tracker** — cross-check
+   https://security-tracker.debian.org/tracker/source-package/freeimage's
+   current CVE list against FreeImageRe's actual fix commits (not just
+   its changelog's self-reported claims) before writing the changelog
+   entry that closes this bug.
+8. **debian/copyright needs a full re-audit**, not just a header-note
+   update: the fork reorganized `Source/FreeImage/*.cpp` into
+   `Source/Plugins/*.cpp`, added new files (HEIF plugin, JXR 3rdParty
+   tree, Yato once vendored), and the existing per-file copyright
+   breakdown in the current `debian/copyright` is written against the old
+   layout. Do this with a real diff-against-upstream pass, not by hand.
+9. **First target is experimental**, matching what was already said in
+   the bug (2026-01-17) and matching Debian practice for a source-package
+   upstream swap with this many reverse-dependencies. Don't go straight
+   to unstable.
+10. **Version/package naming**: even if item 2's ABI check comes back
+    compatible, consider whether `Standards-Version`/changelog should
+    describe this explicitly as a fork transition (e.g.
+    `4.2.1+dfsg1-1~exp1`) rather than silently continuing the `3.18.0+ds2`
+    version series, since the fork's own versioning restarted at 4.0 "as
+    next step after FreeImage 3.18" (their words, `FreeImage-Whatsnew.txt`).
+
+## Files in this directory
+
+- `patches/*.patch` — the three verified structural patches, DEP-3
+  headers, confirmed to apply cleanly (`patch -p1 --dry-run`) against a
+  fresh `git clone https://github.com/agruzdev/FreeImageRe`.
+- `control.freeimagere`, `rules.freeimagere`, `watch.freeimagere` — draft
+  replacements for `debian/control`, `debian/rules`, `debian/watch`.
+- This file.
+
+None of this has been wired into the actual `debian/` build in this
+branch — see `README.md` for why.

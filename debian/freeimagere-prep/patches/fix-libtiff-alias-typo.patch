@@ -1,0 +1,23 @@
+Description: Fix typo'd CMake alias target name for system LibTIFF
+ dependency.tiff.cmake defines the imported target as "libTIFF" (lowercase
+ l) when USE_SYSTEM_LIBTIFF/USE_SYSTEM_LIBS is used, but Source/CMakeLists.txt
+ links against "LibTIFF" (capital L). CMake target names are case-sensitive,
+ so the system-libtiff path currently fails at link time with
+ "cannot find -lLibTIFF" once dependents try to use it.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: https://github.com/agruzdev/FreeImageRe (not yet reported upstream)
+Last-Update: 2026-08-21
+--- 
+diff --git a/cmake/dependency.tiff.cmake b/cmake/dependency.tiff.cmake
+index 80ce3f2..b3c26ee 100644
+--- a/cmake/dependency.tiff.cmake
++++ b/cmake/dependency.tiff.cmake
+@@ -6,7 +6,7 @@
+ if (USE_SYSTEM_LIBTIFF OR USE_SYSTEM_LIBS)
+     find_package(PkgConfig)
+     pkg_check_modules(LIBTIFF REQUIRED IMPORTED_TARGET libtiff-4)
+-    add_library(libTIFF ALIAS PkgConfig::LIBTIFF)
++    add_library(LibTIFF ALIAS PkgConfig::LIBTIFF)
+     return()
+ endif()
+ 
