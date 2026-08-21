@@ -13,6 +13,15 @@ own libjpeg-dev, libpng-dev, libtiff-dev, libwebp-dev, libopenexr-dev,
 libraw-dev and libheif-dev — see NEXT_STEPS.md for the exact cmake
 invocation and what was and wasn't verified.
 
+**The current package was also rebuilt from scratch and `abidiff`'d
+against it** (see NEXT_STEPS.md's "ABI comparison" section and
+`evidence/`). Short version: not safe to relink under the same SONAME
+(1 removed function, 1 changed signature, and — the big one — a silently
+flipped default red/blue byte order that's fixed by
+`patches/restore-default-color-order.patch` +
+`-DFREEIMAGE_COLORORDER=BGR`), but entirely tractable as a normal
+soname-bump-and-rebuild transition.
+
 ## Contents
 
 - `patches/` — three small patches (git-diff format, DEP-3 headers), applied

@@ -34,7 +34,16 @@ override_dh_auto_configure:
 		-DUSE_SYSTEM_LIBHEIF=ON \
 		-DFREEIMAGE_WITH_LIBJPEGXL=OFF \
 		-DFREEIMAGE_WITH_PYTHON_BINDINGS=OFF \
-		-DFREEIMAGE_BUILD_TESTS=OFF
+		-DFREEIMAGE_BUILD_TESTS=OFF \
+		-DFREEIMAGE_COLORORDER=BGR
+		# -DFREEIMAGE_COLORORDER=BGR is NOT optional: the CMakeLists.txt
+		# cache default is "RGB", which silently swaps the red/blue bytes
+		# of every 24/32-bit scanline compared to every prior upload of
+		# this package (confirmed with abidiff + an empirical pixel-order
+		# test, see NEXT_STEPS.md item 0 and evidence/). Combine with
+		# patches/restore-default-color-order.patch, which fixes the same
+		# default for anyone consuming Source/FreeImage.h directly instead
+		# of through this CMake option.
 		# FREEIMAGE_WITH_LIBOPENJPEG left at its default (ON, vendored
 		# build) until NEXT_STEPS.md item 3 is resolved -- this means
 		# CURRENT DRAFT STILL PULLS OPENJPEG FROM THE NETWORK AT BUILD

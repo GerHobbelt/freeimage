@@ -39,6 +39,107 @@ environment (cmake 4.3.4, gcc 16.2.0).
   **Not independently verified against the security tracker's current
   list** — do that before citing "fixes all known CVEs" anywhere.
 
+## ABI comparison against the current package (2026-08-21)
+
+Built **both** libraries for real and ran `abidiff` (libabigail 2.10.0)
+between them, plus an independent empirical pixel-order test. Not a
+simulation. Method:
+
+- Old: applied every patch in the current `debian/patches/series` to a
+  worktree of the `debian/sid` branch (three of the older patches are
+  themselves CRLF and needed converting to LF to apply against this
+  already-LF-normalized tree — a pre-existing wrinkle in the current
+  patch set, unrelated to the fork, noted for whoever next touches it),
+  then built `libfreeimage-3.18.0.so` / `libfreeimageplus-3.18.0.so`
+  directly via `make -f Makefile.gnu` / `Makefile.fip` with `-g -O2`
+  (debug info kept, nothing stripped).
+- New: built FreeImageRe (git `97e3a99`) with the four patches in
+  `patches/`, `CMAKE_BUILD_TYPE=RelWithDebInfo`, and the same
+  `USE_SYSTEM_*`/`FREEIMAGE_WITH_*` flags as `rules.freeimagere`.
+- Compared with `abidiff --headers-dir1 <old Dist> --headers-dir2 <new
+  Source> libfreeimage-3.18.0.so libFreeImage.so`. Full output saved at
+  `evidence/abidiff-libfreeimage-vs-libFreeImage.txt`.
+
+**Verdict: not safe to relink in place under the same SONAME. Safe and
+straightforward as a soname-bump-and-rebuild transition.** The delta is
+small and well-understood, not a wall of unknown breakage:
+
+0. **(Most impactful, fully fixable) Default pixel byte order flipped.**
+   `Source/FreeImage.h`'s `FREEIMAGE_COLORORDER` fallback changed from
+   "RGB on big-endian, BGR on little-endian" (the original, and what
+   every current build of this package uses) to "always RGB". This
+   isn't cosmetic: it's the actual in-memory byte order of every
+   24/32-bit scanline `FreeImage_GetScanLine()` returns. Confirmed with
+   a synthetic 1x1 pure-red PNG: the current package's library returns
+   raw bytes `[0,0,255]` (B,G,R); FreeImageRe built with upstream's
+   unpatched default returns `[255,0,0]` (R,G,B) for the *identical*
+   input — a silent red/blue channel swap for every color image, for
+   every caller that doesn't explicitly set `FREEIMAGE_COLORORDER`
+   (essentially all of them, since they've never needed to before).
+   Fixed and **verified byte-for-byte identical to the current package**
+   by combining `patches/restore-default-color-order.patch` (restores
+   the header's auto-detection for anyone consuming the header directly)
+   with `-DFREEIMAGE_COLORORDER=BGR` at configure time (the CMake cache
+   default is unconditionally "RGB" regardless of the header, so both
+   are needed together — see `rules.freeimagere`). This is a deliberate
+   upstream default change, not a bug, so raise it with upstream as a
+   compatibility discussion, not a bug report.
+1. **1 removed function**: `FreeImage_GetHistogram(FIBITMAP*, DWORD*,
+   FREE_IMAGE_COLOR_CHANNEL)` is gone, replaced by a differently-shaped
+   `FreeImage_MakeHistogram(FIBITMAP*, uint32_t binsNumber, void* minVal,
+   void* maxVal, uint32_t* histR, ...)` (multi-channel, variable bin
+   count) — not a mechanical rename, callers need real porting. Grep the
+   archive (codesearch.debian.net) for actual callers before assuming
+   this is inconsequential.
+2. **1 function with a genuine signature change**: `FreeImage_ConvertToFloat`
+   gained a second parameter (`FIBOOL`, defaulted in the header for C++
+   callers that recompile, but a real ABI change for anything already
+   compiled against the 1-argument version).
+3. **3 more functions flagged "incompatible" by abidiff**
+   (`FreeImage_GetInfo`, `FreeImage_GetInfoHeader`, `FreeImage_GetPalette`)
+   — but on inspection these are just typedef/struct **renames** with
+   identical size and field order (`RGBQUAD`→`FIRGBA8`,
+   `BITMAPINFO`→`FIBITMAPINFO`, etc.) — lower real-world risk than they
+   look (recompiling against the new headers is transparent; the concern
+   is only for tools/bindings that match on the old type names), but
+   still exactly the kind of change Debian's `dpkg-gensymbols`/soname
+   policy treats as a hard "must bump the SONAME" signal.
+4. **No SONAME at all** on the built library (`libFreeImage.so`, no
+   `.so.N`) — see item 2 below in the open-items list; independent of
+   the above, still needs a patch regardless of the ABI verdict.
+5. **1012 "added" functions**, only 27 of them real new public
+   `FreeImage_*` API (additive, non-breaking, all fine). The other ~985
+   are C++ internals (plugin classes, the bundled LibJXR codec, TagLib,
+   CacheFile, ...) that are only visible in the dynamic symbol table
+   because the new CMake build doesn't set `-fvisibility=hidden`, unlike
+   the current package's Makefiles. Not an ABI break, but worth a
+   `-fvisibility=hidden` patch for symbol-table hygiene and faster
+   dynamic linking, matching the old build's behaviour.
+
+**Bottom line for the "do we need a rebuild+transition" question**: yes,
+formally — there's one removed symbol and one changed signature, so per
+Debian's own shared-library policy the SONAME must bump (e.g.
+`libfreeimage3` → `libfreeimage4`) and the ~15 remaining reverse
+dependencies need a rebuild against it, same as any other upstream
+version bump with minor API changes. That's a small, well-scoped,
+standard transition — not a "this can't be done" situation. What it is
+*not* safe to do is relink the new library under the existing
+`libfreeimage3`/SONAME-3 in place: at minimum the color-order default
+(if left unpatched) and the two real API changes would break existing
+binaries silently or outright.
+
+**Aside, unrelated to the fork**: reproducing the *current* package's build
+from a plain `debian/sid` checkout hit two unrelated pre-existing quirks,
+worth a look regardless of this transition: `debian/patches/CVE-2019-12211-13.patch`
+and `debian/patches/Fix-big-endian.patch` are themselves CRLF-encoded and
+fail to `quilt push` against the (LF) `+ds2` tree with "different line
+endings" until converted; and `Disable-vendored-dependencies.patch`'s hunk
+touching `Source/FreeImage/PluginTIFF.cpp`'s `#include` lines had the same
+problem. Not blocking (worked around with `sed 's/\r$//'`), but if nobody's
+rebuilt this package from a fresh checkout in a while, it's worth
+confirming the *official* build pipeline (`dpkg-source -x` + `dpkg-buildpackage`,
+as opposed to a live git worktree) doesn't hit the same thing.
+
 ## What's proven to work
 
 1. **The core plan is sound.** FreeImageRe's own README states the shared
@@ -139,20 +240,20 @@ Debian ships a local patch meanwhile.
       responsive/active the project has been in 2026 (per the July PR),
       this may be realistic, but is not something to block the Debian
       side on.
-2. **ABI/SONAME**: `add_library(FreeImage SHARED)` in
+2. **ABI/SONAME — DONE, see the "ABI comparison" section above for the
+   full result.** `add_library(FreeImage SHARED)` in
    `Source/CMakeLists.txt` sets no `OUTPUT_NAME`/`VERSION`/`SOVERSION`, so
    as-is it installs as `libFreeImage.so` with *no* `.so.N` at all —
    nothing like the current `libfreeimage.so.3.18.0 -> .so.3 -> .so`
-   scheme reverse-deps link against. Before deciding whether to keep
-   package names `libfreeimage3`/`libfreeimageplus3` (implying ABI compat)
-   or bump to new names (implying an explicit transition), both:
-   - add a small patch setting `OUTPUT_NAME "freeimage" VERSION ...
-     SOVERSION 3` (and the FreeImagePlus equivalent, once it exists), and
-   - actually run `abidiff` between the resulting `.so` and the
-     `libfreeimage.so.3` currently shipped in sid, on a real build with
-     JPEG-XL/HEIF/etc. matched to the current package's feature set.
-   Do not take the README's "binary compatible" claim as a substitute for
-   this check for a package with ~15 live reverse-dependencies.
+   scheme reverse-deps link against. `abidiff` against the current
+   `libfreeimage.so.3` (with `patches/` applied and
+   `-DFREEIMAGE_COLORORDER=BGR`) found 1 removed function and 1 changed
+   signature — small, but enough that Debian's own shared-library policy
+   calls for a SONAME bump, not keeping `libfreeimage3` as-is. Remaining
+   sub-task: still add a patch setting `OUTPUT_NAME "freeimage3" VERSION
+   ... SOVERSION 4` (or whatever the agreed new SONAME is) on the
+   `FreeImage` CMake target (and the FreeImagePlus equivalent, once it
+   exists per item 1) — nothing does this yet.
 3. **No `USE_SYSTEM_LIBOPENJPEG` switch exists** in
    `cmake/dependency.openjpeg.cmake` (unlike png/tiff/webp/raw/jpeg/zlib/
    heif/yato, which all gained one in the July PR). Needed to keep JP2/J2K
@@ -217,11 +318,13 @@ Debian ships a local patch meanwhile.
 
 ## Files in this directory
 
-- `patches/*.patch` — the three verified structural patches, DEP-3
+- `patches/*.patch` — the four verified structural patches, DEP-3
   headers, confirmed to apply cleanly (`patch -p1 --dry-run`) against a
   fresh `git clone https://github.com/agruzdev/FreeImageRe`.
 - `control.freeimagere`, `rules.freeimagere`, `watch.freeimagere` — draft
   replacements for `debian/control`, `debian/rules`, `debian/watch`.
+- `evidence/abidiff-libfreeimage-vs-libFreeImage.txt` — full `abidiff`
+  output behind the "ABI comparison" section above.
 - This file.
 
 None of this has been wired into the actual `debian/` build in this

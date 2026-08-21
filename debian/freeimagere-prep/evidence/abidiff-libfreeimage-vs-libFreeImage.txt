@@ -1,0 +1,1369 @@
+ELF SONAME changed
+Functions changes summary: 1 Removed, 5 Changed (165 filtered out), 1012 Added (103 filtered out) functions
+Variables changes summary: 0 Removed, 0 Changed, 119 Added variables
+Function symbols changes summary: 0 Removed, 51 Added function symbols not referenced by debug info
+Variable symbols changes summary: 0 Removed, 83 Added variable symbols not referenced by debug info
+
+SONAME changed from 'libfreeimage.so.3' to 'libFreeImage.so'
+
+1 Removed function:
+
+  [D] 'function BOOL FreeImage_GetHistogram(FIBITMAP*, DWORD*, FREE_IMAGE_COLOR_CHANNEL)'    {FreeImage_GetHistogram}
+
+4 functions with incompatible sub-type changes:
+
+  [C] 'function FIBITMAP* FreeImage_ConvertToFloat(FIBITMAP*)' at ConversionFloat.cpp:30:1 has some sub-type changes:
+    parameter 2 of type 'typedef FIBOOL' was added
+
+  [C] 'function BITMAPINFO* FreeImage_GetInfo(FIBITMAP*)' at BitmapAccess.cpp:1188:1 has some sub-type changes:
+    return type changed:
+      in pointed to type 'typedef BITMAPINFO' at FreeImage.h:275:1:
+        typedef name changed from BITMAPINFO to FIBITMAPINFO at FreeImage.h:275:1
+        underlying type 'struct tagBITMAPINFO' at FreeImage.h:224:1 changed:
+          type name changed from 'tagBITMAPINFO' to 'FIBITMAPINFO'
+          type size hasn't changed
+          2 data member changes:
+            type of 'BITMAPINFOHEADER bmiHeader' changed:
+              typedef name changed from BITMAPINFOHEADER to FIBITMAPINFOHEADER at FreeImage.h:270:1
+              underlying type 'struct tagBITMAPINFOHEADER' at FreeImage.h:210:1 changed:
+                type name changed from 'tagBITMAPINFOHEADER' to 'FIBITMAPINFOHEADER'
+                type size hasn't changed
+                11 data member changes:
+                  name of 'tagBITMAPINFOHEADER::biSize' changed to 'FIBITMAPINFOHEADER::biSize' at FreeImage.h:259:1
+                  name of 'tagBITMAPINFOHEADER::biWidth' changed to 'FIBITMAPINFOHEADER::biWidth' at FreeImage.h:260:1
+                  name of 'tagBITMAPINFOHEADER::biHeight' changed to 'FIBITMAPINFOHEADER::biHeight' at FreeImage.h:261:1
+                  name of 'tagBITMAPINFOHEADER::biPlanes' changed to 'FIBITMAPINFOHEADER::biPlanes' at FreeImage.h:262:1
+                  name of 'tagBITMAPINFOHEADER::biBitCount' changed to 'FIBITMAPINFOHEADER::biBitCount' at FreeImage.h:263:1
+                  name of 'tagBITMAPINFOHEADER::biCompression' changed to 'FIBITMAPINFOHEADER::biCompression' at FreeImage.h:264:1
+                  name of 'tagBITMAPINFOHEADER::biSizeImage' changed to 'FIBITMAPINFOHEADER::biSizeImage' at FreeImage.h:265:1
+                  name of 'tagBITMAPINFOHEADER::biXPelsPerMeter' changed to 'FIBITMAPINFOHEADER::biXPelsPerMeter' at FreeImage.h:266:1
+                  name of 'tagBITMAPINFOHEADER::biYPelsPerMeter' changed to 'FIBITMAPINFOHEADER::biYPelsPerMeter' at FreeImage.h:267:1
+                  name of 'tagBITMAPINFOHEADER::biClrUsed' changed to 'FIBITMAPINFOHEADER::biClrUsed' at FreeImage.h:268:1
+                  name of 'tagBITMAPINFOHEADER::biClrImportant' changed to 'FIBITMAPINFOHEADER::biClrImportant' at FreeImage.h:269:1
+            and name of 'tagBITMAPINFO::bmiHeader' changed to 'FIBITMAPINFO::bmiHeader' at FreeImage.h:273:1
+            type of 'RGBQUAD bmiColors[1]' changed:
+              array element type 'typedef RGBQUAD' changed:
+                typedef name changed from RGBQUAD to FIRGBA8 at FreeImage.h:178:1
+                underlying type 'struct tagRGBQUAD' at FreeImage.h:179:1 changed:
+                  type name changed from 'tagRGBQUAD' to 'tagFIRGBA8'
+                  type size hasn't changed
+                  4 data member changes:
+                    name of 'tagRGBQUAD::rgbBlue' changed to 'tagFIRGBA8::red' at FreeImage.h:174:1
+                    name of 'tagRGBQUAD::rgbGreen' changed to 'tagFIRGBA8::green' at FreeImage.h:175:1
+                    name of 'tagRGBQUAD::rgbRed' changed to 'tagFIRGBA8::blue' at FreeImage.h:176:1
+                    name of 'tagRGBQUAD::rgbReserved' changed to 'tagFIRGBA8::alpha' at FreeImage.h:177:1
+              type name changed from 'RGBQUAD[1]' to 'FIRGBA8[1]'
+              type size hasn't changed
+            and name of 'tagBITMAPINFO::bmiColors' changed to 'FIBITMAPINFO::bmiColors' at FreeImage.h:274:1
+
+  [C] 'function BITMAPINFOHEADER* FreeImage_GetInfoHeader(FIBITMAP*)' at BitmapAccess.cpp:1177:1 has some sub-type changes:
+    return type changed:
+      pointed to type 'typedef BITMAPINFOHEADER' changed at FreeImage.h:222:1, as reported earlier
+
+  [C] 'function RGBQUAD* FreeImage_GetPalette(FIBITMAP*)' at BitmapAccess.cpp:1148:1 has some sub-type changes:
+    return type changed:
+      pointed to type 'typedef RGBQUAD' changed at FreeImage.h:190:1, as reported earlier
+
+1012 Added functions:
+
+  [A] 'function void AdaptDiscriminant(CAdaptiveHuffman*)'    {AdaptDiscriminant}
+  [A] 'function Int AdaptHighpassDec(CCodingContext*)'    {AdaptHighpassDec}
+  [A] 'function void AdaptHighpassEnc(CCodingContext*)'    {AdaptHighpassEnc}
+  [A] 'function Int AdaptLowpassDec(CCodingContext*)'    {AdaptLowpassDec}
+  [A] 'function void AdaptLowpassEnc(CCodingContext*)'    {AdaptLowpassEnc}
+  [A] 'function CAdaptiveHuffman* Allocate(Int, CODINGMODE)'    {Allocate}
+  [A] 'function Int AllocateCodingContextDec(CWMImageStrCodec*, Int)'    {AllocateCodingContextDec}
+  [A] 'function Int AllocateCodingContextEnc(CWMImageStrCodec*, Int, Int)'    {AllocateCodingContextEnc}
+  [A] 'function ERR BGR24_BGR32(PKFormatConverter*, const PKRect*, U8*, U32)'    {BGR24_BGR32}
+  [A] 'function ERR BGR24_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {BGR24_Gray8}
+  [A] 'function ERR BGR24_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {BGR24_RGB24}
+  [A] 'function ERR BGR32_BGR24(PKFormatConverter*, const PKRect*, U8*, U32)'    {BGR32_BGR24}
+  [A] 'function ERR BGR32_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {BGR32_RGB24}
+  [A] 'function ERR BGRA32_RGBA32(PKFormatConverter*, const PKRect*, U8*, U32)'    {BGRA32_RGBA32}
+  [A] 'function void BitmapTransform<tagFIRGB8,tagFIRGB16,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constFIRGB16&)>>(FIBITMAP*, FIBITMAP*, struct {struct {float __maxf32; const float& __black; const float& __div;}& __ProcessRgb; struct {}& __Clamp;})'    {_Z15BitmapTransformI9tagFIRGB810tagFIRGB16Z13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS5_dddEUlRKS1_E_EvS5_S5_T1_}
+  [A] 'function void BitmapTransform<tagFIRGB8,tagFIRGB32,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constFIRGB32&)>>(FIBITMAP*, FIBITMAP*, struct {struct {float __maxf32; const float& __black; const float& __div;}& __ProcessRgb; struct {}& __Clamp;})'    {_Z15BitmapTransformI9tagFIRGB810tagFIRGB32Z13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS5_dddEUlRKS1_E_EvS5_S5_T1_}
+  [A] 'function void BitmapTransform<tagFIRGB8,tagFIRGBF,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constFIRGBF&)>>(FIBITMAP*, FIBITMAP*, struct {struct {float __maxf32; const float& __black; const float& __div;}& __ProcessRgb; struct {}& __Clamp;})'    {_Z15BitmapTransformI9tagFIRGB89tagFIRGBFZ13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS5_dddEUlRKS1_E_EvS5_S5_T1_}
+  [A] 'function void BitmapTransform<tagFIRGBA8,tagFIRGBA16,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constFIRGBA16&)>>(FIBITMAP*, FIBITMAP*, struct {struct {float __maxf32; const float& __black; const float& __div;}& __ProcessRgb; struct {}& __Clamp; struct {float __div;}& __ProcessAlpha;})'    {_Z15BitmapTransformI10tagFIRGBA811tagFIRGBA16Z13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS5_dddEUlRKS1_E_EvS5_S5_T1_}
+  [A] 'function void BitmapTransform<tagFIRGBA8,tagFIRGBA32,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constFIRGBA32&)>>(FIBITMAP*, FIBITMAP*, struct {struct {float __maxf32; const float& __black; const float& __div;}& __ProcessRgb; struct {}& __Clamp; struct {float __div;}& __ProcessAlpha;})'    {_Z15BitmapTransformI10tagFIRGBA811tagFIRGBA32Z13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS5_dddEUlRKS1_E_EvS5_S5_T1_}
+  [A] 'function void BitmapTransform<tagFIRGBA8,tagFIRGBAF,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constFIRGBAF&)>>(FIBITMAP*, FIBITMAP*, struct {struct {float __maxf32; const float& __black; const float& __div;}& __ProcessRgb; struct {}& __Clamp; struct {float __div;}& __ProcessAlpha;})'    {_Z15BitmapTransformI10tagFIRGBA810tagFIRGBAFZ13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS5_dddEUlRKS1_E_EvS5_S5_T1_}
+  [A] 'function void BitmapTransform<unsignedchar,double,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(doubleconst&)>>(FIBITMAP*, FIBITMAP*, struct {struct {}& __Clamp; struct {double& __minBrightness; double& __maxBrightness;}& __ProcessGrey;})'    {_Z15BitmapTransformIhdZ13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS3_dddEUlRKdE_EvS3_S3_T1_}
+  [A] 'function void BitmapTransform<unsignedchar,float,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(floatconst&)>>(FIBITMAP*, FIBITMAP*, struct {struct {}& __Clamp; struct {double& __minBrightness; double& __maxBrightness;}& __ProcessGrey;})'    {_Z15BitmapTransformIhfZ13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS3_dddEUlRKfE_EvS3_S3_T1_}
+  [A] 'function void BitmapTransform<unsignedchar,shortunsignedint,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constuint16_t&)>>(FIBITMAP*, FIBITMAP*, struct {struct {}& __Clamp; struct {double& __minBrightness; double& __maxBrightness;}& __ProcessGrey;})'    {_Z15BitmapTransformIhtZ13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS3_dddEUlRKtE_EvS3_S3_T1_}
+  [A] 'function void BitmapTransform<unsignedchar,unsignedint,TmoLinearImpl<YuvJPEG>(FIBITMAP*,FIBITMAP*,double,double,double)::<lambda(constuint32_t&)>>(FIBITMAP*, FIBITMAP*, struct {struct {}& __Clamp; struct {double& __minBrightness; double& __maxBrightness;}& __ProcessGrey;})'    {_Z15BitmapTransformIhjZ13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS3_dddEUlRKjE_EvS3_S3_T1_}
+  [A] 'function ERR BlackWhite_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {BlackWhite_Gray8}
+  [A] 'function ERR BufferCalcIFDSize(const U8*, size_t, U32, U8, U32*)'    {BufferCalcIFDSize}
+  [A] 'function ERR BufferCopyIFD(const U8*, U32, U32, U8, U8*, U32, U32*)'    {BufferCopyIFD}
+  [A] 'method void CResizeEngine::horizontalFilter(FIBITMAP* const, unsigned int, unsigned int, unsigned int, unsigned int, const FIRGBA8* const, FIBITMAP* const, unsigned int)'    {_ZN13CResizeEngine16horizontalFilterEP8FIBITMAPjjjjPK10tagFIRGBA8S1_j}
+  [A] 'method FIBITMAP* CResizeEngine::scale(FIBITMAP*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int)'    {_ZN13CResizeEngine5scaleEP8FIBITMAPjjjjjjj}
+  [A] 'method void CResizeEngine::verticalFilter(FIBITMAP* const, unsigned int, unsigned int, unsigned int, unsigned int, const FIRGBA8* const, FIBITMAP* const, unsigned int)'    {_ZN13CResizeEngine14verticalFilterEP8FIBITMAPjjjjPK10tagFIRGBA8S1_j}
+  [A] 'method CWeightsTable::CWeightsTable(CGenericFilter*, unsigned int, unsigned int)'    {_ZN13CWeightsTableC2EP14CGenericFilterjj, aliases _ZN13CWeightsTableC1EP14CGenericFilterjj}
+  [A] 'method CWeightsTable::~CWeightsTable()'    {_ZN13CWeightsTableD2Ev, aliases _ZN13CWeightsTableD1Ev}
+  [A] 'method CacheFile::CacheFile()'    {_ZN9CacheFileC2Ev, aliases _ZN9CacheFileC1Ev}
+  [A] 'method int CacheFile::allocateBlock()'    {_ZN9CacheFile13allocateBlockEv}
+  [A] 'method void CacheFile::cleanupMemCache()'    {_ZN9CacheFile15cleanupMemCacheEv}
+  [A] 'method void CacheFile::close()'    {_ZN9CacheFile5closeEv}
+  [A] 'method FIBOOL CacheFile::deleteBlock(int)'    {_ZN9CacheFile11deleteBlockEi}
+  [A] 'method void CacheFile::deleteFile(int)'    {_ZN9CacheFile10deleteFileEi}
+  [A] 'method Block* CacheFile::lockBlock(int)'    {_ZN9CacheFile9lockBlockEi}
+  [A] 'method FIBOOL CacheFile::open(const std::filesystem::__cxx11::path&, FIBOOL)'    {_ZN9CacheFile4openERKNSt10filesystem7__cxx114pathEi}
+  [A] 'method FIBOOL CacheFile::readFile(uint8_t*, int, int)'    {_ZN9CacheFile8readFileEPhii}
+  [A] 'method FIBOOL CacheFile::unlockBlock(int)'    {_ZN9CacheFile11unlockBlockEi}
+  [A] 'method int CacheFile::writeFile(uint8_t*, int)'    {_ZN9CacheFile9writeFileEPhi}
+  [A] 'method CacheFile::~CacheFile()'    {_ZN9CacheFileD2Ev, aliases _ZN9CacheFileD1Ev}
+  [A] 'method bool CachedIO::ReadData(uint8_t*, uint32_t, FIBOOL)'    {_ZN8CachedIO8ReadDataEPhji}
+  [A] 'function ERR CalcMetadataOffsetSize(PKImageEncode*, U16*, U32*)'    {CalcMetadataOffsetSize}
+  [A] 'function void CalcMetadataSizeLPSTR(const DPKPROPVARIANT, U16*, U32*, U32*)'    {CalcMetadataSizeLPSTR}
+  [A] 'function void CalcMetadataSizeLPWSTR(const DPKPROPVARIANT, U16*, U32*, U32*)'    {CalcMetadataSizeLPWSTR}
+  [A] 'function void CalcMetadataSizeUI2(const DPKPROPVARIANT, U16*, U32*)'    {CalcMetadataSizeUI2}
+  [A] 'function FIBOOL CastPixelValue(FREE_IMAGE_TYPE, void*, FREE_IMAGE_TYPE, void*)'    {CastPixelValue}
+  [A] 'function FIBITMAP* ClampConvertRGBFTo24(FIBITMAP*)'    {ClampConvertRGBFTo24}
+  [A] 'function void Clean(CAdaptiveHuffman*)'    {Clean}
+  [A] 'function int ClipDCL(int, int)'    {ClipDCL}
+  [A] 'function ERR CloseWS_File(WMPStream**)'    {CloseWS_File}
+  [A] 'function ERR CloseWS_List(WMPStream**)'    {CloseWS_List}
+  [A] 'function ERR CloseWS_Memory(WMPStream**)'    {CloseWS_Memory}
+  [A] 'function FIBOOL ConvertCMYKtoRGBA(FIBITMAP*)'    {ConvertCMYKtoRGBA}
+  [A] 'function FIBOOL ConvertInPlaceRGBFToYxy(FIBITMAP*)'    {ConvertInPlaceRGBFToYxy}
+  [A] 'function FIBOOL ConvertInPlaceYxyToRGBF(FIBITMAP*)'    {ConvertInPlaceYxyToRGBF}
+  [A] 'function FIBOOL ConvertLABtoRGB(FIBITMAP*)'    {ConvertLABtoRGB}
+  [A] 'function FIBITMAP* ConvertRGBFToY(FIBITMAP*)'    {ConvertRGBFToY}
+  [A] 'function FIBITMAP* ConvertRgbToYuv(FIBITMAP*, int64_t)'    {_Z15ConvertRgbToYuvP8FIBITMAPl}
+  [A] 'function FIBITMAP* ConvertYuvToRgb(FIBITMAP*, int64_t)'    {_Z15ConvertYuvToRgbP8FIBITMAPl}
+  [A] 'function ERR CopyDescMetadata(DPKPROPVARIANT*, const DPKPROPVARIANT)'    {CopyDescMetadata}
+  [A] 'function std::unique_ptr<fi::Plugin2,std::default_delete<fi::Plugin2>> CreatePluginAVIF(void)'    {_Z16CreatePluginAVIFv}
+  [A] 'function std::unique_ptr<fi::Plugin2,std::default_delete<fi::Plugin2>> CreatePluginHEIF(void)'    {_Z16CreatePluginHEIFv}
+  [A] 'function ERR CreateWS_File(WMPStream**, const char*, const char*)'    {CreateWS_File}
+  [A] 'function ERR CreateWS_List(WMPStream**)'    {CreateWS_List}
+  [A] 'function ERR CreateWS_Memory(WMPStream**, void*, size_t)'    {CreateWS_Memory}
+  [A] 'function void DCCompensate(PixelI*, PixelI*, PixelI*, PixelI*, int)'    {DCCompensate}
+  [A] 'function void DecodeDXTBlock<DXT_BLOCKDECODER_5>(uint8_t*, const uint8_t*, long int, int, int)'    {_Z14DecodeDXTBlockI18DXT_BLOCKDECODER_5EvPhPKhlii}
+  [A] 'function Int DecodeMacroblockDC(CWMImageStrCodec*, CCodingContext*, Int, Int)'    {DecodeMacroblockDC}
+  [A] 'function Int DecodeMacroblockHighpass(CWMImageStrCodec*, CCodingContext*, Int, Int)'    {DecodeMacroblockHighpass}
+  [A] 'function Int DecodeMacroblockLowpass(CWMImageStrCodec*, CCodingContext*, Int, Int)'    {DecodeMacroblockLowpass}
+  [A] 'function Int DecodeSignificantRun(Int, CAdaptiveHuffman*, BitIOInfo*)'    {DecodeSignificantRun}
+  [A] 'function const char* Description(void)'    {_Z11Descriptionv}
+  [A] 'function Bool EOSWS_File(WMPStream*)'    {EOSWS_File}
+  [A] 'function Bool EOSWS_Memory(WMPStream*)'    {EOSWS_Memory}
+  [A] 'function Int EncodeMacroblockDC(CWMImageStrCodec*, CCodingContext*, Int, Int)'    {EncodeMacroblockDC}
+  [A] 'function Int EncodeMacroblockHighpass(CWMImageStrCodec*, CCodingContext*, Int, Int)'    {EncodeMacroblockHighpass}
+  [A] 'function Int EncodeMacroblockLowpass(CWMImageStrCodec*, CCodingContext*, Int, Int)'    {EncodeMacroblockLowpass}
+  [A] 'function const char* Extension(void)'    {_Z9Extensionv}
+  [A] 'function opj_image_t* FIBITMAPToJ2KImage(int, FIBITMAP*, const opj_cparameters_t*)'    {_Z18FIBITMAPToJ2KImageiP8FIBITMAPPK15opj_cparameters}
+  [A] 'method FIRational::FIRational()'    {_ZN10FIRationalC2Ev, aliases _ZN10FIRationalC1Ev}
+  [A] 'method FIRational::FIRational(const FIRational&)'    {_ZN10FIRationalC2ERKS_, aliases _ZN10FIRationalC1ERKS_}
+  [A] 'method FIRational::FIRational(const FITAG*)'    {_ZN10FIRationalC2EPK5FITAG, aliases _ZN10FIRationalC1EPK5FITAG}
+  [A] 'method FIRational::FIRational(float)'    {_ZN10FIRationalC2Ef, aliases _ZN10FIRationalC1Ef}
+  [A] 'method FIRational::FIRational(int32_t, int32_t)'    {_ZN10FIRationalC2Eii, aliases _ZN10FIRationalC1Eii}
+  [A] 'method int32_t FIRational::gcd(int32_t, int32_t)'    {_ZN10FIRational3gcdEii}
+  [A] 'method int32_t FIRational::getDenominator()'    {_ZN10FIRational14getDenominatorEv}
+  [A] 'method int32_t FIRational::getNumerator()'    {_ZN10FIRational12getNumeratorEv}
+  [A] 'method void FIRational::initialize(int32_t, int32_t)'    {_ZN10FIRational10initializeEii}
+  [A] 'method FIBOOL FIRational::isInteger()'    {_ZN10FIRational9isIntegerEv}
+  [A] 'method void FIRational::normalize()'    {_ZN10FIRational9normalizeEv}
+  [A] 'method FIRational& FIRational::operator=(const FIRational&)'    {_ZN10FIRationalaSERKS_}
+  [A] 'method std::string FIRational::toString()'    {_ZN10FIRational8toStringB5cxx11Ev}
+  [A] 'method FIRational::~FIRational()'    {_ZN10FIRationalD2Ev, aliases _ZN10FIRationalD1Ev}
+  [A] 'function void FOURBUTTERFLY_HARDCODED1(PixelI*)'    {FOURBUTTERFLY_HARDCODED1}
+  [A] 'function const char* Format(void)'    {_Z6Formatv}
+  [A] 'function void FreeCodingContextDec(CWMImageStrCodec*)'    {FreeCodingContextDec}
+  [A] 'function void FreeCodingContextEnc(CWMImageStrCodec*)'    {FreeCodingContextEnc}
+  [A] 'function void FreeDescMetadata(DPKPROPVARIANT*)'    {FreeDescMetadata}
+  [A] 'function const char* FreeImageRe_GetVersion(void)'    {FreeImageRe_GetVersion}
+  [A] 'function void FreeImageRe_GetVersionNumbers(int*, int*, int*)'    {FreeImageRe_GetVersionNumbers}
+  [A] 'function uint32_t FreeImage_AddProcessMessageFunction(void*, FreeImage_ProcessMessageFunction)'    {FreeImage_AddProcessMessageFunction}
+  [A] 'function void FreeImage_Aligned_Free(void*)'    {_Z22FreeImage_Aligned_FreePv}
+  [A] 'function void* FreeImage_Aligned_Malloc(size_t, size_t)'    {_Z24FreeImage_Aligned_Mallocmm}
+  [A] 'function void FreeImage_ConvertLine2To32(uint8_t*, uint8_t*, int, FIRGBA8*)'    {FreeImage_ConvertLine2To32}
+  [A] 'function void FreeImage_ConvertLine2To32MapTransparency(uint8_t*, uint8_t*, int, FIRGBA8*, uint8_t*, int)'    {FreeImage_ConvertLine2To32MapTransparency}
+  [A] 'function FIBITMAP* FreeImage_ConvertToColor(FIBITMAP*, FREE_IMAGE_COLOR_TYPE, int64_t, int64_t)'    {FreeImage_ConvertToColor}
+  [A] 'function FIMESSAGE* FreeImage_CreateMessage(FREE_IMAGE_FORMAT, FREE_IMAGE_SEVERITY, const char*)'    {FreeImage_CreateMessage}
+  [A] 'function void FreeImage_DeleteMessage(FIMESSAGE*)'    {FreeImage_DeleteMessage}
+  [A] 'function FIBOOL FreeImage_DrawBitmap(FIBITMAP*, FIBITMAP*, FREE_IMAGE_ALPHA_OPERATION, int32_t, int32_t)'    {FreeImage_DrawBitmap}
+  [A] 'function FIBOOL FreeImage_Fill(FIBITMAP*, void*, size_t)'    {FreeImage_Fill}
+  [A] 'function FIBOOL FreeImage_FindMinMax(FIBITMAP*, double*, double*, void**, void**)'    {FreeImage_FindMinMax}
+  [A] 'function FIBOOL FreeImage_FindMinMaxValue(FIBITMAP*, void*, void*)'    {FreeImage_FindMinMaxValue}
+  [A] 'function unsigned int FreeImage_GetChannelsNumber(FIBITMAP*)'    {FreeImage_GetChannelsNumber}
+  [A] 'function FREE_IMAGE_COLOR_TYPE FreeImage_GetColorType2(FIBITMAP*, FIBOOL)'    {FreeImage_GetColorType2}
+  [A] 'function uint32_t FreeImage_GetDependenciesCount(void)'    {FreeImage_GetDependenciesCount}
+  [A] 'function const FIDEPENDENCY* FreeImage_GetDependencyInfo(uint32_t)'    {FreeImage_GetDependencyInfo}
+  [A] 'function int FreeImage_GetFIFCount2(void)'    {FreeImage_GetFIFCount2}
+  [A] 'function FREE_IMAGE_FORMAT FreeImage_GetFIFFromIndex(int)'    {FreeImage_GetFIFFromIndex}
+  [A] 'function FIBOOL FreeImage_GetHistogram(FIBITMAP*, uint32_t*, FREE_IMAGE_COLOR_CHANNEL)'    {_Z22FreeImage_GetHistogramP8FIBITMAPPj24FREE_IMAGE_COLOR_CHANNEL}
+  [A] 'function FREE_IMAGE_FORMAT FreeImage_GetMessageScope(const FIMESSAGE*)'    {FreeImage_GetMessageScope}
+  [A] 'function FREE_IMAGE_SEVERITY FreeImage_GetMessageSeverity(const FIMESSAGE*)'    {FreeImage_GetMessageSeverity}
+  [A] 'function const char* FreeImage_GetMessageString(const FIMESSAGE*)'    {FreeImage_GetMessageString}
+  [A] 'function size_t FreeImage_GetTagMemorySize(FITAG*)'    {_Z26FreeImage_GetTagMemorySizeP5FITAG}
+  [A] 'function FIBOOL FreeImage_MakeHistogram(FIBITMAP*, uint32_t, void*, void*, uint32_t*, uint32_t, uint32_t*, uint32_t, uint32_t*, uint32_t, uint32_t*, uint32_t)'    {FreeImage_MakeHistogram}
+  [A] 'function FIMULTIBITMAP* FreeImage_OpenMultiBitmapU(FREE_IMAGE_FORMAT, const wchar_t*, FIBOOL, FIBOOL, FIBOOL, int)'    {FreeImage_OpenMultiBitmapU}
+  [A] 'function void FreeImage_ProcessMessage(const FIMESSAGE*)'    {FreeImage_ProcessMessage}
+  [A] 'function FREE_IMAGE_FORMAT FreeImage_RegisterLocalPlugin2(FI_InitProc2, void*)'    {FreeImage_RegisterLocalPlugin2}
+  [A] 'function FIBOOL FreeImage_RemoveProcessMessageFunction(uint32_t)'    {FreeImage_RemoveProcessMessageFunction}
+  [A] 'function FIBOOL FreeImage_ResetLocalPlugin2(FREE_IMAGE_FORMAT, FI_InitProc2, void*, FIBOOL)'    {FreeImage_ResetLocalPlugin2}
+  [A] 'function void FreeImage_SO_DeInitialise(void)'    {_Z25FreeImage_SO_DeInitialisev}
+  [A] 'function void FreeImage_SO_Initialise(void)'    {_Z23FreeImage_SO_Initialisev}
+  [A] 'function unsigned int FreeImage_TagDataWidth(FREE_IMAGE_MDTYPE)'    {_Z22FreeImage_TagDataWidth17FREE_IMAGE_MDTYPE}
+  [A] 'function FIBITMAP* FreeImage_TmoClamp(FIBITMAP*, double)'    {FreeImage_TmoClamp}
+  [A] 'function FIBITMAP* FreeImage_TmoLinear(FIBITMAP*, double, FREE_IMAGE_CVT_COLOR_PARAM)'    {FreeImage_TmoLinear}
+  [A] 'function bool FreeImage_ValidateFIF(FREE_IMAGE_FORMAT, FreeImageIO*, fi_handle)'    {_Z21FreeImage_ValidateFIF17FREE_IMAGE_FORMATP11FreeImageIOPv}
+  [A] 'function int FreeImage_stricmp(const char*, const char*)'    {_Z17FreeImage_stricmpPKcS0_}
+  [A] 'function const FIDEPENDENCY* GetExrDependencyInfo(void)'    {_Z20GetExrDependencyInfov}
+  [A] 'function const FIDEPENDENCY* GetHeifDependencyInfo(void)'    {_Z21GetHeifDependencyInfov}
+  [A] 'function ERR GetImageDecodeIID(const char*, const PKIID**)'    {GetImageDecodeIID}
+  [A] 'function ERR GetImageEncodeIID(const char*, const PKIID**)'    {GetImageEncodeIID}
+  [A] 'function const FIDEPENDENCY* GetJpeg2kDependencyInfo(void)'    {_Z23GetJpeg2kDependencyInfov}
+  [A] 'function const FIDEPENDENCY* GetJpegDependencyInfo(void)'    {_Z21GetJpegDependencyInfov}
+  [A] 'function const FIDEPENDENCY* GetJxrDependencyInfo(void)'    {_Z20GetJxrDependencyInfov}
+  [A] 'function const PKPixelFormatGUID* GetPixelFormatFromHash(const U8)'    {GetPixelFormatFromHash}
+  [A] 'function const FIDEPENDENCY* GetPngDependencyInfo(void)'    {_Z20GetPngDependencyInfov}
+  [A] 'function ERR GetPosWS_File(WMPStream*, size_t*)'    {GetPosWS_File}
+  [A] 'function ERR GetPosWS_List(WMPStream*, size_t*)'    {GetPosWS_List}
+  [A] 'function ERR GetPosWS_Memory(WMPStream*, size_t*)'    {GetPosWS_Memory}
+  [A] 'function const FIDEPENDENCY* GetRawDependencyInfo(void)'    {_Z20GetRawDependencyInfov}
+  [A] 'function const FIDEPENDENCY* GetTiffDependencyInfo(void)'    {_Z21GetTiffDependencyInfov}
+  [A] 'function ERR GetULong(WMPStream*, size_t, U32*)'    {GetULong}
+  [A] 'function ERR GetUShort(WMPStream*, size_t, U16*)'    {GetUShort}
+  [A] 'function const FIDEPENDENCY* GetWebpDependencyInfo(void)'    {_Z21GetWebpDependencyInfov}
+  [A] 'function ERR Gray16Fixed_Gray32Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray16Fixed_Gray32Float}
+  [A] 'function ERR Gray16Fixed_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray16Fixed_Gray8}
+  [A] 'function ERR Gray16Half_Gray32Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray16Half_Gray32Float}
+  [A] 'function ERR Gray16Half_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray16Half_Gray8}
+  [A] 'function ERR Gray16_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray16_Gray8}
+  [A] 'function ERR Gray32Fixed_Gray32Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray32Fixed_Gray32Float}
+  [A] 'function ERR Gray32Fixed_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray32Fixed_Gray8}
+  [A] 'function ERR Gray32Float_Gray16Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray32Float_Gray16Fixed}
+  [A] 'function ERR Gray32Float_Gray16Half(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray32Float_Gray16Half}
+  [A] 'function ERR Gray32Float_Gray32Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray32Float_Gray32Fixed}
+  [A] 'function ERR Gray32Float_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray32Float_Gray8}
+  [A] 'function ERR Gray8_BGR24(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray8_BGR24}
+  [A] 'function ERR Gray8_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {Gray8_RGB24}
+  [A] 'function void HorizontalSkewT<float>(FIBITMAP*, FIBITMAP*, int, int, double, void*)'    {_Z15HorizontalSkewTIfEvP8FIBITMAPS1_iidPKv}
+  [A] 'function void HorizontalSkewT<shortunsignedint>(FIBITMAP*, FIBITMAP*, int, int, double, void*)'    {_Z15HorizontalSkewTItEvP8FIBITMAPS1_iidPKv}
+  [A] 'function void HorizontalSkewT<unsignedchar>(FIBITMAP*, FIBITMAP*, int, int, double, void*)'    {_Z15HorizontalSkewTIhEvP8FIBITMAPS1_iidPKv}
+  [A] 'function Int IDPEmpty(CWMImageStrCodec*)'    {IDPEmpty}
+  [A] 'function Int ImageStrDecDecode(CTXSTRCODEC, const CWMImageBufferInfo*, size_t*)'    {ImageStrDecDecode}
+  [A] 'function Int ImageStrDecGetInfo(CWMImageInfo*, CWMIStrCodecParam*)'    {ImageStrDecGetInfo}
+  [A] 'function Int ImageStrDecInit(CWMImageInfo*, CWMIStrCodecParam*, CTXSTRCODEC*)'    {ImageStrDecInit}
+  [A] 'function Int ImageStrDecTerm(CTXSTRCODEC)'    {ImageStrDecTerm}
+  [A] 'function Int ImageStrEncEncode(CTXSTRCODEC, const CWMImageBufferInfo*)'    {ImageStrEncEncode}
+  [A] 'function Int ImageStrEncInit(CWMImageInfo*, CWMIStrCodecParam*, CTXSTRCODEC*)'    {ImageStrEncInit}
+  [A] 'function Int ImageStrEncTerm(CTXSTRCODEC)'    {ImageStrEncTerm}
+  [A] 'function void InitBMP(Plugin*, int)'    {_Z7InitBMPP6Plugini}
+  [A] 'function void InitCUT(Plugin*, int)'    {_Z7InitCUTP6Plugini}
+  [A] 'function void InitDDS(Plugin*, int)'    {_Z7InitDDSP6Plugini}
+  [A] 'function void InitEXR(Plugin*, int)'    {_Z7InitEXRP6Plugini}
+  [A] 'function void InitG3(Plugin*, int)'    {_Z6InitG3P6Plugini}
+  [A] 'function void InitGIF(Plugin*, int)'    {_Z7InitGIFP6Plugini}
+  [A] 'function void InitHDR(Plugin*, int)'    {_Z7InitHDRP6Plugini}
+  [A] 'function void InitICO(Plugin*, int)'    {_Z7InitICOP6Plugini}
+  [A] 'function void InitIFF(Plugin*, int)'    {_Z7InitIFFP6Plugini}
+  [A] 'function void InitJ2K(Plugin*, int)'    {_Z7InitJ2KP6Plugini}
+  [A] 'function void InitJNG(Plugin*, int)'    {_Z7InitJNGP6Plugini}
+  [A] 'function void InitJP2(Plugin*, int)'    {_Z7InitJP2P6Plugini}
+  [A] 'function void InitJPEG(Plugin*, int)'    {_Z8InitJPEGP6Plugini}
+  [A] 'function void InitJXR(Plugin*, int)'    {_Z7InitJXRP6Plugini}
+  [A] 'function void InitKOALA(Plugin*, int)'    {_Z9InitKOALAP6Plugini}
+  [A] 'function void InitMNG(Plugin*, int)'    {_Z7InitMNGP6Plugini}
+  [A] 'function void InitPCD(Plugin*, int)'    {_Z7InitPCDP6Plugini}
+  [A] 'function void InitPCX(Plugin*, int)'    {_Z7InitPCXP6Plugini}
+  [A] 'function void InitPFM(Plugin*, int)'    {_Z7InitPFMP6Plugini}
+  [A] 'function void InitPICT(Plugin*, int)'    {_Z8InitPICTP6Plugini}
+  [A] 'function void InitPNG(Plugin*, int)'    {_Z7InitPNGP6Plugini}
+  [A] 'function void InitPNM(Plugin*, int)'    {_Z7InitPNMP6Plugini}
+  [A] 'function void InitPSD(Plugin*, int)'    {_Z7InitPSDP6Plugini}
+  [A] 'function void InitRAS(Plugin*, int)'    {_Z7InitRASP6Plugini}
+  [A] 'function void InitRAW(Plugin*, int)'    {_Z7InitRAWP6Plugini}
+  [A] 'function void InitSGI(Plugin*, int)'    {_Z7InitSGIP6Plugini}
+  [A] 'function void InitTARGA(Plugin*, int)'    {_Z9InitTARGAP6Plugini}
+  [A] 'function void InitTIFF(Plugin*, int)'    {_Z8InitTIFFP6Plugini}
+  [A] 'function void InitWBMP(Plugin*, int)'    {_Z8InitWBMPP6Plugini}
+  [A] 'function void InitWEBP(Plugin*, int)'    {_Z8InitWEBPP6Plugini}
+  [A] 'function void InitXBM(Plugin*, int)'    {_Z7InitXBMP6Plugini}
+  [A] 'function void InitXPM(Plugin*, int)'    {_Z7InitXPMP6Plugini}
+  [A] 'function void InitZigzagScan(CCodingContext*)'    {InitZigzagScan}
+  [A] 'function FIBITMAP* J2KImageToFIBITMAP(int, const opj_image_t*, FIBOOL)'    {_Z18J2KImageToFIBITMAPiPK9opj_imagei}
+  [A] 'method void LFPQuantizer::AddReservePalette(void*, unsigned int)'    {_ZN12LFPQuantizer17AddReservePaletteEPKvj}
+  [A] 'method LFPQuantizer::LFPQuantizer(unsigned int)'    {_ZN12LFPQuantizerC2Ej, aliases _ZN12LFPQuantizerC1Ej}
+  [A] 'method FIBITMAP* LFPQuantizer::Quantize(FIBITMAP*, int, FIRGBA8*)'    {_ZN12LFPQuantizer8QuantizeEP8FIBITMAPiP10tagFIRGBA8}
+  [A] 'method void LFPQuantizer::WritePalette(void*)'    {_ZN12LFPQuantizer12WritePaletteEPv}
+  [A] 'method LFPQuantizer::~LFPQuantizer()'    {_ZN12LFPQuantizerD2Ev, aliases _ZN12LFPQuantizerD1Ev}
+  [A] 'method LibHeif::LibHeif()'    {_ZN7LibHeifC2Ev, aliases _ZN7LibHeifC1Ev}
+  [A] 'method LibraryLoader::LibraryLoader(const std::string&)'    {_ZN13LibraryLoaderC2ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE, aliases _ZN13LibraryLoaderC1ERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE}
+  [A] 'function FIBITMAP* Load(FreeImageIO*, fi_handle, int, int, void*)'    {_Z4LoadP11FreeImageIOPviiS1_}
+  [A] 'function FIBOOL LuminanceFromY(FIBITMAP*, float*, float*, float*, float*)'    {LuminanceFromY}
+  [A] 'function FIBOOL LuminanceFromYxy(FIBITMAP*, float*, float*, float*)'    {LuminanceFromYxy}
+  [A] 'function I32 MUL32HR(U32, U32, U32)'    {MUL32HR}
+  [A] 'method NNQuantizer::NNQuantizer(int)'    {_ZN11NNQuantizerC2Ei, aliases _ZN11NNQuantizerC1Ei}
+  [A] 'method FIBITMAP* NNQuantizer::Quantize(FIBITMAP*, int, FIRGBA8*, int)'    {_ZN11NNQuantizer8QuantizeEP8FIBITMAPiP10tagFIRGBA8i}
+  [A] 'method void NNQuantizer::alterneigh(int, int, int, int, int)'    {_ZN11NNQuantizer10alterneighEiiiii}
+  [A] 'method void NNQuantizer::altersingle(int, int, int, int, int)'    {_ZN11NNQuantizer11altersingleEiiiii}
+  [A] 'method int NNQuantizer::contest(int, int, int)'    {_ZN11NNQuantizer7contestEiii}
+  [A] 'method void NNQuantizer::getSample(long int, int*, int*, int*)'    {_ZN11NNQuantizer9getSampleElPiS0_S0_}
+  [A] 'method void NNQuantizer::initnet()'    {_ZN11NNQuantizer7initnetEv}
+  [A] 'method void NNQuantizer::inxbuild()'    {_ZN11NNQuantizer8inxbuildEv}
+  [A] 'method int NNQuantizer::inxsearch(int, int, int)'    {_ZN11NNQuantizer9inxsearchEiii}
+  [A] 'method void NNQuantizer::learn(int)'    {_ZN11NNQuantizer5learnEi}
+  [A] 'method void NNQuantizer::unbiasnet()'    {_ZN11NNQuantizer9unbiasnetEv}
+  [A] 'method NNQuantizer::~NNQuantizer()'    {_ZN11NNQuantizerD2Ev, aliases _ZN11NNQuantizerD1Ev}
+  [A] 'function void NormalizeY(FIBITMAP*, float, float)'    {NormalizeY}
+  [A] 'function FIMULTIBITMAP* OpenMultiBitmapImpl(FREE_IMAGE_FORMAT, std::filesystem::__cxx11::path, FIBOOL, FIBOOL, FIBOOL, int)'    {_Z19OpenMultiBitmapImpl17FREE_IMAGE_FORMATNSt10filesystem7__cxx114pathEiiii}
+  [A] 'function ERR PKAlloc(void**, size_t)'    {PKAlloc}
+  [A] 'function ERR PKCodecFactory_CreateCodec(const PKIID*, void**)'    {PKCodecFactory_CreateCodec}
+  [A] 'function ERR PKCodecFactory_CreateDecoderFromFile(const char*, PKImageDecode**)'    {PKCodecFactory_CreateDecoderFromFile}
+  [A] 'function ERR PKCreateCodecFactory(PKCodecFactory**, U32)'    {PKCreateCodecFactory}
+  [A] 'function ERR PKCreateFactory(PKFactory**, U32)'    {PKCreateFactory}
+  [A] 'function ERR PKCreateFactory_CreateStream(PKStream**)'    {PKCreateFactory_CreateStream}
+  [A] 'function ERR PKCreateFactory_Release(PKFactory**)'    {PKCreateFactory_Release}
+  [A] 'function ERR PKFormatConverter_Convert(PKFormatConverter*, const PKRect*, U8*, U32)'    {PKFormatConverter_Convert}
+  [A] 'function ERR PKFormatConverter_Copy(PKFormatConverter*, const PKRect*, U8*, U32)'    {PKFormatConverter_Copy}
+  [A] 'function ERR PKFormatConverter_GetPixelFormat(PKFormatConverter*, PKPixelFormatGUID*)'    {PKFormatConverter_GetPixelFormat}
+  [A] 'function ERR PKFormatConverter_GetResolution(PKFormatConverter*, Float*, Float*)'    {PKFormatConverter_GetResolution}
+  [A] 'function ERR PKFormatConverter_GetSize(PKFormatConverter*, I32*, I32*)'    {PKFormatConverter_GetSize}
+  [A] 'function ERR PKFormatConverter_GetSourcePixelFormat(PKFormatConverter*, PKPixelFormatGUID*)'    {PKFormatConverter_GetSourcePixelFormat}
+  [A] 'function ERR PKFormatConverter_Initialize(PKFormatConverter*, PKImageDecode*, char*, PKPixelFormatGUID)'    {PKFormatConverter_Initialize}
+  [A] 'function ERR PKFormatConverter_InitializeConvert(PKFormatConverter*, const PKPixelFormatGUID, char*, PKPixelFormatGUID)'    {PKFormatConverter_InitializeConvert}
+  [A] 'function ERR PKFree(void**)'    {PKFree}
+  [A] 'function ERR PKImageDecode_Copy(PKImageDecode*, const PKRect*, U8*, U32)'    {PKImageDecode_Copy}
+  [A] 'function ERR PKImageDecode_Copy_WMP(PKImageDecode*, const PKRect*, U8*, U32)'    {PKImageDecode_Copy_WMP}
+  [A] 'function ERR PKImageDecode_Create(PKImageDecode**)'    {PKImageDecode_Create}
+  [A] 'function ERR PKImageDecode_GetColorContext(PKImageDecode*, U8*, U32*)'    {PKImageDecode_GetColorContext}
+  [A] 'function ERR PKImageDecode_GetColorContext_WMP(PKImageDecode*, U8*, U32*)'    {PKImageDecode_GetColorContext_WMP}
+  [A] 'function ERR PKImageDecode_GetDescriptiveMetadata_WMP(PKImageDecode*, DESCRIPTIVEMETADATA*)'    {PKImageDecode_GetDescriptiveMetadata_WMP}
+  [A] 'function ERR PKImageDecode_GetFrameCount(PKImageDecode*, U32*)'    {PKImageDecode_GetFrameCount}
+  [A] 'function ERR PKImageDecode_GetMetadata_WMP(PKImageDecode*, U32, U32, U8*, U32*)'    {PKImageDecode_GetMetadata_WMP}
+  [A] 'function ERR PKImageDecode_GetPixelFormat(PKImageDecode*, PKPixelFormatGUID*)'    {PKImageDecode_GetPixelFormat}
+  [A] 'function ERR PKImageDecode_GetRawStream_WMP(PKImageDecode*, WMPStream**)'    {PKImageDecode_GetRawStream_WMP}
+  [A] 'function ERR PKImageDecode_GetResolution(PKImageDecode*, Float*, Float*)'    {PKImageDecode_GetResolution}
+  [A] 'function ERR PKImageDecode_GetSize(PKImageDecode*, I32*, I32*)'    {PKImageDecode_GetSize}
+  [A] 'function ERR PKImageDecode_GetSize_WMP(PKImageDecode*, I32*, I32*)'    {PKImageDecode_GetSize_WMP}
+  [A] 'function ERR PKImageDecode_Initialize(PKImageDecode*, WMPStream*)'    {PKImageDecode_Initialize}
+  [A] 'function ERR PKImageDecode_Initialize_WMP(PKImageDecode*, WMPStream*)'    {PKImageDecode_Initialize_WMP}
+  [A] 'function ERR PKImageDecode_Release(PKImageDecode**)'    {PKImageDecode_Release}
+  [A] 'function ERR PKImageDecode_Release_WMP(PKImageDecode**)'    {PKImageDecode_Release_WMP}
+  [A] 'function ERR PKImageDecode_SelectFrame(PKImageDecode*, U32)'    {PKImageDecode_SelectFrame}
+  [A] 'function ERR PKImageEncode_Create(PKImageEncode**)'    {PKImageEncode_Create}
+  [A] 'function ERR PKImageEncode_CreateNewFrame(PKImageEncode*, void*, size_t)'    {PKImageEncode_CreateNewFrame}
+  [A] 'function ERR PKImageEncode_CreateNewFrame_WMP(PKImageEncode*, void*, size_t)'    {PKImageEncode_CreateNewFrame_WMP}
+  [A] 'function ERR PKImageEncode_EncodeAlpha(PKImageEncode*, PKPixelInfo, U32, U8*, U32)'    {PKImageEncode_EncodeAlpha}
+  [A] 'function ERR PKImageEncode_EncodeAlpha_Encode(PKImageEncode*, U32, U8*, U32)'    {PKImageEncode_EncodeAlpha_Encode}
+  [A] 'function ERR PKImageEncode_EncodeAlpha_Init(PKImageEncode*, PKPixelInfo, U32, U8*, U32)'    {PKImageEncode_EncodeAlpha_Init}
+  [A] 'function ERR PKImageEncode_EncodeAlpha_Term(PKImageEncode*)'    {PKImageEncode_EncodeAlpha_Term}
+  [A] 'function ERR PKImageEncode_EncodeContent(PKImageEncode*, PKPixelInfo, U32, U8*, U32)'    {PKImageEncode_EncodeContent}
+  [A] 'function ERR PKImageEncode_EncodeContent_Encode(PKImageEncode*, U32, U8*, U32)'    {PKImageEncode_EncodeContent_Encode}
+  [A] 'function ERR PKImageEncode_EncodeContent_Init(PKImageEncode*, PKPixelInfo, U32, U8*, U32)'    {PKImageEncode_EncodeContent_Init}
+  [A] 'function ERR PKImageEncode_EncodeContent_Term(PKImageEncode*)'    {PKImageEncode_EncodeContent_Term}
+  [A] 'function ERR PKImageEncode_Initialize(PKImageEncode*, WMPStream*, void*, size_t)'    {PKImageEncode_Initialize}
+  [A] 'function ERR PKImageEncode_Initialize_WMP(PKImageEncode*, WMPStream*, void*, size_t)'    {PKImageEncode_Initialize_WMP}
+  [A] 'function ERR PKImageEncode_Release(PKImageEncode**)'    {PKImageEncode_Release}
+  [A] 'function ERR PKImageEncode_Release_WMP(PKImageEncode**)'    {PKImageEncode_Release_WMP}
+  [A] 'function ERR PKImageEncode_SetColorContext(PKImageEncode*, const U8*, U32)'    {PKImageEncode_SetColorContext}
+  [A] 'function ERR PKImageEncode_SetColorContext_WMP(PKImageEncode*, const U8*, U32)'    {PKImageEncode_SetColorContext_WMP}
+  [A] 'function ERR PKImageEncode_SetDescriptiveMetadata(PKImageEncode*, const DESCRIPTIVEMETADATA*)'    {PKImageEncode_SetDescriptiveMetadata}
+  [A] 'function ERR PKImageEncode_SetDescriptiveMetadata_WMP(PKImageEncode*, const DESCRIPTIVEMETADATA*)'    {PKImageEncode_SetDescriptiveMetadata_WMP}
+  [A] 'function ERR PKImageEncode_SetPhotoshopMetadata_WMP(PKImageEncode*, const U8*, U32)'    {PKImageEncode_SetPhotoshopMetadata_WMP}
+  [A] 'function ERR PKImageEncode_SetPixelFormat(PKImageEncode*, PKPixelFormatGUID)'    {PKImageEncode_SetPixelFormat}
+  [A] 'function ERR PKImageEncode_SetResolution(PKImageEncode*, Float, Float)'    {PKImageEncode_SetResolution}
+  [A] 'function ERR PKImageEncode_SetSize(PKImageEncode*, I32, I32)'    {PKImageEncode_SetSize}
+  [A] 'function ERR PKImageEncode_Terminate(PKImageEncode*)'    {PKImageEncode_Terminate}
+  [A] 'function ERR PKImageEncode_Terminate_WMP(PKImageEncode*)'    {PKImageEncode_Terminate_WMP}
+  [A] 'function ERR PKImageEncode_Transcode(PKImageEncode*, PKFormatConverter*, PKRect*)'    {PKImageEncode_Transcode}
+  [A] 'function ERR PKImageEncode_Transcode_WMP(PKImageEncode*, PKImageDecode*, CWMTranscodingParam*)'    {PKImageEncode_Transcode_WMP}
+  [A] 'function ERR PKImageEncode_WritePixels(PKImageEncode*, U32, U8*, U32)'    {PKImageEncode_WritePixels}
+  [A] 'function ERR PKImageEncode_WritePixelsBanded(PKImageEncode*, U32, U8*, U32, Bool)'    {PKImageEncode_WritePixelsBanded}
+  [A] 'function ERR PKImageEncode_WritePixelsBandedBegin(PKImageEncode*, WMPStream*)'    {PKImageEncode_WritePixelsBandedBegin}
+  [A] 'function ERR PKImageEncode_WritePixelsBandedBegin_WMP(PKImageEncode*, WMPStream*)'    {PKImageEncode_WritePixelsBandedBegin_WMP}
+  [A] 'function ERR PKImageEncode_WritePixelsBandedEnd(PKImageEncode*)'    {PKImageEncode_WritePixelsBandedEnd}
+  [A] 'function ERR PKImageEncode_WritePixelsBandedEnd_WMP(PKImageEncode*)'    {PKImageEncode_WritePixelsBandedEnd_WMP}
+  [A] 'function ERR PKImageEncode_WritePixelsBanded_WMP(PKImageEncode*, U32, U8*, U32, Bool)'    {PKImageEncode_WritePixelsBanded_WMP}
+  [A] 'function ERR PKImageEncode_WritePixels_WMP(PKImageEncode*, U32, U8*, U32)'    {PKImageEncode_WritePixels_WMP}
+  [A] 'function ERR PKImageEncode_WriteSource(PKImageEncode*, PKFormatConverter*, PKRect*)'    {PKImageEncode_WriteSource}
+  [A] 'function int PKStrnicmp(const char*, const char*, size_t)'    {PKStrnicmp}
+  [A] 'function ERR ParsePFD(PKImageDecode*, size_t, U16)'    {ParsePFD}
+  [A] 'function ERR ParsePFDEntry(PKImageDecode*, U16, U16, U32, U32)'    {ParsePFDEntry}
+  [A] 'method UniqueBitmap PluginHeif::DecodeImage(LibHeif&, const heif_image_handle*)'    {_ZN10PluginHeif11DecodeImageER7LibHeifPK17heif_image_handle}
+  [A] 'method FIBITMAP* PluginNodeBase::Load(FreeImageIO*, fi_handle, int, int)'    {_ZN14PluginNodeBase4LoadEP11FreeImageIOPvii}
+  [A] 'method bool PluginNodeBase::Save(FIBITMAP*, FreeImageIO*, fi_handle, int, int)'    {_ZN14PluginNodeBase4SaveEP8FIBITMAPP11FreeImageIOPvii}
+  [A] 'method FREE_IMAGE_FORMAT PluginsRegistry::Append(FI_InitProc, void*, const char*, const char*, const char*, const char*)'    {_ZN15PluginsRegistry6AppendEPFvP6PluginiEPvPKcS6_S6_S6_}
+  [A] 'method FREE_IMAGE_FORMAT PluginsRegistry::Append(FI_InitProc2, void*, void*)'    {_ZN15PluginsRegistry6AppendEPFiP7Plugin2PvES2_S2_}
+  [A] 'method PluginsRegistry::PluginNodeConstIterator PluginsRegistry::FindFromFIF(FREE_IMAGE_FORMAT, bool) const'    {_ZNK15PluginsRegistry11FindFromFIFE17FREE_IMAGE_FORMATb}
+  [A] 'method PluginsRegistry::PluginNodeConstIterator PluginsRegistry::FindFromFormat(const char*) const'    {_ZNK15PluginsRegistry14FindFromFormatEPKc}
+  [A] 'method PluginsRegistry::PluginNodeConstIterator PluginsRegistry::FindFromMime(const char*) const'    {_ZNK15PluginsRegistry12FindFromMimeEPKc}
+  [A] 'method PluginsRegistry::PluginsRegistry()'    {_ZN15PluginsRegistryC2Ev, aliases _ZN15PluginsRegistryC1Ev}
+  [A] 'method bool PluginsRegistry::Put(FREE_IMAGE_FORMAT, FI_InitProc, bool, void*, const char*, const char*, const char*, const char*)'    {_ZN15PluginsRegistry3PutE17FREE_IMAGE_FORMATPFvP6PluginiEbPvPKcS7_S7_S7_}
+  [A] 'method bool PluginsRegistry::Put(FREE_IMAGE_FORMAT, FI_InitProc2, void*, bool, void*)'    {_ZN15PluginsRegistry3PutE17FREE_IMAGE_FORMATPFiP7Plugin2PvES3_bS3_}
+  [A] 'method bool PluginsRegistry::Put(FREE_IMAGE_FORMAT, std::unique_ptr<fi::Plugin2,std::default_delete<fi::Plugin2>>)'    {_ZN15PluginsRegistry3PutE17FREE_IMAGE_FORMATSt10unique_ptrIN2fi7Plugin2ESt14default_deleteIS3_EE}
+  [A] 'method bool PluginsRegistry::ResetImpl<PluginNodeV1,void(*)(Plugin*,int)>(FREE_IMAGE_FORMAT, void (*)(Plugin*, int), void*, bool, void*, const char*, const char*, const char*, const char*)'    {_ZN15PluginsRegistry9ResetImplI12PluginNodeV1PFvP6PluginiEEEb17FREE_IMAGE_FORMATT0_PvbS8_PKcSA_SA_SA_}
+  [A] 'method bool PluginsRegistry::ResetImpl<PluginNodeV2,int(*)(Plugin2*,void*)>(FREE_IMAGE_FORMAT, int (*)(Plugin2*, void*), void*, bool, void*, const char*, const char*, const char*, const char*)'    {_ZN15PluginsRegistry9ResetImplI12PluginNodeV2PFiP7Plugin2PvEEEb17FREE_IMAGE_FORMATT0_S4_bS4_PKcSA_SA_SA_}
+  [A] 'method bool PluginsRegistry::ValidateFIF(FREE_IMAGE_FORMAT, FreeImageIO*, fi_handle) const'    {_ZNK15PluginsRegistry11ValidateFIFE17FREE_IMAGE_FORMATP11FreeImageIOPv}
+  [A] 'method PluginsRegistry::~PluginsRegistry()'    {_ZN15PluginsRegistryD2Ev, aliases _ZN15PluginsRegistryD1Ev}
+  [A] 'method bool PluginsRegistrySingleton::AddRef()'    {_ZN24PluginsRegistrySingleton6AddRefEv}
+  [A] 'method bool PluginsRegistrySingleton::DecRef()'    {_ZN24PluginsRegistrySingleton6DecRefEv}
+  [A] 'method PluginsRegistrySingleton& PluginsRegistrySingleton::Instance(void)'    {_ZN24PluginsRegistrySingleton8InstanceEv}
+  [A] 'method PluginsRegistrySingleton::PluginsRegistrySingleton()'    {_ZN24PluginsRegistrySingletonC2Ev, aliases _ZN24PluginsRegistrySingletonC1Ev}
+  [A] 'method PluginsRegistrySingleton::~PluginsRegistrySingleton()'    {_ZN24PluginsRegistrySingletonD2Ev, aliases _ZN24PluginsRegistrySingletonD1Ev}
+  [A] 'function ERR PutULong(WMPStream*, size_t, U32)'    {PutULong}
+  [A] 'function ERR PutUShort(WMPStream*, size_t, U16)'    {PutUShort}
+  [A] 'function I32 QUANT(PixelI, PixelI, I32, I32)'    {QUANT}
+  [A] 'function I32 QUANT_Mulless(PixelI, PixelI, I32)'    {QUANT_Mulless}
+  [A] 'function ERR RGB101010_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB101010_RGB24}
+  [A] 'function ERR RGB101010_RGB48(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB101010_RGB48}
+  [A] 'function ERR RGB128Fixed_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB128Fixed_RGB24}
+  [A] 'function ERR RGB128Fixed_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB128Fixed_RGB96Float}
+  [A] 'function ERR RGB128Float_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB128Float_RGB24}
+  [A] 'function ERR RGB128Float_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB128Float_RGB96Float}
+  [A] 'function ERR RGB24_BGR24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB24_BGR24}
+  [A] 'function ERR RGB24_BGR32(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB24_BGR32}
+  [A] 'function ERR RGB24_Gray8(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB24_Gray8}
+  [A] 'function ERR RGB24_RGB555(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB24_RGB555}
+  [A] 'function ERR RGB24_RGB565(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB24_RGB565}
+  [A] 'function ERR RGB48Fixed_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB48Fixed_RGB24}
+  [A] 'function ERR RGB48Fixed_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB48Fixed_RGB96Float}
+  [A] 'function ERR RGB48Half_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB48Half_RGB24}
+  [A] 'function ERR RGB48Half_RGB64Half(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB48Half_RGB64Half}
+  [A] 'function ERR RGB48Half_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB48Half_RGB96Float}
+  [A] 'function ERR RGB48_RGB101010(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB48_RGB101010}
+  [A] 'function ERR RGB48_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB48_RGB24}
+  [A] 'function ERR RGB555_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB555_RGB24}
+  [A] 'function ERR RGB565_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB565_RGB24}
+  [A] 'function ERR RGB64Fixed_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB64Fixed_RGB24}
+  [A] 'function ERR RGB64Fixed_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB64Fixed_RGB96Float}
+  [A] 'function ERR RGB64Half_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB64Half_RGB24}
+  [A] 'function ERR RGB64Half_RGB48Half(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB64Half_RGB48Half}
+  [A] 'function ERR RGB64Half_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB64Half_RGB96Float}
+  [A] 'function ERR RGB96Fixed_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Fixed_RGB24}
+  [A] 'function ERR RGB96Fixed_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Fixed_RGB96Float}
+  [A] 'function ERR RGB96Float_RGB128Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB128Fixed}
+  [A] 'function ERR RGB96Float_RGB128Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB128Float}
+  [A] 'function ERR RGB96Float_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB24}
+  [A] 'function ERR RGB96Float_RGB48Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB48Fixed}
+  [A] 'function ERR RGB96Float_RGB48Half(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB48Half}
+  [A] 'function ERR RGB96Float_RGB64Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB64Fixed}
+  [A] 'function ERR RGB96Float_RGB64Half(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB64Half}
+  [A] 'function ERR RGB96Float_RGB96Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGB96Fixed}
+  [A] 'function ERR RGB96Float_RGBE(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGB96Float_RGBE}
+  [A] 'function ERR RGBA128Fixed_RGBA128Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA128Fixed_RGBA128Float}
+  [A] 'function ERR RGBA128Fixed_RGBA32(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA128Fixed_RGBA32}
+  [A] 'function ERR RGBA128Float_RGBA128Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA128Float_RGBA128Fixed}
+  [A] 'function ERR RGBA128Float_RGBA32(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA128Float_RGBA32}
+  [A] 'function ERR RGBA128Float_RGBA64Fixed(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA128Float_RGBA64Fixed}
+  [A] 'function ERR RGBA128Float_RGBA64Half(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA128Float_RGBA64Half}
+  [A] 'function ERR RGBA32_BGRA32(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA32_BGRA32}
+  [A] 'function ERR RGBA64Fixed_RGBA128Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA64Fixed_RGBA128Float}
+  [A] 'function ERR RGBA64Fixed_RGBA32(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA64Fixed_RGBA32}
+  [A] 'function ERR RGBA64Half_RGBA128Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA64Half_RGBA128Float}
+  [A] 'function ERR RGBA64Half_RGBA32(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA64Half_RGBA32}
+  [A] 'function ERR RGBA64_RGBA32(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBA64_RGBA32}
+  [A] 'function ERR RGBE_RGB24(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBE_RGB24}
+  [A] 'function ERR RGBE_RGB96Float(PKFormatConverter*, const PKRect*, U8*, U32)'    {RGBE_RGB96Float}
+  [A] 'function ERR ReadBinaryData(WMPStream*, const U32, const U32, U8**)'    {ReadBinaryData}
+  [A] 'function ERR ReadContainer(PKImageDecode*)'    {ReadContainer}
+  [A] 'function Int ReadImagePlaneHeader(CWMImageInfo*, CWMIStrCodecParam*, CCoreParameters*, SimpleBitIO*)'    {ReadImagePlaneHeader}
+  [A] 'function ERR ReadPropvar(WMPStream*, const U16, const U32, const U32, DPKPROPVARIANT*)'    {ReadPropvar}
+  [A] 'function Int ReadWMIHeader(CWMImageInfo*, CWMIStrCodecParam*, CCoreParameters*)'    {ReadWMIHeader}
+  [A] 'function ERR ReadWS_File(WMPStream*, void*, size_t)'    {ReadWS_File}
+  [A] 'function ERR ReadWS_List(WMPStream*, void*, size_t)'    {ReadWS_List}
+  [A] 'function ERR ReadWS_Memory(WMPStream*, void*, size_t)'    {ReadWS_Memory}
+  [A] 'function const char* RegExpr(void)'    {_Z7RegExprv}
+  [A] 'function FIBITMAP* RemoveAlphaChannel(FIBITMAP*)'    {RemoveAlphaChannel}
+  [A] 'function void ResetCodingContext(CCodingContext*)'    {ResetCodingContext}
+  [A] 'function void ResetCodingContextDec(CCodingContext*)'    {ResetCodingContextDec}
+  [A] 'function void ResetCodingContextEnc(CCodingContext*)'    {ResetCodingContextEnc}
+  [A] 'function void RotateExif(FIBITMAP**)'    {RotateExif}
+  [A] 'function void SetDefaultIO(FreeImageIO*)'    {_Z12SetDefaultIOP11FreeImageIO}
+  [A] 'function void SetMemoryIO(FreeImageIO*)'    {_Z11SetMemoryIOP11FreeImageIO}
+  [A] 'function ERR SetPosWS_File(WMPStream*, size_t)'    {SetPosWS_File}
+  [A] 'function ERR SetPosWS_List(WMPStream*, size_t)'    {SetPosWS_List}
+  [A] 'function ERR SetPosWS_Memory(WMPStream*, size_t)'    {SetPosWS_Memory}
+  [A] 'function Int StrDecInit(CWMImageStrCodec*)'    {StrDecInit}
+  [A] 'function Int StrDecTerm(CWMImageStrCodec*)'    {StrDecTerm}
+  [A] 'function Int StrEncInit(CWMImageStrCodec*)'    {StrEncInit}
+  [A] 'function Int StrIODecInit(CWMImageStrCodec*)'    {StrIODecInit}
+  [A] 'function Int StrIODecTerm(CWMImageStrCodec*)'    {StrIODecTerm}
+  [A] 'function Int StrIOEncInit(CWMImageStrCodec*)'    {StrIOEncInit}
+  [A] 'function Int StrIOEncTerm(CWMImageStrCodec*)'    {StrIOEncTerm}
+  [A] 'function ERR StreamCalcIFDSize(WMPStream*, U32, U32*)'    {StreamCalcIFDSize}
+  [A] 'function ERR StreamCopyIFD(WMPStream*, U32, U8*, U32, U32*)'    {StreamCopyIFD}
+  [A] 'method void StringTable::ClearCompressorTable()'    {_ZN11StringTable20ClearCompressorTableEv}
+  [A] 'method void StringTable::ClearDecompressorTable()'    {_ZN11StringTable22ClearDecompressorTableEv}
+  [A] 'method bool StringTable::Compress(uint8_t*, int*)'    {_ZN11StringTable8CompressEPhPi}
+  [A] 'method int StringTable::CompressEnd(uint8_t*)'    {_ZN11StringTable11CompressEndEPh}
+  [A] 'method void StringTable::CompressStart(int, int)'    {_ZN11StringTable13CompressStartEii}
+  [A] 'method bool StringTable::Decompress(uint8_t*, int*)'    {_ZN11StringTable10DecompressEPhPi}
+  [A] 'method void StringTable::Done()'    {_ZN11StringTable4DoneEv}
+  [A] 'method uint8_t* StringTable::FillInputBuffer(int)'    {_ZN11StringTable15FillInputBufferEi}
+  [A] 'method void StringTable::Initialize(int)'    {_ZN11StringTable10InitializeEi}
+  [A] 'method StringTable::StringTable()'    {_ZN11StringTableC2Ev, aliases _ZN11StringTableC1Ev}
+  [A] 'method StringTable::~StringTable()'    {_ZN11StringTableD2Ev, aliases _ZN11StringTableD1Ev}
+  [A] 'function FIBOOL SwapRedBlue32(FIBITMAP*)'    {SwapRedBlue32}
+  [A] 'function TIFF* TIFFFdOpen(thandle_t, const char*, const char*)'    {_Z10TIFFFdOpenPvPKcS1_}
+  [A] 'method TagLib::TagLib()'    {_ZN6TagLibC2Ev, aliases _ZN6TagLibC1Ev}
+  [A] 'method FIBOOL TagLib::addMetadataModel(TagLib::MDMODEL, TagInfo*)'    {_ZN6TagLib16addMetadataModelENS_7MDMODELEP10tagTagInfo}
+  [A] 'method FREE_IMAGE_MDMODEL TagLib::getFreeImageModel(TagLib::MDMODEL) const'    {_ZNK6TagLib17getFreeImageModelENS_7MDMODELE}
+  [A] 'method const char* TagLib::getTagDescription(TagLib::MDMODEL, uint16_t) const'    {_ZNK6TagLib17getTagDescriptionENS_7MDMODELEt}
+  [A] 'method const char* TagLib::getTagFieldName(TagLib::MDMODEL, uint16_t, char*) const'    {_ZNK6TagLib15getTagFieldNameENS_7MDMODELEtPc}
+  [A] 'method int TagLib::getTagID(TagLib::MDMODEL, const char*) const'    {_ZNK6TagLib8getTagIDENS_7MDMODELEPKc}
+  [A] 'method const TagInfo* TagLib::getTagInfo(TagLib::MDMODEL, uint16_t) const'    {_ZNK6TagLib10getTagInfoENS_7MDMODELEt}
+  [A] 'method const TagLib& TagLib::instance(void)'    {_ZN6TagLib8instanceEv}
+  [A] 'method TagLib::~TagLib()'    {_ZN6TagLibD2Ev, aliases _ZN6TagLibD1Ev}
+  [A] 'method FIBITMAP* TargaThumbnail::toFIBITMAP()'    {_ZN14TargaThumbnail10toFIBITMAPEv}
+  [A] 'function FIBOOL TmoLinearImpl<YuvJPEG>(FIBITMAP*, FIBITMAP*, double, double, double)'    {_Z13TmoLinearImplI7YuvJPEGEiP8FIBITMAPS2_ddd}
+  [A] 'function void UpdateModelMB(COLORFORMAT, Int, Int*, CAdaptiveModel*)'    {UpdateModelMB}
+  [A] 'function Int ValidateArgs(CWMImageInfo*, CWMIStrCodecParam*)'    {ValidateArgs}
+  [A] 'function void VerticalSkewT<float>(FIBITMAP*, FIBITMAP*, int, int, double, void*)'    {_Z13VerticalSkewTIfEvP8FIBITMAPS1_iidPKv}
+  [A] 'function void VerticalSkewT<shortunsignedint>(FIBITMAP*, FIBITMAP*, int, int, double, void*)'    {_Z13VerticalSkewTItEvP8FIBITMAPS1_iidPKv}
+  [A] 'function void VerticalSkewT<unsignedchar>(FIBITMAP*, FIBITMAP*, int, int, double, void*)'    {_Z13VerticalSkewTIhEvP8FIBITMAPS1_iidPKv}
+  [A] 'function ERR WMPAlloc(void**, size_t)'    {WMPAlloc}
+  [A] 'function ERR WMPFree(void**)'    {WMPFree}
+  [A] 'function Int WMPhotoTranscode(WMPStream*, WMPStream*, CWMTranscodingParam*)'    {WMPhotoTranscode}
+  [A] 'function Int WMPhotoValidate(CWMImageInfo*, CWMIStrCodecParam*)'    {WMPhotoValidate}
+  [A] 'function ERR WriteContainerPost(PKImageEncode*)'    {WriteContainerPost}
+  [A] 'function ERR WriteContainerPre(PKImageEncode*)'    {WriteContainerPre}
+  [A] 'function ERR WriteDescMetadata(PKImageEncode*, const DPKPROPVARIANT, WmpDE*, U32*, size_t*)'    {WriteDescMetadata}
+  [A] 'function Int WriteImagePlaneHeader(CWMImageStrCodec*)'    {WriteImagePlaneHeader}
+  [A] 'function Int WriteWMIHeader(CWMImageStrCodec*)'    {WriteWMIHeader}
+  [A] 'function ERR WriteWS_File(WMPStream*, void*, size_t)'    {WriteWS_File}
+  [A] 'function ERR WriteWS_List(WMPStream*, void*, size_t)'    {WriteWS_List}
+  [A] 'function ERR WriteWS_Memory(WMPStream*, void*, size_t)'    {WriteWS_Memory}
+  [A] 'function ERR WriteWmpDE(WMPStream*, size_t*, const WmpDE*, const U8*, U32*)'    {WriteWmpDE}
+  [A] 'method int32_t WuQuantizer::Bottom(WuQuantizer::Box*, uint8_t, int32_t*)'    {_ZN11WuQuantizer6BottomEPNS_6tagBoxEhPi}
+  [A] 'method bool WuQuantizer::Cut(WuQuantizer::Box*, WuQuantizer::Box*)'    {_ZN11WuQuantizer3CutEPNS_6tagBoxES1_}
+  [A] 'method void WuQuantizer::Hist3D(int32_t*, int32_t*, int32_t*, int32_t*, float*, int, FIRGBA8*)'    {_ZN11WuQuantizer6Hist3DEPiS0_S0_S0_PfiP10tagFIRGBA8}
+  [A] 'method void WuQuantizer::M3D(int32_t*, int32_t*, int32_t*, int32_t*, float*)'    {_ZN11WuQuantizer3M3DEPiS0_S0_S0_Pf}
+  [A] 'method void WuQuantizer::Mark(WuQuantizer::Box*, int, uint8_t*)'    {_ZN11WuQuantizer4MarkEPNS_6tagBoxEiPh}
+  [A] 'method float WuQuantizer::Maximize(WuQuantizer::Box*, uint8_t, int, int, int*, int32_t, int32_t, int32_t, int32_t)'    {_ZN11WuQuantizer8MaximizeEPNS_6tagBoxEhiiPiiiii}
+  [A] 'method FIBITMAP* WuQuantizer::Quantize(int, int, FIRGBA8*)'    {_ZN11WuQuantizer8QuantizeEiiP10tagFIRGBA8}
+  [A] 'method int32_t WuQuantizer::Top(WuQuantizer::Box*, uint8_t, int, int32_t*)'    {_ZN11WuQuantizer3TopEPNS_6tagBoxEhiPi}
+  [A] 'method float WuQuantizer::Var(WuQuantizer::Box*)'    {_ZN11WuQuantizer3VarEPNS_6tagBoxE}
+  [A] 'method int32_t WuQuantizer::Vol(WuQuantizer::Box*, int32_t*)'    {_ZN11WuQuantizer3VolEPNS_6tagBoxEPi}
+  [A] 'method WuQuantizer::WuQuantizer(FIBITMAP*)'    {_ZN11WuQuantizerC2EP8FIBITMAP, aliases _ZN11WuQuantizerC1EP8FIBITMAP}
+  [A] 'method WuQuantizer::~WuQuantizer()'    {_ZN11WuQuantizerD2Ev, aliases _ZN11WuQuantizerD1Ev}
+  [A] 'function void XTIFFInitialize(void)'    {_Z15XTIFFInitializev}
+  [A] 'function unsigned int _MemoryReadProc(void*, unsigned int, unsigned int, fi_handle)'    {_Z15_MemoryReadProcPvjjS_}
+  [A] 'function int _MemorySeekProc(fi_handle, long int, int)'    {_Z15_MemorySeekProcPvli}
+  [A] 'function long int _MemoryTellProc(fi_handle)'    {_Z15_MemoryTellProcPv}
+  [A] 'function unsigned int _MemoryWriteProc(void*, unsigned int, unsigned int, fi_handle)'    {_Z16_MemoryWriteProcPvjjS_}
+  [A] 'function unsigned int _ReadProc(void*, unsigned int, unsigned int, fi_handle)'    {_Z9_ReadProcPvjjS_}
+  [A] 'function int _SeekProc(fi_handle, long int, int)'    {_Z9_SeekProcPvli}
+  [A] 'function long int _TellProc(fi_handle)'    {_Z9_TellProcPv}
+  [A] 'function unsigned int _WriteProc(void*, unsigned int, unsigned int, fi_handle)'    {_Z10_WriteProcPvjjS_}
+  [A] 'function U32 _byteswap_ulong(U32)'    {_byteswap_ulong}
+  [A] 'function void advanceMRPtr(CWMImageStrCodec*)'    {advanceMRPtr}
+  [A] 'function void advanceOneMBRow(CWMImageStrCodec*)'    {advanceOneMBRow}
+  [A] 'function Int allocateBitIOInfo(CWMImageStrCodec*)'    {allocateBitIOInfo}
+  [A] 'function Int allocatePredInfo(CWMImageStrCodec*)'    {allocatePredInfo}
+  [A] 'function Int allocateQuantizer(CWMIQuantizer**, size_t, size_t)'    {allocateQuantizer}
+  [A] 'function Int allocateTileInfo(CWMImageStrCodec*)'    {allocateTileInfo}
+  [A] 'function ERR attachISRead(BitIOInfo*, WMPStream*, CWMImageStrCodec*)'    {attachISRead}
+  [A] 'function ERR attachISWrite(BitIOInfo*, WMPStream*)'    {attachISWrite}
+  [A] 'function ERR attach_SB(SimpleBitIO*, WMPStream*)'    {attach_SB}
+  [A] 'function Int checkImageBuffer(CWMImageStrCodec*, size_t, size_t)'    {checkImageBuffer}
+  [A] 'function void copyAC(PixelI*, PixelI*)'    {copyAC}
+  [A] 'function Int copyTo(WMPStream*, WMPStream*, size_t)'    {copyTo}
+  [A] 'function U8 decodeQPIndex(BitIOInfo*, U8)'    {decodeQPIndex}
+  [A] 'function Int decodeThumbnail(CWMImageStrCodec*)'    {decodeThumbnail}
+  [A] 'function Int decodeThumbnailAlpha(CWMImageStrCodec*, const size_t, const PixelI, const size_t)'    {decodeThumbnailAlpha}
+  [A] 'function void dequantizeBlock2x2(PixelI*, Int*, Int)'    {dequantizeBlock2x2}
+  [A] 'function void dequantizeBlock4x2(PixelI*, Int*, Int)'    {dequantizeBlock4x2}
+  [A] 'function void dequantizeBlock4x4(PixelI*, Int*, const Int*, Int)'    {dequantizeBlock4x4}
+  [A] 'function Int dequantizeMacroblock(CWMImageStrCodec*)'    {dequantizeMacroblock}
+  [A] 'function ERR detachISRead(CWMImageStrCodec*, BitIOInfo*)'    {detachISRead}
+  [A] 'function ERR detachISWrite(CWMImageStrCodec*, BitIOInfo*)'    {detachISWrite}
+  [A] 'function ERR detach_SB(SimpleBitIO*)'    {detach_SB}
+  [A] 'function void downsampleUV(CWMImageStrCodec*)'    {downsampleUV}
+  [A] 'function U8 dquantBits(U8)'    {dquantBits}
+  [A] 'function Int encodeMB(CWMImageStrCodec*, Int, Int)'    {encodeMB}
+  [A] 'function void encodeQPIndex(BitIOInfo*, U8, U8)'    {encodeQPIndex}
+  [A] 'method void fi::details::Plugin2Wrapper::ClosePersistentProc(void*, FreeImageIO*, fi_handle, void*)'    {_ZN2fi7details14Plugin2Wrapper19ClosePersistentProcEPvP11FreeImageIOS2_S2_}
+  [A] 'method void fi::details::Plugin2Wrapper::CloseProc(void*, FreeImageIO*, fi_handle, void*)'    {_ZN2fi7details14Plugin2Wrapper9CloseProcEPvP11FreeImageIOS2_S2_}
+  [A] 'method const char* fi::details::Plugin2Wrapper::DescriptionProc(void*)'    {_ZN2fi7details14Plugin2Wrapper15DescriptionProcEPv}
+  [A] 'method const char* fi::details::Plugin2Wrapper::ExtensionListProc(void*)'    {_ZN2fi7details14Plugin2Wrapper17ExtensionListProcEPv}
+  [A] 'method const char* fi::details::Plugin2Wrapper::FormatProc(void*)'    {_ZN2fi7details14Plugin2Wrapper10FormatProcEPv}
+  [A] 'method FIBOOL fi::details::Plugin2Wrapper::InitProc(Plugin2*, void*)'    {_ZN2fi7details14Plugin2Wrapper8InitProcEP7Plugin2Pv}
+  [A] 'method FIBITMAP* fi::details::Plugin2Wrapper::LoadProc(void*, FreeImageIO*, fi_handle, uint32_t, uint32_t, void*)'    {_ZN2fi7details14Plugin2Wrapper8LoadProcEPvP11FreeImageIOS2_jjS2_}
+  [A] 'method const char* fi::details::Plugin2Wrapper::MimeProc(void*)'    {_ZN2fi7details14Plugin2Wrapper8MimeProcEPv}
+  [A] 'method void* fi::details::Plugin2Wrapper::OpenPersistentProc(void*, FreeImageIO*, fi_handle, FIBOOL)'    {_ZN2fi7details14Plugin2Wrapper18OpenPersistentProcEPvP11FreeImageIOS2_i}
+  [A] 'method void* fi::details::Plugin2Wrapper::OpenProc(void*, FreeImageIO*, fi_handle, FIBOOL)'    {_ZN2fi7details14Plugin2Wrapper8OpenProcEPvP11FreeImageIOS2_i}
+  [A] 'method uint32_t fi::details::Plugin2Wrapper::PageCapabilityProc(void*, FreeImageIO*, fi_handle, void*)'    {_ZN2fi7details14Plugin2Wrapper18PageCapabilityProcEPvP11FreeImageIOS2_S2_}
+  [A] 'method uint32_t fi::details::Plugin2Wrapper::PageCountProc(void*, FreeImageIO*, fi_handle, void*)'    {_ZN2fi7details14Plugin2Wrapper13PageCountProcEPvP11FreeImageIOS2_S2_}
+  [A] 'method const char* fi::details::Plugin2Wrapper::RegExprProc(void*)'    {_ZN2fi7details14Plugin2Wrapper11RegExprProcEPv}
+  [A] 'method void fi::details::Plugin2Wrapper::ReleaseProc(void*)'    {_ZN2fi7details14Plugin2Wrapper11ReleaseProcEPv}
+  [A] 'method FIBOOL fi::details::Plugin2Wrapper::SaveProc(void*, FreeImageIO*, FIBITMAP*, fi_handle, uint32_t, uint32_t, void*)'    {_ZN2fi7details14Plugin2Wrapper8SaveProcEPvP11FreeImageIOP8FIBITMAPS2_jjS2_}
+  [A] 'method FIBOOL fi::details::Plugin2Wrapper::SupportsExportBPPProc(void*, uint32_t)'    {_ZN2fi7details14Plugin2Wrapper21SupportsExportBPPProcEPvj}
+  [A] 'method FIBOOL fi::details::Plugin2Wrapper::SupportsExportTypeProc(void*, FREE_IMAGE_TYPE)'    {_ZN2fi7details14Plugin2Wrapper22SupportsExportTypeProcEPv15FREE_IMAGE_TYPE}
+  [A] 'method FIBOOL fi::details::Plugin2Wrapper::SupportsICCProfilesProc(void*)'    {_ZN2fi7details14Plugin2Wrapper23SupportsICCProfilesProcEPv}
+  [A] 'method FIBOOL fi::details::Plugin2Wrapper::SupportsNoPixelsProc(void*)'    {_ZN2fi7details14Plugin2Wrapper20SupportsNoPixelsProcEPv}
+  [A] 'method FIBOOL fi::details::Plugin2Wrapper::ValidateProc(void*, FreeImageIO*, fi_handle)'    {_ZN2fi7details14Plugin2Wrapper12ValidateProcEPvP11FreeImageIOS2_}
+  [A] 'function void fillToByte(BitIOInfo*)'    {fillToByte}
+  [A] 'function U32 flushBit16(BitIOInfo*, U32)'    {flushBit16}
+  [A] 'function U32 flushToByte(BitIOInfo*)'    {flushToByte}
+  [A] 'function void flushToByte_SB(SimpleBitIO*)'    {flushToByte_SB}
+  [A] 'function void formatQuantizer(CWMIQuantizer**, U8, size_t, size_t, Bool, Bool)'    {formatQuantizer}
+  [A] 'function void freePredInfo(CWMImageStrCodec*)'    {freePredInfo}
+  [A] 'function void freeQuantizer(CWMIQuantizer**)'    {freeQuantizer}
+  [A] 'function void freeTileInfo(CWMImageStrCodec*)'    {freeTileInfo}
+  [A] 'function Int getACPredMode(CWMIMBInfo*, COLORFORMAT)'    {getACPredMode}
+  [A] 'function U32 getBit16(BitIOInfo*, U32)'    {getBit16}
+  [A] 'function U32 getBit16_S(CWMImageStrCodec*, BitIOInfo*, U32)'    {getBit16_S}
+  [A] 'function I32 getBit16s(BitIOInfo*, U32)'    {getBit16s}
+  [A] 'function U32 getBit32(BitIOInfo*, U32)'    {getBit32}
+  [A] 'function U32 getBit32_SB(SimpleBitIO*, U32)'    {getBit32_SB}
+  [A] 'function U32 getBool16(BitIOInfo*)'    {getBool16}
+  [A] 'function U32 getByteRead_SB(SimpleBitIO*)'    {getByteRead_SB}
+  [A] 'function Int getDCACPredMode(CWMImageStrCodec*, size_t)'    {getDCACPredMode}
+  [A] 'function Int getHuff(const short int*, BitIOInfo*)'    {getHuff}
+  [A] 'function U32 getPosRead(BitIOInfo*)'    {getPosRead}
+  [A] 'function Int getROI(CWMImageInfo*, CCoreParameters*, CWMIStrCodecParam*, CWMTranscodingParam*)'    {getROI}
+  [A] 'function U32 getSizeRead(BitIOInfo*)'    {getSizeRead}
+  [A] 'function U32 getSizeWrite(BitIOInfo*)'    {getSizeWrite}
+  [A] 'function void getTilePos(CWMImageStrCodec*, size_t, size_t)'    {getTilePos}
+  [A] 'function ERR getbfcpy(U8*, const U8*, size_t, size_t, U32)'    {getbfcpy}
+  [A] 'function ERR getbfdw(const U8*, size_t, size_t, U32*)'    {getbfdw}
+  [A] 'function ERR getbfdwbig(const U8*, size_t, size_t, U32*)'    {getbfdwbig}
+  [A] 'function ERR getbfdwe(const U8*, size_t, size_t, U32*, U8)'    {getbfdwe}
+  [A] 'function ERR getbfw(const U8*, size_t, size_t, U16*)'    {getbfw}
+  [A] 'function ERR getbfwbig(const U8*, size_t, size_t, U16*)'    {getbfwbig}
+  [A] 'function ERR getbfwe(const U8*, size_t, size_t, U16*, U8)'    {getbfwe}
+  [A] 'function Int initLookupTables(CWMImageStrCodec*)'    {initLookupTables}
+  [A] 'function void initMRPtr(CWMImageStrCodec*)'    {initMRPtr}
+  [A] 'function Int initPostProc(tagPostProcInfo*(*)[2], size_t, size_t)'    {initPostProc}
+  [A] 'function Int inputMBRow(CWMImageStrCodec*)'    {inputMBRow}
+  [A] 'function Int inputMBRowAlpha(CWMImageStrCodec*)'    {inputMBRowAlpha}
+  [A] 'function void interpolateUV(CWMImageStrCodec*)'    {interpolateUV}
+  [A] 'function Int invTransformMacroblock(CWMImageStrCodec*)'    {invTransformMacroblock}
+  [A] 'function Int invTransformMacroblock_alteredOperators_hard(CWMImageStrCodec*)'    {invTransformMacroblock_alteredOperators_hard}
+  [A] 'function Bool isTileBoundary(U32*, U32, U32, U32)'    {isTileBoundary}
+  [A] 'function Bool isTileExtraction(CWMImageStrCodec*, CWMTranscodingParam*)'    {isTileExtraction}
+  [A] 'function void j2k_destroy_cstr_index(opj_codestream_index_t*)'    {j2k_destroy_cstr_index}
+  [A] 'function void j2k_dump(opj_j2k_t*, OPJ_INT32, FILE*)'    {j2k_dump}
+  [A] 'function void j2k_dump_image_comp_header(opj_image_comp_t*, OPJ_BOOL, FILE*)'    {j2k_dump_image_comp_header}
+  [A] 'function void j2k_dump_image_header(opj_image_t*, OPJ_BOOL, FILE*)'    {j2k_dump_image_header}
+  [A] 'function opj_codestream_index_t* j2k_get_cstr_index(opj_j2k_t*)'    {j2k_get_cstr_index}
+  [A] 'function opj_codestream_info_v2_t* j2k_get_cstr_info(opj_j2k_t*)'    {j2k_get_cstr_info}
+  [A] 'function void jp2_dump(opj_jp2_t*, OPJ_INT32, FILE*)'    {jp2_dump}
+  [A] 'function opj_codestream_index_t* jp2_get_cstr_index(opj_jp2_t*)'    {jp2_get_cstr_index}
+  [A] 'function opj_codestream_info_v2_t* jp2_get_cstr_info(opj_jp2_t*)'    {jp2_get_cstr_info}
+  [A] 'function void jpeg_freeimage_dst(j_compress_ptr, fi_handle, FreeImageIO*)'    {_Z18jpeg_freeimage_dstP20jpeg_compress_structPvP11FreeImageIO}
+  [A] 'function void jpeg_freeimage_src(j_decompress_ptr, fi_handle, FreeImageIO*)'    {_Z18jpeg_freeimage_srcP22jpeg_decompress_structPvP11FreeImageIO}
+  [A] 'function FIBOOL jpeg_read_exif_profile(FIBITMAP*, const uint8_t*, unsigned int, bool)'    {jpeg_read_exif_profile}
+  [A] 'function FIBOOL jpeg_read_exif_profile_raw(FIBITMAP*, const uint8_t*, unsigned int, bool)'    {jpeg_read_exif_profile_raw}
+  [A] 'function FIBOOL jpegxr_read_exif_gps_profile(FIBITMAP*, const uint8_t*, unsigned int, unsigned int)'    {jpegxr_read_exif_gps_profile}
+  [A] 'function FIBOOL jpegxr_read_exif_profile(FIBITMAP*, const uint8_t*, unsigned int, unsigned int)'    {jpegxr_read_exif_profile}
+  [A] 'function U32 load4BE(void*)'    {load4BE}
+  [A] 'function FIBITMAP* mng_ReadChunks(int, FreeImageIO*, fi_handle, long int, int)'    {_Z14mng_ReadChunksiP11FreeImageIOPvli}
+  [A] 'function FIBOOL mng_WriteJNG(int, FreeImageIO*, FIBITMAP*, fi_handle, int)'    {_Z12mng_WriteJNGiP11FreeImageIOP8FIBITMAPPvi}
+  [A] 'function void* opj_aligned_32_malloc(size_t)'    {opj_aligned_32_malloc}
+  [A] 'function void* opj_aligned_32_realloc(void*, size_t)'    {opj_aligned_32_realloc}
+  [A] 'function void opj_aligned_free(void*)'    {opj_aligned_free}
+  [A] 'function void* opj_aligned_malloc(size_t)'    {opj_aligned_malloc}
+  [A] 'function void* opj_aligned_realloc(void*, size_t)'    {opj_aligned_realloc}
+  [A] 'function OPJ_BOOL opj_alloc_tile_component_data(opj_tcd_tilecomp_t*)'    {opj_alloc_tile_component_data}
+  [A] 'function opj_bio_t* opj_bio_create(void)'    {opj_bio_create}
+  [A] 'function void opj_bio_destroy(opj_bio_t*)'    {opj_bio_destroy}
+  [A] 'function OPJ_BOOL opj_bio_flush(opj_bio_t*)'    {opj_bio_flush}
+  [A] 'function OPJ_BOOL opj_bio_inalign(opj_bio_t*)'    {opj_bio_inalign}
+  [A] 'function void opj_bio_init_dec(opj_bio_t*, OPJ_BYTE*, OPJ_UINT32)'    {opj_bio_init_dec}
+  [A] 'function void opj_bio_init_enc(opj_bio_t*, OPJ_BYTE*, OPJ_UINT32)'    {opj_bio_init_enc}
+  [A] 'function ptrdiff_t opj_bio_numbytes(opj_bio_t*)'    {opj_bio_numbytes}
+  [A] 'function void opj_bio_putbit(opj_bio_t*, OPJ_UINT32)'    {opj_bio_putbit}
+  [A] 'function OPJ_UINT32 opj_bio_read(opj_bio_t*, OPJ_UINT32)'    {opj_bio_read}
+  [A] 'function void opj_bio_write(opj_bio_t*, OPJ_UINT32, OPJ_UINT32)'    {opj_bio_write}
+  [A] 'function void opj_calculate_norms(OPJ_FLOAT64*, OPJ_UINT32, OPJ_FLOAT32*)'    {opj_calculate_norms}
+  [A] 'function void* opj_calloc(size_t, size_t)'    {opj_calloc}
+  [A] 'function OPJ_BOOL opj_codec_set_threads(opj_codec_t*, int)'    {opj_codec_set_threads}
+  [A] 'function opj_cond_t* opj_cond_create(void)'    {opj_cond_create}
+  [A] 'function void opj_cond_destroy(opj_cond_t*)'    {opj_cond_destroy}
+  [A] 'function void opj_cond_signal(opj_cond_t*)'    {opj_cond_signal}
+  [A] 'function void opj_cond_wait(opj_cond_t*, opj_mutex_t*)'    {opj_cond_wait}
+  [A] 'function void opj_copy_image_header(const opj_image_t*, opj_image_t*)'    {opj_copy_image_header}
+  [A] 'function OPJ_BOOL opj_decode_tile_data(opj_codec_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32, opj_stream_t*)'    {opj_decode_tile_data}
+  [A] 'function OPJ_BOOL opj_decoder_set_strict_mode(opj_codec_t*, OPJ_BOOL)'    {opj_decoder_set_strict_mode}
+  [A] 'function void opj_destroy_cstr_index(opj_codestream_index_t**)'    {opj_destroy_cstr_index}
+  [A] 'function void opj_destroy_cstr_info(opj_codestream_info_v2_t**)'    {opj_destroy_cstr_info}
+  [A] 'function void opj_dump_codec(opj_codec_t*, OPJ_INT32, FILE*)'    {opj_dump_codec}
+  [A] 'function void opj_dwt_calc_explicit_stepsizes(opj_tccp_t*, OPJ_UINT32)'    {opj_dwt_calc_explicit_stepsizes}
+  [A] 'function OPJ_BOOL opj_dwt_decode(opj_tcd_t*, opj_tcd_tilecomp_t*, OPJ_UINT32)'    {opj_dwt_decode}
+  [A] 'function OPJ_BOOL opj_dwt_decode_real(opj_tcd_t*, opj_tcd_tilecomp_t* restrict, OPJ_UINT32)'    {opj_dwt_decode_real}
+  [A] 'function OPJ_BOOL opj_dwt_encode(opj_tcd_t*, opj_tcd_tilecomp_t*)'    {opj_dwt_encode}
+  [A] 'function OPJ_BOOL opj_dwt_encode_real(opj_tcd_t*, opj_tcd_tilecomp_t*)'    {opj_dwt_encode_real}
+  [A] 'function OPJ_FLOAT64 opj_dwt_getnorm(OPJ_UINT32, OPJ_UINT32)'    {opj_dwt_getnorm}
+  [A] 'function OPJ_FLOAT64 opj_dwt_getnorm_real(OPJ_UINT32, OPJ_UINT32)'    {opj_dwt_getnorm_real}
+  [A] 'function OPJ_BOOL opj_encoder_set_extra_options(opj_codec_t*, const char* const*)'    {opj_encoder_set_extra_options}
+  [A] 'function OPJ_BOOL opj_event_msg(opj_event_mgr_t*, OPJ_INT32, const char*, ...)'    {opj_event_msg}
+  [A] 'function J2KFIO_t* opj_freeimage_stream_create(FreeImageIO*, fi_handle, FIBOOL)'    {_Z27opj_freeimage_stream_createP11FreeImageIOPvi}
+  [A] 'function void opj_freeimage_stream_destroy(J2KFIO_t*)'    {_Z28opj_freeimage_stream_destroyP11tagJ2KFIO_t}
+  [A] 'function opj_codestream_index_t* opj_get_cstr_index(opj_codec_t*)'    {opj_get_cstr_index}
+  [A] 'function opj_codestream_info_v2_t* opj_get_cstr_info(opj_codec_t*)'    {opj_get_cstr_info}
+  [A] 'function OPJ_BOOL opj_get_decoded_tile(opj_codec_t*, opj_stream_t*, opj_image_t*, OPJ_UINT32)'    {opj_get_decoded_tile}
+  [A] 'function OPJ_UINT32 opj_get_encoding_packet_count(const opj_image_t*, const opj_cp_t*, OPJ_UINT32)'    {opj_get_encoding_packet_count}
+  [A] 'function int opj_get_num_cpus(void)'    {opj_get_num_cpus}
+  [A] 'function OPJ_BOOL opj_has_thread_support(void)'    {opj_has_thread_support}
+  [A] 'function void opj_image_comp_header_update(opj_image_t*, const opj_cp*)'    {opj_image_comp_header_update}
+  [A] 'function opj_image_t* opj_image_create0(void)'    {opj_image_create0}
+  [A] 'function void* opj_image_data_alloc(OPJ_SIZE_T)'    {opj_image_data_alloc}
+  [A] 'function void opj_image_data_free(void*)'    {opj_image_data_free}
+  [A] 'function opj_image_t* opj_image_tile_create(OPJ_UINT32, opj_image_cmptparm_t*, OPJ_COLOR_SPACE)'    {opj_image_tile_create}
+  [A] 'function const char* opj_j2k_convert_progression_order(OPJ_PROG_ORDER)'    {opj_j2k_convert_progression_order}
+  [A] 'function opj_j2k_t* opj_j2k_create_compress(void)'    {opj_j2k_create_compress}
+  [A] 'function opj_j2k_t* opj_j2k_create_decompress(void)'    {opj_j2k_create_decompress}
+  [A] 'function OPJ_BOOL opj_j2k_decode(opj_j2k_t*, opj_stream_private_t*, opj_image_t*, opj_event_mgr_t*)'    {opj_j2k_decode}
+  [A] 'function OPJ_BOOL opj_j2k_decode_tile(opj_j2k_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_j2k_decode_tile}
+  [A] 'function void opj_j2k_decoder_set_strict_mode(opj_j2k_t*, OPJ_BOOL)'    {opj_j2k_decoder_set_strict_mode}
+  [A] 'function void opj_j2k_destroy(opj_j2k_t*)'    {opj_j2k_destroy}
+  [A] 'function OPJ_BOOL opj_j2k_encode(opj_j2k_t*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_j2k_encode}
+  [A] 'function OPJ_BOOL opj_j2k_encoder_set_extra_options(opj_j2k_t*, const char* const*, opj_event_mgr_t*)'    {opj_j2k_encoder_set_extra_options}
+  [A] 'function OPJ_BOOL opj_j2k_end_compress(opj_j2k_t*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_j2k_end_compress}
+  [A] 'function OPJ_BOOL opj_j2k_end_decompress(opj_j2k_t*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_j2k_end_decompress}
+  [A] 'function OPJ_BOOL opj_j2k_get_tile(opj_j2k_t*, opj_stream_private_t*, opj_image_t*, opj_event_mgr_t*, OPJ_UINT32)'    {opj_j2k_get_tile}
+  [A] 'function OPJ_BOOL opj_j2k_read_header(opj_stream_private_t*, opj_j2k_t*, opj_image_t**, opj_event_mgr_t*)'    {opj_j2k_read_header}
+  [A] 'function OPJ_BOOL opj_j2k_read_tile_header(opj_j2k_t*, OPJ_UINT32*, OPJ_UINT32*, OPJ_INT32*, OPJ_INT32*, OPJ_INT32*, OPJ_INT32*, OPJ_UINT32*, OPJ_BOOL*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_j2k_read_tile_header}
+  [A] 'function OPJ_BOOL opj_j2k_set_decode_area(opj_j2k_t*, opj_image_t*, OPJ_INT32, OPJ_INT32, OPJ_INT32, OPJ_INT32, opj_event_mgr_t*)'    {opj_j2k_set_decode_area}
+  [A] 'function OPJ_BOOL opj_j2k_set_decoded_components(opj_j2k_t*, OPJ_UINT32, const OPJ_UINT32*, opj_event_mgr_t*)'    {opj_j2k_set_decoded_components}
+  [A] 'function OPJ_BOOL opj_j2k_set_decoded_resolution_factor(opj_j2k_t*, OPJ_UINT32, opj_event_mgr_t*)'    {opj_j2k_set_decoded_resolution_factor}
+  [A] 'function OPJ_BOOL opj_j2k_set_threads(opj_j2k_t*, OPJ_UINT32)'    {opj_j2k_set_threads}
+  [A] 'function void opj_j2k_setup_decoder(opj_j2k_t*, opj_dparameters_t*)'    {opj_j2k_setup_decoder}
+  [A] 'function OPJ_BOOL opj_j2k_setup_encoder(opj_j2k_t*, opj_cparameters_t*, opj_image_t*, opj_event_mgr_t*)'    {opj_j2k_setup_encoder}
+  [A] 'function OPJ_BOOL opj_j2k_setup_mct_encoding(opj_tcp_t*, opj_image_t*)'    {opj_j2k_setup_mct_encoding}
+  [A] 'function OPJ_BOOL opj_j2k_start_compress(opj_j2k_t*, opj_stream_private_t*, opj_image_t*, opj_event_mgr_t*)'    {opj_j2k_start_compress}
+  [A] 'function OPJ_BOOL opj_j2k_write_tile(opj_j2k_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_j2k_write_tile}
+  [A] 'function opj_jp2_t* opj_jp2_create(OPJ_BOOL)'    {opj_jp2_create}
+  [A] 'function OPJ_BOOL opj_jp2_decode(opj_jp2_t*, opj_stream_private_t*, opj_image_t*, opj_event_mgr_t*)'    {opj_jp2_decode}
+  [A] 'function OPJ_BOOL opj_jp2_decode_tile(opj_jp2_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_jp2_decode_tile}
+  [A] 'function void opj_jp2_decoder_set_strict_mode(opj_jp2_t*, OPJ_BOOL)'    {opj_jp2_decoder_set_strict_mode}
+  [A] 'function void opj_jp2_destroy(opj_jp2_t*)'    {opj_jp2_destroy}
+  [A] 'function OPJ_BOOL opj_jp2_encode(opj_jp2_t*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_jp2_encode}
+  [A] 'function OPJ_BOOL opj_jp2_encoder_set_extra_options(opj_jp2_t*, const char* const*, opj_event_mgr_t*)'    {opj_jp2_encoder_set_extra_options}
+  [A] 'function OPJ_BOOL opj_jp2_end_compress(opj_jp2_t*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_jp2_end_compress}
+  [A] 'function OPJ_BOOL opj_jp2_end_decompress(opj_jp2_t*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_jp2_end_decompress}
+  [A] 'function OPJ_BOOL opj_jp2_get_tile(opj_jp2_t*, opj_stream_private_t*, opj_image_t*, opj_event_mgr_t*, OPJ_UINT32)'    {opj_jp2_get_tile}
+  [A] 'function OPJ_BOOL opj_jp2_read_header(opj_stream_private_t*, opj_jp2_t*, opj_image_t**, opj_event_mgr_t*)'    {opj_jp2_read_header}
+  [A] 'function OPJ_BOOL opj_jp2_read_tile_header(opj_jp2_t*, OPJ_UINT32*, OPJ_UINT32*, OPJ_INT32*, OPJ_INT32*, OPJ_INT32*, OPJ_INT32*, OPJ_UINT32*, OPJ_BOOL*, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_jp2_read_tile_header}
+  [A] 'function OPJ_BOOL opj_jp2_set_decode_area(opj_jp2_t*, opj_image_t*, OPJ_INT32, OPJ_INT32, OPJ_INT32, OPJ_INT32, opj_event_mgr_t*)'    {opj_jp2_set_decode_area}
+  [A] 'function OPJ_BOOL opj_jp2_set_decoded_components(opj_jp2_t*, OPJ_UINT32, const OPJ_UINT32*, opj_event_mgr_t*)'    {opj_jp2_set_decoded_components}
+  [A] 'function OPJ_BOOL opj_jp2_set_decoded_resolution_factor(opj_jp2_t*, OPJ_UINT32, opj_event_mgr_t*)'    {opj_jp2_set_decoded_resolution_factor}
+  [A] 'function OPJ_BOOL opj_jp2_set_threads(opj_jp2_t*, OPJ_UINT32)'    {opj_jp2_set_threads}
+  [A] 'function void opj_jp2_setup_decoder(opj_jp2_t*, opj_dparameters_t*)'    {opj_jp2_setup_decoder}
+  [A] 'function OPJ_BOOL opj_jp2_setup_encoder(opj_jp2_t*, opj_cparameters_t*, opj_image_t*, opj_event_mgr_t*)'    {opj_jp2_setup_encoder}
+  [A] 'function OPJ_BOOL opj_jp2_start_compress(opj_jp2_t*, opj_stream_private_t*, opj_image_t*, opj_event_mgr_t*)'    {opj_jp2_start_compress}
+  [A] 'function OPJ_BOOL opj_jp2_write_tile(opj_jp2_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32, opj_stream_private_t*, opj_event_mgr_t*)'    {opj_jp2_write_tile}
+  [A] 'function void* opj_malloc(size_t)'    {opj_malloc}
+  [A] 'function OPJ_BOOL opj_matrix_inversion_f(OPJ_FLOAT32*, OPJ_FLOAT32*, OPJ_UINT32)'    {opj_matrix_inversion_f}
+  [A] 'function void opj_mct_decode(OPJ_INT32* restrict, OPJ_INT32* restrict, OPJ_INT32* restrict, OPJ_SIZE_T)'    {opj_mct_decode}
+  [A] 'function OPJ_BOOL opj_mct_decode_custom(OPJ_BYTE*, OPJ_SIZE_T, OPJ_BYTE**, OPJ_UINT32, OPJ_UINT32)'    {opj_mct_decode_custom}
+  [A] 'function void opj_mct_decode_real(OPJ_FLOAT32* restrict, OPJ_FLOAT32* restrict, OPJ_FLOAT32* restrict, OPJ_SIZE_T)'    {opj_mct_decode_real}
+  [A] 'function void opj_mct_encode(OPJ_INT32* restrict, OPJ_INT32* restrict, OPJ_INT32* restrict, OPJ_SIZE_T)'    {opj_mct_encode}
+  [A] 'function OPJ_BOOL opj_mct_encode_custom(OPJ_BYTE*, OPJ_SIZE_T, OPJ_BYTE**, OPJ_UINT32, OPJ_UINT32)'    {opj_mct_encode_custom}
+  [A] 'function void opj_mct_encode_real(OPJ_FLOAT32* restrict, OPJ_FLOAT32* restrict, OPJ_FLOAT32* restrict, OPJ_SIZE_T)'    {opj_mct_encode_real}
+  [A] 'function const OPJ_FLOAT64* opj_mct_get_mct_norms(void)'    {opj_mct_get_mct_norms}
+  [A] 'function const OPJ_FLOAT64* opj_mct_get_mct_norms_real(void)'    {opj_mct_get_mct_norms_real}
+  [A] 'function OPJ_FLOAT64 opj_mct_getnorm(OPJ_UINT32)'    {opj_mct_getnorm}
+  [A] 'function OPJ_FLOAT64 opj_mct_getnorm_real(OPJ_UINT32)'    {opj_mct_getnorm_real}
+  [A] 'function void opj_mqc_bypass_enc(opj_mqc_t*, OPJ_UINT32)'    {opj_mqc_bypass_enc}
+  [A] 'function void opj_mqc_bypass_flush_enc(opj_mqc_t*, OPJ_BOOL)'    {opj_mqc_bypass_flush_enc}
+  [A] 'function OPJ_UINT32 opj_mqc_bypass_get_extra_bytes(opj_mqc_t*, OPJ_BOOL)'    {opj_mqc_bypass_get_extra_bytes}
+  [A] 'function void opj_mqc_bypass_init_enc(opj_mqc_t*)'    {opj_mqc_bypass_init_enc}
+  [A] 'function void opj_mqc_byteout(opj_mqc_t*)'    {opj_mqc_byteout}
+  [A] 'function void opj_mqc_erterm_enc(opj_mqc_t*)'    {opj_mqc_erterm_enc}
+  [A] 'function void opj_mqc_flush(opj_mqc_t*)'    {opj_mqc_flush}
+  [A] 'function void opj_mqc_init_dec(opj_mqc_t*, OPJ_BYTE*, OPJ_UINT32, OPJ_UINT32)'    {opj_mqc_init_dec}
+  [A] 'function void opj_mqc_init_enc(opj_mqc_t*, OPJ_BYTE*)'    {opj_mqc_init_enc}
+  [A] 'function OPJ_UINT32 opj_mqc_numbytes(opj_mqc_t*)'    {opj_mqc_numbytes}
+  [A] 'function void opj_mqc_raw_init_dec(opj_mqc_t*, OPJ_BYTE*, OPJ_UINT32, OPJ_UINT32)'    {opj_mqc_raw_init_dec}
+  [A] 'function void opj_mqc_reset_enc(opj_mqc_t*)'    {opj_mqc_reset_enc}
+  [A] 'function void opj_mqc_resetstates(opj_mqc_t*)'    {opj_mqc_resetstates}
+  [A] 'function void opj_mqc_restart_init_enc(opj_mqc_t*)'    {opj_mqc_restart_init_enc}
+  [A] 'function void opj_mqc_segmark_enc(opj_mqc_t*)'    {opj_mqc_segmark_enc}
+  [A] 'function void opj_mqc_setstate(opj_mqc_t*, OPJ_UINT32, OPJ_UINT32, OPJ_INT32)'    {opj_mqc_setstate}
+  [A] 'function opj_mutex_t* opj_mutex_create(void)'    {opj_mutex_create}
+  [A] 'function void opj_mutex_destroy(opj_mutex_t*)'    {opj_mutex_destroy}
+  [A] 'function void opj_mutex_lock(opj_mutex_t*)'    {opj_mutex_lock}
+  [A] 'function void opj_mutex_unlock(opj_mutex_t*)'    {opj_mutex_unlock}
+  [A] 'function opj_pi_iterator_t* opj_pi_create_decode(opj_image_t*, opj_cp_t*, OPJ_UINT32, opj_event_mgr_t*)'    {opj_pi_create_decode}
+  [A] 'function void opj_pi_create_encode(opj_pi_iterator_t*, opj_cp_t*, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_INT32, J2K_T2_MODE)'    {opj_pi_create_encode}
+  [A] 'function void opj_pi_destroy(opj_pi_iterator_t*, OPJ_UINT32)'    {opj_pi_destroy}
+  [A] 'function opj_pi_iterator_t* opj_pi_initialise_encode(const opj_image_t*, opj_cp_t*, OPJ_UINT32, J2K_T2_MODE, opj_event_mgr_t*)'    {opj_pi_initialise_encode}
+  [A] 'function OPJ_BOOL opj_pi_next(opj_pi_iterator_t*)'    {opj_pi_next}
+  [A] 'function void opj_pi_update_encoding_parameters(const opj_image_t*, opj_cp_t*, OPJ_UINT32)'    {opj_pi_update_encoding_parameters}
+  [A] 'function OPJ_BOOL opj_procedure_list_add_procedure(opj_procedure_list_t*, opj_procedure, opj_event_mgr_t*)'    {opj_procedure_list_add_procedure}
+  [A] 'function void opj_procedure_list_clear(opj_procedure_list_t*)'    {opj_procedure_list_clear}
+  [A] 'function opj_procedure_list_t* opj_procedure_list_create(void)'    {opj_procedure_list_create}
+  [A] 'function void opj_procedure_list_destroy(opj_procedure_list_t*)'    {opj_procedure_list_destroy}
+  [A] 'function opj_procedure* opj_procedure_list_get_first_procedure(opj_procedure_list_t*)'    {opj_procedure_list_get_first_procedure}
+  [A] 'function OPJ_UINT32 opj_procedure_list_get_nb_procedures(opj_procedure_list_t*)'    {opj_procedure_list_get_nb_procedures}
+  [A] 'function void opj_read_bytes_BE(const OPJ_BYTE*, OPJ_UINT32*, OPJ_UINT32)'    {opj_read_bytes_BE}
+  [A] 'function void opj_read_bytes_LE(const OPJ_BYTE*, OPJ_UINT32*, OPJ_UINT32)'    {opj_read_bytes_LE}
+  [A] 'function void opj_read_double_BE(const OPJ_BYTE*, OPJ_FLOAT64*)'    {opj_read_double_BE}
+  [A] 'function void opj_read_double_LE(const OPJ_BYTE*, OPJ_FLOAT64*)'    {opj_read_double_LE}
+  [A] 'function void opj_read_float_BE(const OPJ_BYTE*, OPJ_FLOAT32*)'    {opj_read_float_BE}
+  [A] 'function void opj_read_float_LE(const OPJ_BYTE*, OPJ_FLOAT32*)'    {opj_read_float_LE}
+  [A] 'function OPJ_BOOL opj_read_tile_header(opj_codec_t*, opj_stream_t*, OPJ_UINT32*, OPJ_UINT32*, OPJ_INT32*, OPJ_INT32*, OPJ_INT32*, OPJ_INT32*, OPJ_UINT32*, OPJ_BOOL*)'    {opj_read_tile_header}
+  [A] 'function void* opj_realloc(void*, size_t)'    {opj_realloc}
+  [A] 'function OPJ_BOOL opj_set_MCT(opj_cparameters_t*, OPJ_FLOAT32*, OPJ_INT32*, OPJ_UINT32)'    {opj_set_MCT}
+  [A] 'function OPJ_BOOL opj_set_decode_area(opj_codec_t*, opj_image_t*, OPJ_INT32, OPJ_INT32, OPJ_INT32, OPJ_INT32)'    {opj_set_decode_area}
+  [A] 'function OPJ_BOOL opj_set_decoded_components(opj_codec_t*, OPJ_UINT32, const OPJ_UINT32*, OPJ_BOOL)'    {opj_set_decoded_components}
+  [A] 'function OPJ_BOOL opj_set_decoded_resolution_factor(opj_codec_t*, OPJ_UINT32)'    {opj_set_decoded_resolution_factor}
+  [A] 'function void opj_set_default_event_handler(opj_event_mgr_t*)'    {opj_set_default_event_handler}
+  [A] 'function opj_sparse_array_int32_t* opj_sparse_array_int32_create(OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32)'    {opj_sparse_array_int32_create}
+  [A] 'function void opj_sparse_array_int32_free(opj_sparse_array_int32_t*)'    {opj_sparse_array_int32_free}
+  [A] 'function OPJ_BOOL opj_sparse_array_int32_read(const opj_sparse_array_int32_t*, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_INT32*, OPJ_UINT32, OPJ_UINT32, OPJ_BOOL)'    {opj_sparse_array_int32_read}
+  [A] 'function OPJ_BOOL opj_sparse_array_int32_write(opj_sparse_array_int32_t*, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, const OPJ_INT32*, OPJ_UINT32, OPJ_UINT32, OPJ_BOOL)'    {opj_sparse_array_int32_write}
+  [A] 'function OPJ_BOOL opj_sparse_array_is_region_valid(const opj_sparse_array_int32_t*, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32)'    {opj_sparse_array_is_region_valid}
+  [A] 'function opj_stream_t* opj_stream_create_default_file_stream(const char*, OPJ_BOOL)'    {opj_stream_create_default_file_stream}
+  [A] 'function opj_stream_t* opj_stream_create_file_stream(const char*, OPJ_SIZE_T, OPJ_BOOL)'    {opj_stream_create_file_stream}
+  [A] 'function opj_stream_t* opj_stream_default_create(OPJ_BOOL)'    {opj_stream_default_create}
+  [A] 'function OPJ_SIZE_T opj_stream_default_read(void*, OPJ_SIZE_T, void*)'    {opj_stream_default_read}
+  [A] 'function OPJ_BOOL opj_stream_default_seek(OPJ_OFF_T, void*)'    {opj_stream_default_seek}
+  [A] 'function OPJ_OFF_T opj_stream_default_skip(OPJ_OFF_T, void*)'    {opj_stream_default_skip}
+  [A] 'function OPJ_BOOL opj_stream_flush(opj_stream_private_t*, opj_event_mgr_t*)'    {opj_stream_flush}
+  [A] 'function OPJ_OFF_T opj_stream_get_number_byte_left(const opj_stream_private_t*)'    {opj_stream_get_number_byte_left}
+  [A] 'function OPJ_BOOL opj_stream_has_seek(const opj_stream_private_t*)'    {opj_stream_has_seek}
+  [A] 'function OPJ_SIZE_T opj_stream_read_data(opj_stream_private_t*, OPJ_BYTE*, OPJ_SIZE_T, opj_event_mgr_t*)'    {opj_stream_read_data}
+  [A] 'function OPJ_BOOL opj_stream_read_seek(opj_stream_private_t*, OPJ_OFF_T, opj_event_mgr_t*)'    {opj_stream_read_seek}
+  [A] 'function OPJ_OFF_T opj_stream_read_skip(opj_stream_private_t*, OPJ_OFF_T, opj_event_mgr_t*)'    {opj_stream_read_skip}
+  [A] 'function OPJ_BOOL opj_stream_seek(opj_stream_private_t*, OPJ_OFF_T, opj_event_mgr*)'    {opj_stream_seek}
+  [A] 'function OPJ_OFF_T opj_stream_skip(opj_stream_private_t*, OPJ_OFF_T, opj_event_mgr_t*)'    {opj_stream_skip}
+  [A] 'function OPJ_OFF_T opj_stream_tell(const opj_stream_private_t*)'    {opj_stream_tell}
+  [A] 'function OPJ_SIZE_T opj_stream_write_data(opj_stream_private_t*, const OPJ_BYTE*, OPJ_SIZE_T, opj_event_mgr_t*)'    {opj_stream_write_data}
+  [A] 'function OPJ_BOOL opj_stream_write_seek(opj_stream_private_t*, OPJ_OFF_T, opj_event_mgr_t*)'    {opj_stream_write_seek}
+  [A] 'function OPJ_OFF_T opj_stream_write_skip(opj_stream_private_t*, OPJ_OFF_T, opj_event_mgr_t*)'    {opj_stream_write_skip}
+  [A] 'function opj_t1_t* opj_t1_create(OPJ_BOOL)'    {opj_t1_create}
+  [A] 'function void opj_t1_decode_cblks(opj_tcd_t*, volatile OPJ_BOOL*, opj_tcd_tilecomp_t*, opj_tccp_t*, opj_event_mgr_t*, opj_mutex_t*, OPJ_BOOL)'    {opj_t1_decode_cblks}
+  [A] 'function void opj_t1_destroy(opj_t1_t*)'    {opj_t1_destroy}
+  [A] 'function OPJ_BOOL opj_t1_encode_cblks(opj_tcd_t*, opj_tcd_tile_t*, opj_tcp_t*, const OPJ_FLOAT64*, OPJ_UINT32)'    {opj_t1_encode_cblks}
+  [A] 'function OPJ_BOOL opj_t1_ht_decode_cblk(opj_t1_t*, opj_tcd_cblk_dec_t*, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, opj_event_mgr_t*, opj_mutex_t*, OPJ_BOOL)'    {opj_t1_ht_decode_cblk}
+  [A] 'function opj_t2_t* opj_t2_create(opj_image_t*, opj_cp_t*)'    {opj_t2_create}
+  [A] 'function OPJ_BOOL opj_t2_decode_packets(opj_tcd_t*, opj_t2_t*, OPJ_UINT32, opj_tcd_tile_t*, OPJ_BYTE*, OPJ_UINT32*, OPJ_UINT32, opj_codestream_index_t*, opj_event_mgr_t*)'    {opj_t2_decode_packets}
+  [A] 'function void opj_t2_destroy(opj_t2_t*)'    {opj_t2_destroy}
+  [A] 'function OPJ_BOOL opj_t2_encode_packets(opj_t2_t*, OPJ_UINT32, opj_tcd_tile_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32*, OPJ_UINT32, opj_codestream_info_t*, opj_tcd_marker_info_t*, OPJ_UINT32, OPJ_INT32, OPJ_UINT32, J2K_T2_MODE, opj_event_mgr_t*)'    {opj_t2_encode_packets}
+  [A] 'function OPJ_BOOL opj_tcd_copy_tile_data(opj_tcd_t*, OPJ_BYTE*, OPJ_SIZE_T)'    {opj_tcd_copy_tile_data}
+  [A] 'function opj_tcd_t* opj_tcd_create(OPJ_BOOL)'    {opj_tcd_create}
+  [A] 'function OPJ_BOOL opj_tcd_decode_tile(opj_tcd_t*, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, const OPJ_UINT32*, OPJ_BYTE*, OPJ_UINT32, OPJ_UINT32, opj_codestream_index_t*, opj_event_mgr_t*)'    {opj_tcd_decode_tile}
+  [A] 'function void opj_tcd_destroy(opj_tcd_t*)'    {opj_tcd_destroy}
+  [A] 'function OPJ_BOOL opj_tcd_encode_tile(opj_tcd_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32*, OPJ_UINT32, opj_codestream_info_t*, opj_tcd_marker_info_t*, opj_event_mgr_t*)'    {opj_tcd_encode_tile}
+  [A] 'function OPJ_UINT32 opj_tcd_get_decoded_tile_size(opj_tcd_t*, OPJ_BOOL)'    {opj_tcd_get_decoded_tile_size}
+  [A] 'function OPJ_SIZE_T opj_tcd_get_encoder_input_buffer_size(opj_tcd_t*)'    {opj_tcd_get_encoder_input_buffer_size}
+  [A] 'function OPJ_BOOL opj_tcd_init(opj_tcd_t*, opj_image_t*, opj_cp_t*, opj_thread_pool_t*)'    {opj_tcd_init}
+  [A] 'function OPJ_BOOL opj_tcd_init_decode_tile(opj_tcd_t*, OPJ_UINT32, opj_event_mgr_t*)'    {opj_tcd_init_decode_tile}
+  [A] 'function OPJ_BOOL opj_tcd_init_encode_tile(opj_tcd_t*, OPJ_UINT32, opj_event_mgr_t*)'    {opj_tcd_init_encode_tile}
+  [A] 'function OPJ_BOOL opj_tcd_is_band_empty(opj_tcd_band_t*)'    {opj_tcd_is_band_empty}
+  [A] 'function OPJ_BOOL opj_tcd_is_subband_area_of_interest(opj_tcd_t*, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32, OPJ_UINT32)'    {opj_tcd_is_subband_area_of_interest}
+  [A] 'function opj_tcd_marker_info_t* opj_tcd_marker_info_create(OPJ_BOOL)'    {opj_tcd_marker_info_create}
+  [A] 'function void opj_tcd_marker_info_destroy(opj_tcd_marker_info_t*)'    {opj_tcd_marker_info_destroy}
+  [A] 'function void opj_tcd_reinit_segment(opj_tcd_seg_t*)'    {opj_tcd_reinit_segment}
+  [A] 'function OPJ_BOOL opj_tcd_update_tile_data(opj_tcd_t*, OPJ_BYTE*, OPJ_UINT32)'    {opj_tcd_update_tile_data}
+  [A] 'function opj_tgt_tree_t* opj_tgt_create(OPJ_UINT32, OPJ_UINT32, opj_event_mgr_t*)'    {opj_tgt_create}
+  [A] 'function OPJ_UINT32 opj_tgt_decode(opj_bio_t*, opj_tgt_tree_t*, OPJ_UINT32, OPJ_INT32)'    {opj_tgt_decode}
+  [A] 'function void opj_tgt_destroy(opj_tgt_tree_t*)'    {opj_tgt_destroy}
+  [A] 'function void opj_tgt_encode(opj_bio_t*, opj_tgt_tree_t*, OPJ_UINT32, OPJ_INT32)'    {opj_tgt_encode}
+  [A] 'function opj_tgt_tree_t* opj_tgt_init(opj_tgt_tree_t*, OPJ_UINT32, OPJ_UINT32, opj_event_mgr_t*)'    {opj_tgt_init}
+  [A] 'function void opj_tgt_reset(opj_tgt_tree_t*)'    {opj_tgt_reset}
+  [A] 'function void opj_tgt_setvalue(opj_tgt_tree_t*, OPJ_UINT32, OPJ_INT32)'    {opj_tgt_setvalue}
+  [A] 'function opj_thread_t* opj_thread_create(opj_thread_fn, void*)'    {opj_thread_create}
+  [A] 'function void opj_thread_join(opj_thread_t*)'    {opj_thread_join}
+  [A] 'function opj_thread_pool_t* opj_thread_pool_create(int)'    {opj_thread_pool_create}
+  [A] 'function void opj_thread_pool_destroy(opj_thread_pool_t*)'    {opj_thread_pool_destroy}
+  [A] 'function int opj_thread_pool_get_thread_count(opj_thread_pool_t*)'    {opj_thread_pool_get_thread_count}
+  [A] 'function OPJ_BOOL opj_thread_pool_submit_job(opj_thread_pool_t*, opj_job_fn, void*)'    {opj_thread_pool_submit_job}
+  [A] 'function void opj_thread_pool_wait_completion(opj_thread_pool_t*, int)'    {opj_thread_pool_wait_completion}
+  [A] 'function void* opj_tls_get(opj_tls_t*, int)'    {opj_tls_get}
+  [A] 'function OPJ_BOOL opj_tls_set(opj_tls_t*, int, void*, opj_tls_free_func)'    {opj_tls_set}
+  [A] 'function const char* opj_version(void)'    {opj_version}
+  [A] 'function void opj_write_bytes_BE(OPJ_BYTE*, OPJ_UINT32, OPJ_UINT32)'    {opj_write_bytes_BE}
+  [A] 'function void opj_write_bytes_LE(OPJ_BYTE*, OPJ_UINT32, OPJ_UINT32)'    {opj_write_bytes_LE}
+  [A] 'function void opj_write_double_BE(OPJ_BYTE*, OPJ_FLOAT64)'    {opj_write_double_BE}
+  [A] 'function void opj_write_double_LE(OPJ_BYTE*, OPJ_FLOAT64)'    {opj_write_double_LE}
+  [A] 'function void opj_write_float_BE(OPJ_BYTE*, OPJ_FLOAT32)'    {opj_write_float_BE}
+  [A] 'function void opj_write_float_LE(OPJ_BYTE*, OPJ_FLOAT32)'    {opj_write_float_LE}
+  [A] 'function OPJ_BOOL opj_write_tile(opj_codec_t*, OPJ_UINT32, OPJ_BYTE*, OPJ_UINT32, opj_stream_t*)'    {opj_write_tile}
+  [A] 'function void opq_mqc_finish_dec(opj_mqc_t*)'    {opq_mqc_finish_dec}
+  [A] 'function Int outputMBRow(CWMImageStrCodec*)'    {outputMBRow}
+  [A] 'function Int outputMBRowAlpha(CWMImageStrCodec*)'    {outputMBRowAlpha}
+  [A] 'function void outputNChannel(CWMImageStrCodec*, size_t, size_t, size_t, size_t, size_t, PixelI)'    {outputNChannel}
+  [A] 'function void outputNChannelThumbnail(CWMImageStrCodec*, const PixelI, const size_t, size_t, size_t)'    {outputNChannelThumbnail}
+  [A] 'function void padHorizontally(CWMImageStrCodec*)'    {padHorizontally}
+  [A] 'function U32 peekBit16(BitIOInfo*, U32)'    {peekBit16}
+  [A] 'function void postProcBlock(tagPostProcInfo*(*)[2], PixelI*, PixelI*, size_t, size_t, Int)'    {postProcBlock}
+  [A] 'function void postProcMB(tagPostProcInfo*(*)[2], PixelI*, PixelI*, size_t, size_t, Int)'    {postProcMB}
+  [A] 'function void predACDec(CWMImageStrCodec*)'    {predACDec}
+  [A] 'function void predCBPDec(CWMImageStrCodec*, CCodingContext*)'    {predCBPDec}
+  [A] 'function void predCBPEnc(CWMImageStrCodec*, CCodingContext*)'    {predCBPEnc}
+  [A] 'function void predDCACDec(CWMImageStrCodec*)'    {predDCACDec}
+  [A] 'function void predMacroblockEnc(CWMImageStrCodec*)'    {predMacroblockEnc}
+  [A] 'function Int processMacroblock(CWMImageStrCodec*)'    {processMacroblock}
+  [A] 'function Int processMacroblockDec(CWMImageStrCodec*)'    {processMacroblockDec}
+  [A] 'method bool psdColourModeData::FillPalette(FIBITMAP*)'    {_ZN17psdColourModeData11FillPaletteEP8FIBITMAP}
+  [A] 'method bool psdColourModeData::Read(FreeImageIO*, fi_handle)'    {_ZN17psdColourModeData4ReadEP11FreeImageIOPv}
+  [A] 'method bool psdColourModeData::Write(FreeImageIO*, fi_handle)'    {_ZN17psdColourModeData5WriteEP11FreeImageIOPv}
+  [A] 'method psdColourModeData::psdColourModeData()'    {_ZN17psdColourModeDataC2Ev, aliases _ZN17psdColourModeDataC1Ev}
+  [A] 'method psdColourModeData::~psdColourModeData()'    {_ZN17psdColourModeDataD2Ev, aliases _ZN17psdColourModeDataD1Ev}
+  [A] 'method int psdData::Read(FreeImageIO*, fi_handle, int)'    {_ZN7psdData4ReadEP11FreeImageIOPvi}
+  [A] 'method bool psdData::Write(FreeImageIO*, fi_handle, int)'    {_ZN7psdData5WriteEP11FreeImageIOPvi}
+  [A] 'method void psdData::clear()'    {_ZN7psdData5clearEv}
+  [A] 'method psdData::psdData()'    {_ZN7psdDataC2Ev, aliases _ZN7psdDataC1Ev}
+  [A] 'method psdData::~psdData()'    {_ZN7psdDataD2Ev, aliases _ZN7psdDataD1Ev}
+  [A] 'method int psdDisplayInfo::Read(FreeImageIO*, fi_handle)'    {_ZN14psdDisplayInfo4ReadEP11FreeImageIOPv}
+  [A] 'method bool psdDisplayInfo::Write(FreeImageIO*, fi_handle)'    {_ZN14psdDisplayInfo5WriteEP11FreeImageIOPv}
+  [A] 'method psdDisplayInfo::psdDisplayInfo()'    {_ZN14psdDisplayInfoC2Ev, aliases _ZN14psdDisplayInfoC1Ev}
+  [A] 'method psdDisplayInfo::~psdDisplayInfo()'    {_ZN14psdDisplayInfoD2Ev, aliases _ZN14psdDisplayInfoD1Ev}
+  [A] 'method bool psdHeaderInfo::Read(FreeImageIO*, fi_handle)'    {_ZN13psdHeaderInfo4ReadEP11FreeImageIOPv}
+  [A] 'method bool psdHeaderInfo::Write(FreeImageIO*, fi_handle)'    {_ZN13psdHeaderInfo5WriteEP11FreeImageIOPv}
+  [A] 'method psdHeaderInfo::psdHeaderInfo()'    {_ZN13psdHeaderInfoC2Ev, aliases _ZN13psdHeaderInfoC1Ev}
+  [A] 'method psdHeaderInfo::~psdHeaderInfo()'    {_ZN13psdHeaderInfoD2Ev, aliases _ZN13psdHeaderInfoD1Ev}
+  [A] 'method int psdICCProfile::Read(FreeImageIO*, fi_handle, int)'    {_ZN13psdICCProfile4ReadEP11FreeImageIOPvi}
+  [A] 'method bool psdICCProfile::Write(FreeImageIO*, fi_handle)'    {_ZN13psdICCProfile5WriteEP11FreeImageIOPv}
+  [A] 'method void psdICCProfile::clear()'    {_ZN13psdICCProfile5clearEv}
+  [A] 'method psdICCProfile::psdICCProfile()'    {_ZN13psdICCProfileC2Ev, aliases _ZN13psdICCProfileC1Ev}
+  [A] 'method psdICCProfile::~psdICCProfile()'    {_ZN13psdICCProfileD2Ev, aliases _ZN13psdICCProfileD1Ev}
+  [A] 'method void psdImageResource::Reset()'    {_ZN16psdImageResource5ResetEv}
+  [A] 'method bool psdImageResource::Write(FreeImageIO*, fi_handle, int, int)'    {_ZN16psdImageResource5WriteEP11FreeImageIOPvii}
+  [A] 'method psdImageResource::psdImageResource()'    {_ZN16psdImageResourceC2Ev, aliases _ZN16psdImageResourceC1Ev}
+  [A] 'method psdImageResource::~psdImageResource()'    {_ZN16psdImageResourceD2Ev, aliases _ZN16psdImageResourceD1Ev}
+  [A] 'method unsigned int psdParser::GetChannelOffset(FIBITMAP*, unsigned int) const'    {_ZNK9psdParser16GetChannelOffsetEP8FIBITMAPj}
+  [A] 'method FIBITMAP* psdParser::Load(FreeImageIO*, fi_handle, int, int)'    {_ZN9psdParser4LoadEP11FreeImageIOPvii}
+  [A] 'method unsigned int psdParser::PackRLE(uint8_t*, const uint8_t*, unsigned int)'    {_ZN9psdParser7PackRLEEPhPKhj}
+  [A] 'method FIBITMAP* psdParser::ReadImageData(FreeImageIO*, fi_handle)'    {_ZN9psdParser13ReadImageDataEP11FreeImageIOPv}
+  [A] 'method void psdParser::ReadImageLine(uint8_t*, const uint8_t*, unsigned int, unsigned int, unsigned int)'    {_ZN9psdParser13ReadImageLineEPhPKhjjj}
+  [A] 'method bool psdParser::ReadImageResources(FreeImageIO*, fi_handle, int32_t)'    {_ZN9psdParser18ReadImageResourcesEP11FreeImageIOPvi}
+  [A] 'method bool psdParser::ReadLayerAndMaskInfoSection(FreeImageIO*, fi_handle)'    {_ZN9psdParser27ReadLayerAndMaskInfoSectionEP11FreeImageIOPv}
+  [A] 'method bool psdParser::Save(FreeImageIO*, FIBITMAP*, fi_handle, int, int, void*)'    {_ZN9psdParser4SaveEP11FreeImageIOP8FIBITMAPPviiS4_}
+  [A] 'method bool psdParser::WriteImageData(FreeImageIO*, fi_handle, FIBITMAP*)'    {_ZN9psdParser14WriteImageDataEP11FreeImageIOPvP8FIBITMAP}
+  [A] 'method void psdParser::WriteImageLine(uint8_t*, const uint8_t*, unsigned int, unsigned int, unsigned int)'    {_ZN9psdParser14WriteImageLineEPhPKhjjj}
+  [A] 'method bool psdParser::WriteLayerAndMaskInfoSection(FreeImageIO*, fi_handle)'    {_ZN9psdParser28WriteLayerAndMaskInfoSectionEP11FreeImageIOPv}
+  [A] 'method psdParser::psdParser()'    {_ZN9psdParserC2Ev, aliases _ZN9psdParserC1Ev}
+  [A] 'method psdParser::~psdParser()'    {_ZN9psdParserD2Ev, aliases _ZN9psdParserD1Ev}
+  [A] 'method void psdResolutionInfo::GetResolutionInfo(unsigned int&, unsigned int&)'    {_ZN17psdResolutionInfo17GetResolutionInfoERjS0_}
+  [A] 'method int psdResolutionInfo::Read(FreeImageIO*, fi_handle)'    {_ZN17psdResolutionInfo4ReadEP11FreeImageIOPv}
+  [A] 'method bool psdResolutionInfo::Write(FreeImageIO*, fi_handle)'    {_ZN17psdResolutionInfo5WriteEP11FreeImageIOPv}
+  [A] 'method psdResolutionInfo::psdResolutionInfo()'    {_ZN17psdResolutionInfoC2Ev, aliases _ZN17psdResolutionInfoC1Ev}
+  [A] 'method psdResolutionInfo::~psdResolutionInfo()'    {_ZN17psdResolutionInfoD2Ev, aliases _ZN17psdResolutionInfoD1Ev}
+  [A] 'method int psdResolutionInfo_v2::Read(FreeImageIO*, fi_handle)'    {_ZN20psdResolutionInfo_v24ReadEP11FreeImageIOPv}
+  [A] 'method bool psdResolutionInfo_v2::Write(FreeImageIO*, fi_handle)'    {_ZN20psdResolutionInfo_v25WriteEP11FreeImageIOPv}
+  [A] 'method psdResolutionInfo_v2::psdResolutionInfo_v2()'    {_ZN20psdResolutionInfo_v2C2Ev, aliases _ZN20psdResolutionInfo_v2C1Ev}
+  [A] 'method psdResolutionInfo_v2::~psdResolutionInfo_v2()'    {_ZN20psdResolutionInfo_v2D2Ev, aliases _ZN20psdResolutionInfo_v2D1Ev}
+  [A] 'method void psdThumbnail::Init()'    {_ZN12psdThumbnail4InitEv}
+  [A] 'method int psdThumbnail::Read(FreeImageIO*, fi_handle, int, bool)'    {_ZN12psdThumbnail4ReadEP11FreeImageIOPvib}
+  [A] 'method bool psdThumbnail::Write(FreeImageIO*, fi_handle, bool)'    {_ZN12psdThumbnail5WriteEP11FreeImageIOPvb}
+  [A] 'method psdThumbnail::psdThumbnail()'    {_ZN12psdThumbnailC2Ev, aliases _ZN12psdThumbnailC1Ev}
+  [A] 'method psdThumbnail::~psdThumbnail()'    {_ZN12psdThumbnailD2Ev, aliases _ZN12psdThumbnailD1Ev}
+  [A] 'function FIBOOL psd_read_exif_profile(FIBITMAP*, const uint8_t*, unsigned int)'    {psd_read_exif_profile}
+  [A] 'function FIBOOL psd_read_exif_profile_raw(FIBITMAP*, const uint8_t*, unsigned int)'    {psd_read_exif_profile_raw}
+  [A] 'function void putBit16(BitIOInfo*, U32, U32)'    {putBit16}
+  [A] 'function U32 putBit16_S(CWMImageStrCodec*, BitIOInfo*, U32, U32)'    {putBit16_S}
+  [A] 'function void putBit16z(BitIOInfo*, U32, U32)'    {putBit16z}
+  [A] 'function void putBit32(BitIOInfo*, U32, U32)'    {putBit32}
+  [A] 'function Int quantizeMacroblock(CWMImageStrCodec*)'    {quantizeMacroblock}
+  [A] 'function ERR readIS(CWMImageStrCodec*, BitIOInfo*)'    {readIS}
+  [A] 'function Int readIndexTable(CWMImageStrCodec*)'    {readIndexTable}
+  [A] 'function Int readPacketHeader(BitIOInfo*, U8, U8)'    {readPacketHeader}
+  [A] 'function Int readPackets(CWMImageStrCodec*)'    {readPackets}
+  [A] 'function U8 readQPIndex(BitIOInfo*, U32)'    {readQPIndex}
+  [A] 'function U8 readQuantizer(CWMIQuantizer**, BitIOInfo*, size_t, size_t)'    {readQuantizer}
+  [A] 'function U8 readQuantizerSB(U8*, SimpleBitIO*, size_t)'    {readQuantizerSB}
+  [A] 'function Int readTileHeaderDC(CWMImageStrCodec*, BitIOInfo*)'    {readTileHeaderDC}
+  [A] 'function Int readTileHeaderHP(CWMImageStrCodec*, BitIOInfo*)'    {readTileHeaderHP}
+  [A] 'function Int readTileHeaderLP(CWMImageStrCodec*, BitIOInfo*)'    {readTileHeaderLP}
+  [A] 'function FIBOOL read_iptc_profile(FIBITMAP*, const uint8_t*, unsigned int)'    {read_iptc_profile}
+  [A] 'function void remapQP(CWMIQuantizer*, I32, Bool)'    {remapQP}
+  [A] 'function Int setBitIOPointers(CWMImageStrCodec*)'    {setBitIOPointers}
+  [A] 'function void setROI(CWMImageStrCodec*)'    {setROI}
+  [A] 'function void setUniformQuantizer(CWMImageStrCodec*, size_t)'    {setUniformQuantizer}
+  [A] 'function U32 setUniformTiling(U32*, U32, U32)'    {setUniformTiling}
+  [A] 'function ERR setbfcpy(U8*, size_t, size_t, const U8*, size_t)'    {setbfcpy}
+  [A] 'function ERR setbfdw(U8*, size_t, size_t, U32)'    {setbfdw}
+  [A] 'function ERR setbfdwbig(U8*, size_t, size_t, U32)'    {setbfdwbig}
+  [A] 'function ERR setbfw(U8*, size_t, size_t, U16)'    {setbfw}
+  [A] 'function ERR setbfwbig(U8*, size_t, size_t, U16)'    {setbfwbig}
+  [A] 'function void slideOneMBRow(tagPostProcInfo*(*)[2], size_t, size_t, Bool, Bool)'    {slideOneMBRow}
+  [A] 'function void smooth(PixelI*, PixelI*, PixelI*, PixelI*, PixelI*, PixelI*)'    {smooth}
+  [A] 'function void smoothMB(PixelI*, PixelI*, PixelI*, PixelI*)'    {smoothMB}
+  [A] 'method std::_Function_base::~_Function_base()'    {_ZNSt14_Function_baseD2Ev, aliases _ZNSt14_Function_baseD1Ev}
+  [A] 'method std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::iterator std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::_M_emplace_hint_unique<conststd::piecewise_construct_t&,std::tuple<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>&&>,std::tuple<>>(std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::const_iterator)'    {_ZNSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_P5FITAGESt10_Select1stISA_ESt4lessIS5_ESaISA_EE22_M_emplace_hint_uniqueIJRKSt21piecewise_construct_tSt5tupleIJOS5_EESL_IJEEEEESt17_Rb_tree_iteratorISA_ESt23_Rb_tree_const_iteratorISA_EDpOT_}
+  [A] 'method std::pair<std::_Rb_tree_node_base*,std::_Rb_tree_node_base*> std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::_M_get_insert_hint_unique_pos(std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::const_iterator, const std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::key_type&)'    {_ZNSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_P5FITAGESt10_Select1stISA_ESt4lessIS5_ESaISA_EE29_M_get_insert_hint_unique_posESt23_Rb_tree_const_iteratorISA_ERS7_}
+  [A] 'method std::pair<std::_Rb_tree_node_base*,std::_Rb_tree_node_base*> std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::_M_get_insert_unique_pos(const std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::key_type&)'    {_ZNSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_P5FITAGESt10_Select1stISA_ESt4lessIS5_ESaISA_EE24_M_get_insert_unique_posERS7_}
+  [A] 'method std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::iterator std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,FITAG*>>>::find(const std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>&)'    {_ZNSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_P5FITAGESt10_Select1stISA_ESt4lessIS5_ESaISA_EE4findERS7_}
+  [A] 'method std::pair<std::_Rb_tree_node_base*,std::_Rb_tree_node_base*> std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>>::_M_get_insert_hint_unique_pos(std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>>::const_iterator, const std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>>::key_type&)'    {_ZNSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_12tagFILE_RGBAESt10_Select1stIS9_ESt4lessIS5_ESaIS9_EE29_M_get_insert_hint_unique_posESt23_Rb_tree_const_iteratorIS9_ERS7_}
+  [A] 'method std::pair<std::_Rb_tree_node_base*,std::_Rb_tree_node_base*> std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>>::_M_get_insert_unique_pos(const std::_Rb_tree<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>,std::_Select1st<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>,std::less<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>,std::allocator<std::pair<conststd::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>,tagFILE_RGBA>>>::key_type&)'    {_ZNSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_12tagFILE_RGBAESt10_Select1stIS9_ESt4lessIS5_ESaIS9_EE24_M_get_insert_unique_posERS7_}
+  [A] 'method std::_Rb_tree<unsignedint,std::pair<unsignedintconst,tagFILE_RGB>,std::_Select1st<std::pair<unsignedintconst,tagFILE_RGB>>,std::less<unsignedint>,std::allocator<std::pair<unsignedintconst,tagFILE_RGB>>>::iterator std::_Rb_tree<unsignedint,std::pair<unsignedintconst,tagFILE_RGB>,std::_Select1st<std::pair<unsignedintconst,tagFILE_RGB>>,std::less<unsignedint>,std::allocator<std::pair<unsignedintconst,tagFILE_RGB>>>::_M_emplace_hint_unique<conststd::piecewise_construct_t&,std::tuple<unsignedint&&>,std::tuple<>>(std::_Rb_tree<unsignedint,std::pair<unsignedintconst,tagFILE_RGB>,std::_Select1st<std::pair<unsignedintconst,tagFILE_RGB>>,std::less<unsignedint>,std::allocator<std::pair<unsignedintconst,tagFILE_RGB>>>::const_iterator)'    {_ZNSt8_Rb_treeIjSt4pairIKj11tagFILE_RGBESt10_Select1stIS3_ESt4lessIjESaIS3_EE22_M_emplace_hint_uniqueIJRKSt21piecewise_construct_tSt5tupleIJOjEESE_IJEEEEESt17_Rb_tree_iteratorIS3_ESt23_Rb_tree_const_iteratorIS3_EDpOT_}
+  [A] 'method void std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()'    {_ZNSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE10_M_releaseEv}
+  [A] 'method virtual void std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_destroy()'    {_ZNSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_dispose()'    {_ZNSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void* std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_get_deleter(const std::type_info&)'    {_ZNSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::~_Sp_counted_deleter()'    {_ZNSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EED0Ev}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::~_Sp_counted_deleter()'    {_ZNSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EED2Ev, aliases _ZNSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EED1Ev}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_deleter<fi::Plugin2*,std::default_delete<fi::Plugin2>,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_destroy()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_dispose()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void* std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_get_deleter(const std::type_info&)'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr_inplace()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EED0Ev}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr_inplace()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EED2Ev, aliases _ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EED1Ev}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV1,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_destroy()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_destroyEv}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_dispose()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EE10_M_disposeEv}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual void* std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::_M_get_deleter(const std::type_info&)'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EE14_M_get_deleterERKSt9type_info}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr_inplace()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EED0Ev}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method virtual std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>::~_Sp_counted_ptr_inplace()'    {_ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EED2Ev, aliases _ZNSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EED1Ev}
+    note that this adds a new entry to the vtable of class std::_Sp_counted_ptr_inplace<PluginNodeV2,std::allocator<void>,(__gnu_cxx::_Lock_policy)2>
+  [A] 'method std::_Vector_base<FIDEPENDENCY,std::allocator<FIDEPENDENCY>>::~_Vector_base()'    {_ZNSt12_Vector_baseI12FIDEPENDENCYSaIS0_EED2Ev, aliases _ZNSt12_Vector_baseI12FIDEPENDENCYSaIS0_EED1Ev}
+  [A] 'method std::_Vector_base<unsignedint,std::allocator<unsignedint>>::~_Vector_base()'    {_ZNSt12_Vector_baseIjSaIjEED2Ev, aliases _ZNSt12_Vector_baseIjSaIjEED1Ev}
+  [A] 'method std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::result std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::out(std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::state_type&, const std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::intern_type*, const std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::intern_type*, const std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::intern_type*&, std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::extern_type*, std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::extern_type*, std::__codecvt_abstract_base<wchar_t,char,__mbstate_t>::extern_type*&) const'    {_ZNKSt23__codecvt_abstract_baseIwc11__mbstate_tE3outERS0_PKwS4_RS4_PcS6_RS6_}
+  [A] 'method void std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>::basic_string<>(const char*, const std::allocator<char>&)'    {_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC2IS3_EEPKcRKS3_, aliases _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEC1IS3_EEPKcRKS3_}
+  [A] 'method virtual void std::__format::_Seq_sink<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>::_M_bump(std::size_t)'    {_ZNSt8__format9_Seq_sinkINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEE7_M_bumpEm}
+    note that this adds a new entry to the vtable of class std::__format::_Seq_sink<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>
+  [A] 'method virtual void std::__format::_Seq_sink<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>::_M_overflow()'    {_ZNSt8__format9_Seq_sinkINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEE11_M_overflowEv}
+    note that this adds a new entry to the vtable of class std::__format::_Seq_sink<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>
+  [A] 'method virtual std::__format::_Sink<char>::_Reservation std::__format::_Seq_sink<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>::_M_reserve(std::size_t)'    {_ZNSt8__format9_Seq_sinkINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEE10_M_reserveEm}
+    note that this adds a new entry to the vtable of class std::__format::_Seq_sink<std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>>>
+  [A] 'method virtual bool std::__format::_Sink<char>::_M_discarding() const'    {_ZNKSt8__format5_SinkIcE13_M_discardingEv}
+    note that this adds a new entry to the vtable of class std::__format::_Sink<char>
+  [A] 'function void std::filesystem::__cxx11::__detail::__throw_conversion_error(void)'    {_ZNSt10filesystem7__cxx118__detail24__throw_conversion_errorEv}
+  [A] 'method std::__cxx11::basic_string<char,std::char_traits<char>,std::allocator<char>> std::filesystem::__cxx11::path::_S_convert<wchar_t>(const wchar_t*, const wchar_t*)'    {_ZNSt10filesystem7__cxx114path10_S_convertIwEEDaPKT_S5_}
+  [A] 'function std::__detail::__unique_ptr_t std::make_unique<fi::details::Plugin2Wrapper,std::unique_ptr<fi::Plugin2,std::default_delete<fi::Plugin2>>>(void)'    {_ZSt11make_uniqueIN2fi7details14Plugin2WrapperEJSt10unique_ptrINS0_7Plugin2ESt14default_deleteIS4_EEEENSt8__detail9_MakeUniqIT_E15__single_objectEDpOT0_}
+  [A] 'method std::unique_ptr<FIMULTIBITMAP,std::default_delete<FIMULTIBITMAP>>::~unique_ptr()'    {_ZNSt10unique_ptrI13FIMULTIBITMAPSt14default_deleteIS0_EED2Ev, aliases _ZNSt10unique_ptrI13FIMULTIBITMAPSt14default_deleteIS0_EED1Ev}
+  [A] 'method std::unique_ptr<fi::Plugin2,std::default_delete<fi::Plugin2>>::~unique_ptr()'    {_ZNSt10unique_ptrIN2fi7Plugin2ESt14default_deleteIS1_EED2Ev, aliases _ZNSt10unique_ptrIN2fi7Plugin2ESt14default_deleteIS1_EED1Ev}
+  [A] 'method std::unique_ptr<png_info_def,std::function<void(png_info_def*)>>::~unique_ptr()'    {_ZNSt10unique_ptrI12png_info_defSt8functionIFvPS0_EEED2Ev, aliases _ZNSt10unique_ptrI12png_info_defSt8functionIFvPS0_EEED1Ev}
+  [A] 'method std::unique_ptr<png_struct_def,std::function<void(png_struct_def*)>>::~unique_ptr()'    {_ZNSt10unique_ptrI14png_struct_defSt8functionIFvPS0_EEED2Ev, aliases _ZNSt10unique_ptrI14png_struct_defSt8functionIFvPS0_EEED1Ev}
+  [A] 'method std::unique_ptr<std::filesystem::__cxx11::path::_List::_Impl,std::filesystem::__cxx11::path::_List::_Impl_deleter>::~unique_ptr()'    {_ZNSt10unique_ptrINSt10filesystem7__cxx114path5_List5_ImplENS3_13_Impl_deleterEED2Ev, aliases _ZNSt10unique_ptrINSt10filesystem7__cxx114path5_List5_ImplENS3_13_Impl_deleterEED1Ev}
+  [A] 'method std::vector<FIDEPENDENCY,std::allocator<FIDEPENDENCY>>::~vector()'    {_ZNSt6vectorI12FIDEPENDENCYSaIS0_EED2Ev, aliases _ZNSt6vectorI12FIDEPENDENCYSaIS0_EED1Ev}
+  [A] 'function void strDCT2x2dn(PixelI*, PixelI*, PixelI*, PixelI*)'    {strDCT2x2dn}
+  [A] 'function void strDCT2x2dnDec(PixelI*, PixelI*, PixelI*, PixelI*)'    {strDCT2x2dnDec}
+  [A] 'function void strDCT2x2dnEnc(PixelI*, PixelI*, PixelI*, PixelI*)'    {strDCT2x2dnEnc}
+  [A] 'function void strDCT2x2p(PixelI*, PixelI*, PixelI*, PixelI*)'    {strDCT2x2up}
+  [A] 'function void strDCT4x4SecondStage(PixelI*)'    {strDCT4x4SecondStage}
+  [A] 'function void strDCT4x4Stage1(PixelI*)'    {strDCT4x4Stage1}
+  [A] 'function void strIDCT4x4Stage1(PixelI*)'    {strIDCT4x4Stage1}
+  [A] 'function void strIDCT4x4Stage2(PixelI*)'    {strIDCT4x4Stage2}
+  [A] 'function void strNormalizeDec(PixelI*, Bool)'    {strNormalizeDec}
+  [A] 'function void strNormalizeEnc(PixelI*, Bool)'    {strNormalizeEnc}
+  [A] 'function void strPost2(PixelI*, PixelI*)'    {strPost2}
+  [A] 'function void strPost2_alternate(PixelI*, PixelI*)'    {strPost2_alternate}
+  [A] 'function void strPost2x2(PixelI*, PixelI*, PixelI*, PixelI*)'    {strPost2x2}
+  [A] 'function void strPost2x2_alternate(PixelI*, PixelI*, PixelI*, PixelI*)'    {strPost2x2_alternate}
+  [A] 'function void strPost4(PixelI*, PixelI*, PixelI*, PixelI*)'    {strPost4}
+  [A] 'function void strPost4_alternate(PixelI*, PixelI*, PixelI*, PixelI*)'    {strPost4_alternate}
+  [A] 'function void strPost4x4Stage1(PixelI*, Int, Int, Bool)'    {strPost4x4Stage1}
+  [A] 'function void strPost4x4Stage1Split(PixelI*, PixelI*, Int, Int, Bool)'    {strPost4x4Stage1Split}
+  [A] 'function void strPost4x4Stage1Split_alternate(PixelI*, PixelI*, Int)'    {strPost4x4Stage1Split_alternate}
+  [A] 'function void strPost4x4Stage1_alternate(PixelI*, Int)'    {strPost4x4Stage1_alternate}
+  [A] 'function void strPost4x4Stage2Split(PixelI*, PixelI*)'    {strPost4x4Stage2Split}
+  [A] 'function void strPost4x4Stage2Split_alternate(PixelI*, PixelI*)'    {strPost4x4Stage2Split_alternate}
+  [A] 'function void strPre2(PixelI*, PixelI*)'    {strPre2}
+  [A] 'function void strPre2x2(PixelI*, PixelI*, PixelI*, PixelI*)'    {strPre2x2}
+  [A] 'function void strPre4(PixelI*, PixelI*, PixelI*, PixelI*)'    {strPre4}
+  [A] 'function void strPre4x4Stage1(PixelI*, Int)'    {strPre4x4Stage1}
+  [A] 'function void strPre4x4Stage1Split(PixelI*, PixelI*, Int)'    {strPre4x4Stage1Split}
+  [A] 'function void strPre4x4Stage2Split(PixelI*, PixelI*)'    {strPre4x4Stage2Split}
+  [A] 'function void swapMRPtr(CWMImageStrCodec*)'    {swapMRPtr}
+  [A] 'function void termPostProc(tagPostProcInfo*(*)[2], size_t)'    {termPostProc}
+  [A] 'function void tiff_ConvertLineRGBToXYZ(uint8_t*, uint8_t*, int)'    {_Z24tiff_ConvertLineRGBToXYZPhS_i}
+  [A] 'function void tiff_ConvertLineXYZToRGB(uint8_t*, uint8_t*, double, int)'    {_Z24tiff_ConvertLineXYZToRGBPhS_di}
+  [A] 'function FIBOOL tiff_get_ifd_profile(FIBITMAP*, FREE_IMAGE_MDMODEL, uint8_t**, unsigned int*)'    {tiff_get_ifd_profile}
+  [A] 'function FIBOOL tiff_read_exif_tags(TIFF*, TagLib::MDMODEL, FIBITMAP*)'    {_Z19tiff_read_exif_tagsP4tiffN6TagLib7MDMODELEP8FIBITMAP}
+  [A] 'function FIBOOL tiff_read_geotiff_profile(TIFF*, FIBITMAP*)'    {_Z25tiff_read_geotiff_profileP4tiffP8FIBITMAP}
+  [A] 'function FIBOOL tiff_write_exif_tags(TIFF*, TagLib::MDMODEL, FIBITMAP*)'    {_Z20tiff_write_exif_tagsP4tiffN6TagLib7MDMODELEP8FIBITMAP}
+  [A] 'function FIBOOL tiff_write_geotiff_profile(TIFF*, FIBITMAP*)'    {_Z26tiff_write_geotiff_profileP4tiffP8FIBITMAP}
+  [A] 'function void transcodeQuantizer(BitIOInfo*, U8*, U8, size_t)'    {transcodeQuantizer}
+  [A] 'function void transcodeQuantizers(BitIOInfo*, U8(*)[16], U8*, U32, size_t, Bool)'    {transcodeQuantizers}
+  [A] 'function void transcodeQuantizersAlpha(BitIOInfo*, U8(*)[16], U32, size_t, Bool)'    {transcodeQuantizersAlpha}
+  [A] 'function void transcodeTileHeader(CWMImageStrCodec*, CTileQPInfo*)'    {transcodeTileHeader}
+  [A] 'function void transformACBlocks(PixelI*, PixelI*, ORIENTATION)'    {transformACBlocks}
+  [A] 'function void transformACBlocks420(PixelI*, PixelI*, ORIENTATION)'    {transformACBlocks420}
+  [A] 'function void transformACBlocks422(PixelI*, PixelI*, ORIENTATION)'    {transformACBlocks422}
+  [A] 'function void transformDCBlock(PixelI*, PixelI*, ORIENTATION)'    {transformDCBlock}
+  [A] 'function void transformDCBlock420(PixelI*, PixelI*, ORIENTATION)'    {transformDCBlock420}
+  [A] 'function void transformDCBlock422(PixelI*, PixelI*, ORIENTATION)'    {transformDCBlock422}
+  [A] 'function void transformMacroblock(CWMImageStrCodec*)'    {transformMacroblock}
+  [A] 'function void updatePostProcInfo(tagPostProcInfo*(*)[2], PixelI*, size_t, size_t)'    {updatePostProcInfo}
+  [A] 'function void updatePredInfo(CWMImageStrCodec*, CWMIMBInfo*, size_t, COLORFORMAT)'    {updatePredInfo}
+  [A] 'function void useDCQuantizer(CWMImageStrCodec*, size_t)'    {useDCQuantizer}
+  [A] 'function void useLPQuantizer(CWMImageStrCodec*, size_t, size_t)'    {useLPQuantizer}
+  [A] 'function U32 validateTiling(U32*, U32, U32)'    {validateTiling}
+  [A] 'function ERR writeIS(CWMImageStrCodec*, BitIOInfo*)'    {writeIS}
+  [A] 'function Int writeIndexTable(CWMImageStrCodec*)'    {writeIndexTable}
+  [A] 'function Int writeIndexTableNull(CWMImageStrCodec*)'    {writeIndexTableNull}
+  [A] 'function void writePacketHeader(BitIOInfo*, U8, U8)'    {writePacketHeader}
+  [A] 'function void writeQPIndex(BitIOInfo*, U8, U32)'    {writeQPIndex}
+  [A] 'function void writeQuantizer(CWMIQuantizer**, BitIOInfo*, U8, size_t, size_t)'    {writeQuantizer}
+  [A] 'function Int writeTileHeaderDC(CWMImageStrCodec*, BitIOInfo*)'    {writeTileHeaderDC}
+  [A] 'function Int writeTileHeaderHP(CWMImageStrCodec*, BitIOInfo*)'    {writeTileHeaderHP}
+  [A] 'function Int writeTileHeaderLP(CWMImageStrCodec*, BitIOInfo*)'    {writeTileHeaderLP}
+  [A] 'function FIBOOL write_iptc_profile(FIBITMAP*, uint8_t**, unsigned int*)'    {write_iptc_profile}
+
+1 function with some indirect sub-type change:
+
+  [C] 'function FIBITMAP* FreeImage_AllocateEx(int, int, int, const RGBQUAD*, int, const RGBQUAD*, unsigned int, unsigned int, unsigned int)' at Background.cpp:706:1 has some indirect sub-type changes:
+    parameter 4 of type 'const RGBQUAD*' changed:
+      in pointed to type 'const RGBQUAD':
+        'const RGBQUAD' changed to 'const FIRGBA8'
+
+119 Added variables:
+
+  [A] 'const GUID GUID_PKPixelFormat112bpp6ChannelsAlpha'    {GUID_PKPixelFormat112bpp6ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat112bpp7Channels'    {GUID_PKPixelFormat112bpp7Channels}
+  [A] 'const GUID GUID_PKPixelFormat128bpp7ChannelsAlpha'    {GUID_PKPixelFormat128bpp7ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat128bpp8Channels'    {GUID_PKPixelFormat128bpp8Channels}
+  [A] 'const GUID GUID_PKPixelFormat128bppPRGBAFloat'    {GUID_PKPixelFormat128bppPRGBAFloat}
+  [A] 'const GUID GUID_PKPixelFormat128bppRGBAFixedPoint'    {GUID_PKPixelFormat128bppRGBAFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat128bppRGBFixedPoint'    {GUID_PKPixelFormat128bppRGBFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat128bppRGBFloat'    {GUID_PKPixelFormat128bppRGBFloat}
+  [A] 'const GUID GUID_PKPixelFormat12bppYCC420'    {GUID_PKPixelFormat12bppYCC420}
+  [A] 'const GUID GUID_PKPixelFormat144bpp8ChannelsAlpha'    {GUID_PKPixelFormat144bpp8ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat16bpp48bppYCC444FixedPoint'    {GUID_PKPixelFormat16bpp48bppYCC444FixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat16bppGrayFixedPoint'    {GUID_PKPixelFormat16bppGrayFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat16bppGrayHalf'    {GUID_PKPixelFormat16bppGrayHalf}
+  [A] 'const GUID GUID_PKPixelFormat16bppYCC422'    {GUID_PKPixelFormat16bppYCC422}
+  [A] 'const GUID GUID_PKPixelFormat20bppYCC420Alpha'    {GUID_PKPixelFormat20bppYCC420Alpha}
+  [A] 'const GUID GUID_PKPixelFormat20bppYCC422'    {GUID_PKPixelFormat20bppYCC422}
+  [A] 'const GUID GUID_PKPixelFormat24bpp3Channels'    {GUID_PKPixelFormat24bpp3Channels}
+  [A] 'const GUID GUID_PKPixelFormat24bppYCC422Alpha'    {GUID_PKPixelFormat24bppYCC422Alpha}
+  [A] 'const GUID GUID_PKPixelFormat24bppYCC444'    {GUID_PKPixelFormat24bppYCC444}
+  [A] 'const GUID GUID_PKPixelFormat30bppYCC422Alpha'    {GUID_PKPixelFormat30bppYCC422Alpha}
+  [A] 'const GUID GUID_PKPixelFormat30bppYCC444'    {GUID_PKPixelFormat30bppYCC444}
+  [A] 'const GUID GUID_PKPixelFormat32bpp3ChannelsAlpha'    {GUID_PKPixelFormat32bpp3ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat32bpp4Channels'    {GUID_PKPixelFormat32bpp4Channels}
+  [A] 'const GUID GUID_PKPixelFormat32bppBGR'    {GUID_PKPixelFormat32bppBGR}
+  [A] 'const GUID GUID_PKPixelFormat32bppCMYK'    {GUID_PKPixelFormat32bppCMYK}
+  [A] 'const GUID GUID_PKPixelFormat32bppCMYKDIRECT'    {GUID_PKPixelFormat32bppCMYKDIRECT}
+  [A] 'const GUID GUID_PKPixelFormat32bppGrayFixedPoint'    {GUID_PKPixelFormat32bppGrayFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat32bppPBGRA'    {GUID_PKPixelFormat32bppPBGRA}
+  [A] 'const GUID GUID_PKPixelFormat32bppPRGBA'    {GUID_PKPixelFormat32bppPRGBA}
+  [A] 'const GUID GUID_PKPixelFormat32bppRGB101010'    {GUID_PKPixelFormat32bppRGB101010}
+  [A] 'const GUID GUID_PKPixelFormat32bppRGBA'    {GUID_PKPixelFormat32bppRGBA}
+  [A] 'const GUID GUID_PKPixelFormat32bppRGBE'    {GUID_PKPixelFormat32bppRGBE}
+  [A] 'const GUID GUID_PKPixelFormat32bppYCC422'    {GUID_PKPixelFormat32bppYCC422}
+  [A] 'const GUID GUID_PKPixelFormat32bppYCC444Alpha'    {GUID_PKPixelFormat32bppYCC444Alpha}
+  [A] 'const GUID GUID_PKPixelFormat40bpp4ChannelsAlpha'    {GUID_PKPixelFormat40bpp4ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat40bpp5Channels'    {GUID_PKPixelFormat40bpp5Channels}
+  [A] 'const GUID GUID_PKPixelFormat40bppCMYKAlpha'    {GUID_PKPixelFormat40bppCMYKAlpha}
+  [A] 'const GUID GUID_PKPixelFormat40bppCMYKDIRECTAlpha'    {GUID_PKPixelFormat40bppCMYKDIRECTAlpha}
+  [A] 'const GUID GUID_PKPixelFormat40bppYCC444Alpha'    {GUID_PKPixelFormat40bppYCC444Alpha}
+  [A] 'const GUID GUID_PKPixelFormat48bpp3Channels'    {GUID_PKPixelFormat48bpp3Channels}
+  [A] 'const GUID GUID_PKPixelFormat48bpp5ChannelsAlpha'    {GUID_PKPixelFormat48bpp5ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat48bpp6Channels'    {GUID_PKPixelFormat48bpp6Channels}
+  [A] 'const GUID GUID_PKPixelFormat48bppRGBFixedPoint'    {GUID_PKPixelFormat48bppRGBFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat48bppRGBHalf'    {GUID_PKPixelFormat48bppRGBHalf}
+  [A] 'const GUID GUID_PKPixelFormat48bppYCC422Alpha'    {GUID_PKPixelFormat48bppYCC422Alpha}
+  [A] 'const GUID GUID_PKPixelFormat48bppYCC444'    {GUID_PKPixelFormat48bppYCC444}
+  [A] 'const GUID GUID_PKPixelFormat56bpp6ChannelsAlpha'    {GUID_PKPixelFormat56bpp6ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat56bpp7Channels'    {GUID_PKPixelFormat56bpp7Channels}
+  [A] 'const GUID GUID_PKPixelFormat64bpp3ChannelsAlpha'    {GUID_PKPixelFormat64bpp3ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat64bpp4Channels'    {GUID_PKPixelFormat64bpp4Channels}
+  [A] 'const GUID GUID_PKPixelFormat64bpp7ChannelsAlpha'    {GUID_PKPixelFormat64bpp7ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat64bpp8Channels'    {GUID_PKPixelFormat64bpp8Channels}
+  [A] 'const GUID GUID_PKPixelFormat64bppCMYK'    {GUID_PKPixelFormat64bppCMYK}
+  [A] 'const GUID GUID_PKPixelFormat64bppCMYKDIRECT'    {GUID_PKPixelFormat64bppCMYKDIRECT}
+  [A] 'const GUID GUID_PKPixelFormat64bppPRGBA'    {GUID_PKPixelFormat64bppPRGBA}
+  [A] 'const GUID GUID_PKPixelFormat64bppRGBAFixedPoint'    {GUID_PKPixelFormat64bppRGBAFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat64bppRGBAHalf'    {GUID_PKPixelFormat64bppRGBAHalf}
+  [A] 'const GUID GUID_PKPixelFormat64bppRGBFixedPoint'    {GUID_PKPixelFormat64bppRGBFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat64bppRGBHalf'    {GUID_PKPixelFormat64bppRGBHalf}
+  [A] 'const GUID GUID_PKPixelFormat64bppYCC444Alpha'    {GUID_PKPixelFormat64bppYCC444Alpha}
+  [A] 'const GUID GUID_PKPixelFormat64bppYCC444AlphaFixedPoint'    {GUID_PKPixelFormat64bppYCC444AlphaFixedPoint}
+  [A] 'const GUID GUID_PKPixelFormat72bpp8ChannelsAlpha'    {GUID_PKPixelFormat72bpp8ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat80bpp4ChannelsAlpha'    {GUID_PKPixelFormat80bpp4ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat80bpp5Channels'    {GUID_PKPixelFormat80bpp5Channels}
+  [A] 'const GUID GUID_PKPixelFormat80bppCMYKAlpha'    {GUID_PKPixelFormat80bppCMYKAlpha}
+  [A] 'const GUID GUID_PKPixelFormat80bppCMYKDIRECTAlpha'    {GUID_PKPixelFormat80bppCMYKDIRECTAlpha}
+  [A] 'const GUID GUID_PKPixelFormat96bpp5ChannelsAlpha'    {GUID_PKPixelFormat96bpp5ChannelsAlpha}
+  [A] 'const GUID GUID_PKPixelFormat96bpp6Channels'    {GUID_PKPixelFormat96bpp6Channels}
+  [A] 'const GUID GUID_PKPixelFormat96bppRGBFixedPoint'    {GUID_PKPixelFormat96bppRGBFixedPoint}
+  [A] 'const U32 IFDEntryTypeSizes[13]'    {IFDEntryTypeSizes}
+  [A] 'const PKIID IID_PKImageFrameEncode'    {IID_PKImageFrameEncode}
+  [A] 'const PKIID IID_PKImageScanEncode'    {IID_PKImageScanEncode}
+  [A] 'const PKIID IID_PKImageUnsupported'    {IID_PKImageUnsupported}
+  [A] 'const PKIID IID_PKImageWmpDecode'    {IID_PKImageWmpDecode}
+  [A] 'const PKIID IID_PKImageWmpEncode'    {IID_PKImageWmpEncode}
+  [A] 'const size_t MAX_MEMORY_SIZE_IN_WORDS'    {MAX_MEMORY_SIZE_IN_WORDS}
+  [A] 'const U32 SizeofIFDEntry'    {SizeofIFDEntry}
+  [A] 'const int blkOffset[16]'    {blkOffset}
+  [A] 'const int blkOffsetUV[4]'    {blkOffsetUV}
+  [A] 'const int blkOffsetUV_422[8]'    {blkOffsetUV_422}
+  [A] 'CONVERT_TO_COMPLEX<unsignedchar> convertByteToComplex'    {convertByteToComplex}
+  [A] 'CONVERT_TYPE<double,unsignedchar> convertByteToDouble'    {convertByteToDouble}
+  [A] 'CONVERT_TYPE<float,unsignedchar> convertByteToFloat'    {convertByteToFloat}
+  [A] 'CONVERT_TYPE<int,unsignedchar> convertByteToLong'    {convertByteToLong}
+  [A] 'CONVERT_TYPE<shortint,unsignedchar> convertByteToShort'    {convertByteToShort}
+  [A] 'CONVERT_TYPE<unsignedint,unsignedchar> convertByteToULong'    {convertByteToULong}
+  [A] 'CONVERT_TYPE<shortunsignedint,unsignedchar> convertByteToUShort'    {convertByteToUShort}
+  [A] 'CONVERT_TO_BYTE<double> convertDoubleToByte'    {convertDoubleToByte}
+  [A] 'CONVERT_TO_COMPLEX<double> convertDoubleToComplex'    {convertDoubleToComplex}
+  [A] 'CONVERT_TO_BYTE<float> convertFloatToByte'    {convertFloatToByte}
+  [A] 'CONVERT_TO_COMPLEX<float> convertFloatToComplex'    {convertFloatToComplex}
+  [A] 'CONVERT_TYPE<double,float> convertFloatToDouble'    {convertFloatToDouble}
+  [A] 'CONVERT_TO_BYTE<int> convertLongToByte'    {convertLongToByte}
+  [A] 'CONVERT_TO_COMPLEX<int> convertLongToComplex'    {convertLongToComplex}
+  [A] 'CONVERT_TYPE<double,int> convertLongToDouble'    {convertLongToDouble}
+  [A] 'CONVERT_TYPE<float,int> convertLongToFloat'    {convertLongToFloat}
+  [A] 'CONVERT_TO_BYTE<shortint> convertShortToByte'    {convertShortToByte}
+  [A] 'CONVERT_TO_COMPLEX<shortint> convertShortToComplex'    {convertShortToComplex}
+  [A] 'CONVERT_TYPE<double,shortint> convertShortToDouble'    {convertShortToDouble}
+  [A] 'CONVERT_TYPE<float,shortint> convertShortToFloat'    {convertShortToFloat}
+  [A] 'CONVERT_TO_BYTE<unsignedint> convertULongToByte'    {convertULongToByte}
+  [A] 'CONVERT_TO_COMPLEX<unsignedint> convertULongToComplex'    {convertULongToComplex}
+  [A] 'CONVERT_TYPE<double,unsignedint> convertULongToDouble'    {convertULongToDouble}
+  [A] 'CONVERT_TYPE<float,unsignedint> convertULongToFloat'    {convertULongToFloat}
+  [A] 'CONVERT_TO_BYTE<shortunsignedint> convertUShortToByte'    {convertUShortToByte}
+  [A] 'CONVERT_TO_COMPLEX<shortunsignedint> convertUShortToComplex'    {convertUShortToComplex}
+  [A] 'CONVERT_TYPE<double,shortunsignedint> convertUShortToDouble'    {convertUShortToDouble}
+  [A] 'CONVERT_TYPE<float,shortunsignedint> convertUShortToFloat'    {convertUShortToFloat}
+  [A] 'const int dctIndex[3][16]'    {dctIndex}
+  [A] 'const Char gGDISignature[8]'    {gGDISignature}
+  [A] 'const Int gSignificantRunBin[15]'    {gSignificantRunBin}
+  [A] 'const Int gSignificantRunFixedLength[15]'    {gSignificantRunFixedLength}
+  [A] 'std::array<MessageProcessorRecord,32> g_message_processors'    {g_message_processors}
+  [A] 'Int grgiZigzagInv4x4H[16]'    {grgiZigzagInv4x4H}
+  [A] 'Int grgiZigzagInv4x4V[16]'    {grgiZigzagInv4x4V}
+  [A] 'Int grgiZigzagInv4x4_lowpass[16]'    {grgiZigzagInv4x4_lowpass}
+  [A] 'const U8 idxCC[16][16]'    {idxCC}
+  [A] 'const U8 idxCC_420[8][8]'    {idxCC_420}
+  [A] 'const char* s_search_list[2]'    {s_search_list}
+
+51 Added function symbols not referenced by debug info:
+
+  [A] CalcMetadataSizeUI4
+  [A] PKCreateCodecFactory_Release
+  [A] PKImageDecode_GetDescriptiveMetadata
+  [A] _ZN10CBoxFilter6FilterEd
+  [A] _ZN10CBoxFilterD0Ev
+  [A] _ZN10CBoxFilterD1Ev
+  [A] _ZN10CBoxFilterD2Ev, aliases _ZN10CBoxFilterD1Ev
+  [A] _ZN13CResizeEngineD0Ev
+  [A] _ZN13CResizeEngineD1Ev
+  [A] _ZN13CResizeEngineD2Ev, aliases _ZN13CResizeEngineD1Ev
+  [A] _ZN14CBSplineFilter6FilterEd
+  [A] _ZN14CBSplineFilterD0Ev
+  [A] _ZN14CBSplineFilterD1Ev
+  [A] _ZN14CBSplineFilterD2Ev, aliases _ZN14CBSplineFilterD1Ev
+  [A] _ZN14CBicubicFilter6FilterEd
+  [A] _ZN14CBicubicFilterD0Ev
+  [A] _ZN14CBicubicFilterD1Ev
+  [A] _ZN14CBicubicFilterD2Ev, aliases _ZN14CBicubicFilterD1Ev
+  [A] _ZN15CBilinearFilter6FilterEd
+  [A] _ZN15CBilinearFilterD0Ev
+  [A] _ZN15CBilinearFilterD1Ev
+  [A] _ZN15CBilinearFilterD2Ev, aliases _ZN15CBilinearFilterD1Ev
+  [A] _ZN15CLanczos3Filter6FilterEd
+  [A] _ZN15CLanczos3FilterD0Ev
+  [A] _ZN15CLanczos3FilterD1Ev
+  [A] _ZN15CLanczos3FilterD2Ev, aliases _ZN15CLanczos3FilterD1Ev
+  [A] _ZN17CCatmullRomFilter6FilterEd
+  [A] _ZN17CCatmullRomFilterD0Ev
+  [A] _ZN17CCatmullRomFilterD1Ev
+  [A] _ZN17CCatmullRomFilterD2Ev, aliases _ZN17CCatmullRomFilterD1Ev
+  [A] _ZN7GIFinfoD1Ev, aliases _ZN7GIFinfoD2Ev
+  [A] _ZN7GIFinfoD2Ev
+  [A] _ZN9C_IStreamD0Ev
+  [A] _ZN9C_IStreamD1Ev, aliases _ZN9C_IStreamD2Ev
+  [A] _ZN9C_IStreamD2Ev
+  [A] _ZN9C_OStreamD0Ev
+  [A] _ZN9C_OStreamD1Ev, aliases _ZN9C_OStreamD2Ev
+  [A] _ZN9C_OStreamD2Ev
+  [A] _ZNSt10filesystem7__cxx114path8_CodecvtIwED0Ev
+  [A] _ZNSt10filesystem7__cxx114path8_CodecvtIwED1Ev, aliases _ZNSt10filesystem7__cxx114path8_CodecvtIwED2Ev
+  [A] _ZNSt10filesystem7__cxx114path8_CodecvtIwED2Ev
+  [A] _ZNSt12codecvt_utf8IwLm1114111ELSt12codecvt_mode0EED0Ev
+  [A] _ZNSt12codecvt_utf8IwLm1114111ELSt12codecvt_mode0EED1Ev, aliases _ZNSt12codecvt_utf8IwLm1114111ELSt12codecvt_mode0EED2Ev
+  [A] _ZNSt12codecvt_utf8IwLm1114111ELSt12codecvt_mode0EED2Ev
+  [A] _ZZN10PluginHeif8LoadProcEP11FreeImageIOPvjjS2_ENUlS2_E_4_FUNES2_
+  [A] _ZZN10PluginHeif8LoadProcEP11FreeImageIOPvjjS2_ENUlS2_mS2_E_4_FUNES2_mS2_
+  [A] _ZZN10PluginHeif8LoadProcEP11FreeImageIOPvjjS2_ENUllS2_E0_4_FUNElS2_
+  [A] _ZZN10PluginHeif8LoadProcEP11FreeImageIOPvjjS2_ENUllS2_E_4_FUNElS2_
+  [A] _ZZN10PluginHeif8SaveProcEP11FreeImageIOP8FIBITMAPPvjjS4_ENUlP12heif_contextPKvmS4_E_4_FUNES6_S8_mS4_
+  [A] opj_free
+  [A] opj_stream_default_write
+
+83 Added variable symbols not referenced by debug info:
+
+  [A] _ZGVZN7LibHeif11GetInstanceEvE8instance
+  [A] _ZTI10CBoxFilter
+  [A] _ZTI10PluginHeif
+  [A] _ZTI12PluginNodeV1
+  [A] _ZTI12PluginNodeV2
+  [A] _ZTI13CResizeEngine
+  [A] _ZTI13LibraryLoader
+  [A] _ZTI14CBSplineFilter
+  [A] _ZTI14CBicubicFilter
+  [A] _ZTI14CGenericFilter
+  [A] _ZTI14PluginNodeBase
+  [A] _ZTI15CBilinearFilter
+  [A] _ZTI15CLanczos3Filter
+  [A] _ZTI17CCatmullRomFilter
+  [A] _ZTI27LibRaw_freeimage_datastream
+  [A] _ZTI7LibHeif
+  [A] _ZTI9C_IStream
+  [A] _ZTI9C_OStream
+  [A] _ZTIN2fi7Plugin2E
+  [A] _ZTINSt10filesystem7__cxx114path8_CodecvtIwEE
+  [A] _ZTINSt8__format5_SinkIcEE
+  [A] _ZTINSt8__format9_Buf_sinkIcEE
+  [A] _ZTINSt8__format9_Seq_sinkINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEE
+  [A] _ZTISt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTISt12codecvt_utf8IwLm1114111ELSt12codecvt_mode0EE
+  [A] _ZTISt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTISt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTISt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTISt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTS10CBoxFilter
+  [A] _ZTS10PluginHeif
+  [A] _ZTS12PluginNodeV1
+  [A] _ZTS12PluginNodeV2
+  [A] _ZTS13CResizeEngine
+  [A] _ZTS13LibraryLoader
+  [A] _ZTS14CBSplineFilter
+  [A] _ZTS14CBicubicFilter
+  [A] _ZTS14CGenericFilter
+  [A] _ZTS14PluginNodeBase
+  [A] _ZTS15CBilinearFilter
+  [A] _ZTS15CLanczos3Filter
+  [A] _ZTS17CCatmullRomFilter
+  [A] _ZTS27LibRaw_freeimage_datastream
+  [A] _ZTS7LibHeif
+  [A] _ZTS9C_IStream
+  [A] _ZTS9C_OStream
+  [A] _ZTSN2fi7Plugin2E
+  [A] _ZTSNSt10filesystem7__cxx114path8_CodecvtIwEE
+  [A] _ZTSNSt8__format5_SinkIcEE
+  [A] _ZTSNSt8__format9_Buf_sinkIcEE
+  [A] _ZTSNSt8__format9_Seq_sinkINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEE
+  [A] _ZTSSt11_Mutex_baseILN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTSSt12codecvt_utf8IwLm1114111ELSt12codecvt_mode0EE
+  [A] _ZTSSt14default_deleteIN2fi7Plugin2EE
+  [A] _ZTSSt16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTSSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTSSt19_Sp_make_shared_tag
+  [A] _ZTSSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTSSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTV10CBoxFilter
+  [A] _ZTV10PluginHeif
+  [A] _ZTV12PluginNodeV1
+  [A] _ZTV12PluginNodeV2
+  [A] _ZTV13CResizeEngine
+  [A] _ZTV13LibraryLoader
+  [A] _ZTV14CBSplineFilter
+  [A] _ZTV14CBicubicFilter
+  [A] _ZTV14PluginNodeBase
+  [A] _ZTV15CBilinearFilter
+  [A] _ZTV15CLanczos3Filter
+  [A] _ZTV17CCatmullRomFilter
+  [A] _ZTV27LibRaw_freeimage_datastream
+  [A] _ZTV7LibHeif
+  [A] _ZTV9C_IStream
+  [A] _ZTV9C_OStream
+  [A] _ZTVNSt10filesystem7__cxx114path8_CodecvtIwEE
+  [A] _ZTVNSt8__format9_Seq_sinkINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEEE
+  [A] _ZTVSt12codecvt_utf8IwLm1114111ELSt12codecvt_mode0EE
+  [A] _ZTVSt19_Sp_counted_deleterIPN2fi7Plugin2ESt14default_deleteIS1_ESaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTVSt23_Sp_counted_ptr_inplaceI12PluginNodeV1SaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZTVSt23_Sp_counted_ptr_inplaceI12PluginNodeV2SaIvELN9__gnu_cxx12_Lock_policyE2EE
+  [A] _ZZN7LibHeif11GetInstanceEvE8instance
+  [A] _ZZNSt19_Sp_make_shared_tag5_S_tiEvE5__tag
+
