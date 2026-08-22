@@ -2,7 +2,7 @@
 // Poisson solver based on a full multigrid algorithm
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 // Reference:
 // PRESS, W. H., TEUKOLSKY, S. A., VETTERLING, W. T., AND FLANNERY, B. P.
 // 1992. Numerical Recipes in C: The Art of Scientific Computing, 2nd ed. Cambridge University Press.
@@ -155,7 +155,7 @@ static void fmg_prolongate(FIBITMAP *UF, FIBITMAP *UC, int nf) {
 	}
 	// do odd-numbered columns, interpolating vertically
 	{		
-		for(row_uf = 1; row_uf < nf-1; row_uf += 2) {
+		for (row_uf = 1; row_uf < nf-1; row_uf += 2) {
 			float *uf_scan = uf_bits + row_uf * uf_pitch;
 			for (col_uf = 0; col_uf < nf; col_uf += 2) {
 				// calculate UF(row_uf, col_uf) = 0.5 * ( UF(row_uf+1, col_uf) + UF(row_uf-1, col_uf) )
@@ -166,7 +166,7 @@ static void fmg_prolongate(FIBITMAP *UF, FIBITMAP *UC, int nf) {
 	// do even-numbered columns, interpolating horizontally
 	{
 		float *uf_scan = uf_bits;
-		for(row_uf = 0; row_uf < nf; row_uf++) {
+		for (row_uf = 0; row_uf < nf; row_uf++) {
 			for (col_uf = 1; col_uf < nf-1; col_uf += 2) {
 				// calculate UF(row_uf, col_uf) = 0.5 * ( UF(row_uf, col_uf+1) + UF(row_uf, col_uf-1) )
 				uf_scan[col_uf] = 0.5F * ( uf_scan[col_uf + 1] + uf_scan[col_uf - 1] );
@@ -182,7 +182,7 @@ u[0..n-1][0..n-1], using the right-hand side function rhs[0..n-1][0..n-1].
 */
 static void fmg_relaxation(FIBITMAP *U, FIBITMAP *RHS, int n) {
 	int row, col, ipass, isw, jsw;
-	const float h = 1.0F / (n - 1);
+	const float h = 1.F / (n - 1);
 	const float h2 = h*h;
 
 	const int u_pitch  = FreeImage_GetPitch(U) / sizeof(float);
@@ -218,8 +218,8 @@ rhs[0..n-1][0..n-1], while res[0..n-1][0..n-1] is returned.
 static void fmg_residual(FIBITMAP *RES, FIBITMAP *U, FIBITMAP *RHS, int n) {
 	int row, col;
 
-	const float h = 1.0F / (n-1);	
-	const float h2i = 1.0F / (h*h);
+	const float h = 1.F / (n-1);	
+	const float h2i = 1.F / (h*h);
 
 	const int res_pitch  = FreeImage_GetPitch(RES) / sizeof(float);
 	const int u_pitch  = FreeImage_GetPitch(U) / sizeof(float);
@@ -257,7 +257,7 @@ static void fmg_residual(FIBITMAP *RES, FIBITMAP *U, FIBITMAP *RHS, int n) {
 		memset(FreeImage_GetScanLine(RES, n-1), 0, FreeImage_GetPitch(RES));
 		float *left = res_bits;
 		float *right = res_bits + (n-1);
-		for(int k = 0; k < n; k++) {
+		for (int k = 0; k < n; k++) {
 			*left = 0;
 			*right = 0;
 			left += res_pitch;
@@ -280,8 +280,8 @@ static void fmg_addint(FIBITMAP *UF, FIBITMAP *UC, FIBITMAP *RES, int nf) {
 	float *uf_bits = (float*)FreeImage_GetBits(UF);
 	const float *res_bits = (float*)FreeImage_GetBits(RES);
 
-	for(int row = 0; row < nf; row++) {
-		for(int col = 0; col < nf; col++) {
+	for (int row = 0; row < nf; row++) {
+		for (int col = 0; col < nf; col++) {
 			// calculate UF(row, col) = UF(row, col) + RES(row, col);
 			uf_bits[col] += res_bits[col];
 		}
@@ -292,33 +292,32 @@ static void fmg_addint(FIBITMAP *UF, FIBITMAP *UC, FIBITMAP *RES, int nf) {
 
 /**
 Full Multigrid Algorithm for solution of linear elliptic equation, here the model problem (19.0.6).
-On input u[0..n-1][0..n-1] contains the right-hand side ñ, while on output it returns the solution.
+On input u[0..n-1][0..n-1] contains the right-hand side c, while on output it returns the solution.
 The dimension n must be of the form 2^j + 1 for some integer j. (j is actually the number of
 grid levels used in the solution, called ng below.) ncycle is the number of V-cycles to be
 used at each level.
 */
-static BOOL fmg_mglin(FIBITMAP *U, int n, int ncycle) {
+static FIBOOL fmg_mglin(FIBITMAP *U, int n, int ncycle) {
 	int j, jcycle, jj, jpost, jpre, nf, ngrid;
 
-	FIBITMAP **IRHO = NULL;
-	FIBITMAP **IU   = NULL;
-	FIBITMAP **IRHS = NULL;
-	FIBITMAP **IRES = NULL;
+	FIBITMAP **IRHO{};
+	FIBITMAP **IU{};
+	FIBITMAP **IRHS{};
+	FIBITMAP **IRES{};
 	
 	int ng = 0;		// number of allocated grids
 
 // --------------------------------------------------------------------------
 
 #define _CREATE_ARRAY_GRID_(array, array_size) \
-	array = (FIBITMAP**)malloc(array_size * sizeof(FIBITMAP*));\
-	if(!array) throw(1);\
-	memset(array, 0, array_size * sizeof(FIBITMAP*))
+	array = static_cast<FIBITMAP**>(calloc(array_size, sizeof(FIBITMAP*)));\
+	if (!array) throw(1);\
 
 #define _FREE_ARRAY_GRID_(array, array_size) \
-	if(NULL != array) {\
-		for(int k = 0; k < array_size; k++) {\
-			if(NULL != array[k]) {\
-				FreeImage_Unload(array[k]); array[k] = NULL;\
+	if (array) {\
+		for (int k = 0; k < array_size; k++) {\
+			if (array[k]) {\
+				FreeImage_Unload(array[k]); array[k] = nullptr;\
 			}\
 		}\
 		free(array);\
@@ -351,7 +350,7 @@ static BOOL fmg_mglin(FIBITMAP *U, int n, int ncycle) {
 
 		// allocate storage for r.h.s. on grid (ng - 2) ...
 		IRHO[ngrid] = FreeImage_AllocateT(FIT_FLOAT, nn, nn);
-		if(!IRHO[ngrid]) throw(1);
+		if (!IRHO[ngrid]) throw(1);
 
 		// ... and fill it by restricting from the fine grid
 		fmg_restrict(IRHO[ngrid], U, nn);	
@@ -361,21 +360,21 @@ static BOOL fmg_mglin(FIBITMAP *U, int n, int ncycle) {
 			nn = nn/2 + 1; 
 			ngrid--;
 			IRHO[ngrid] = FreeImage_AllocateT(FIT_FLOAT, nn, nn);
-			if(!IRHO[ngrid]) throw(1);
+			if (!IRHO[ngrid]) throw(1);
 			fmg_restrict(IRHO[ngrid], IRHO[ngrid+1], nn);
 		}
 
 		nn = 3;
 
 		IU[0] = FreeImage_AllocateT(FIT_FLOAT, nn, nn);
-		if(!IU[0]) throw(1);
+		if (!IU[0]) throw(1);
 		IRHS[0] = FreeImage_AllocateT(FIT_FLOAT, nn, nn);
-		if(!IRHS[0]) throw(1);
+		if (!IRHS[0]) throw(1);
 
 		// initial solution on coarsest grid
 		fmg_solve(IU[0], IRHO[0]);
 		// irho[0] no longer needed ...
-		FreeImage_Unload(IRHO[0]); IRHO[0] = NULL;
+		FreeImage_Unload(IRHO[0]); IRHO[0] = nullptr;
 
 		ngrid = ng;
 
@@ -384,11 +383,11 @@ static BOOL fmg_mglin(FIBITMAP *U, int n, int ncycle) {
 			nn = 2*nn - 1;
 
 			IU[j] = FreeImage_AllocateT(FIT_FLOAT, nn, nn);
-			if(!IU[j]) throw(1);
+			if (!IU[j]) throw(1);
 			IRHS[j] = FreeImage_AllocateT(FIT_FLOAT, nn, nn);
-			if(!IRHS[j]) throw(1);
+			if (!IRHS[j]) throw(1);
 			IRES[j] = FreeImage_AllocateT(FIT_FLOAT, nn, nn);
-			if(!IRES[j]) throw(1);
+			if (!IRES[j]) throw(1);
 
 			fmg_prolongate(IU[j], IU[j-1], nn);
 			
@@ -464,16 +463,16 @@ where j is such that 2^j is the nearest larger dimension corresponding to MAX(im
 */
 FIBITMAP* DLL_CALLCONV 
 FreeImage_MultigridPoissonSolver(FIBITMAP *Laplacian, int ncycle) {
-	if(!FreeImage_HasPixels(Laplacian)) return NULL;
+	if (!FreeImage_HasPixels(Laplacian)) return nullptr;
 
-	int width = FreeImage_GetWidth(Laplacian);
-	int height = FreeImage_GetHeight(Laplacian);
+	const int width = FreeImage_GetWidth(Laplacian);
+	const int height = FreeImage_GetHeight(Laplacian);
 
 	// get nearest larger dimension length that is acceptable by the algorithm
-	int n = MAX(width, height);
+	int n = std::max(width, height);
 	int size = 0;
-	while((n >>= 1) > 0) size++;
-	if((1 << size) < MAX(width, height)) {
+	while ((n >>= 1) > 0) size++;
+	if ((1 << size) < std::max(width, height)) {
 		size++;
 	}
 	// size must be of the form 2^j + 1 for some integer j
@@ -481,7 +480,7 @@ FreeImage_MultigridPoissonSolver(FIBITMAP *Laplacian, int ncycle) {
 
 	// allocate a temporary square image I
 	FIBITMAP *I = FreeImage_AllocateT(FIT_FLOAT, size, size);
-	if(!I) return NULL;
+	if (!I) return nullptr;
 
 	// copy Laplacian into I and shift pixels to create a boundary
 	FreeImage_Paste(I, Laplacian, 1, 1, 255);

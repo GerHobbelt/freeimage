@@ -26,14 +26,14 @@
 // marker used for clipboard copy / paste
 
 static inline void 
-SET_FREEIMAGE_MARKER(BITMAPINFOHEADER *bmih, FIBITMAP *dib) {
+SET_FREEIMAGE_MARKER(FIBITMAPINFOHEADER *bmih, FIBITMAP *dib) {
 	// Windows constants goes from 0L to 5L
 	// Add 0xFF to avoid conflicts
 	bmih->biCompression = 0xFF + FreeImage_GetImageType(dib);
 }
 
 static inline FREE_IMAGE_TYPE 
-GET_FREEIMAGE_MARKER(BITMAPINFOHEADER *bmih) {
+GET_FREEIMAGE_MARKER(FIBITMAPINFOHEADER *bmih) {
 	return (FREE_IMAGE_TYPE)(bmih->biCompression - 0xFF);
 }
 
@@ -68,7 +68,7 @@ void fipWinImage::clear() {
 	fipImage::clear();
 }
 
-BOOL fipWinImage::isValid() const {
+FIBOOL fipWinImage::isValid() const {
 	return fipImage::isValid();
 }
 
@@ -115,37 +115,37 @@ HANDLE fipWinImage::copyToHandle() const {
 	if(_dib) {
 
 		// Get equivalent DIB size
-		long dib_size = sizeof(BITMAPINFOHEADER);
-		dib_size += FreeImage_GetColorsUsed(_dib) * sizeof(RGBQUAD);
+		long dib_size = sizeof(FIBITMAPINFOHEADER);
+		dib_size += FreeImage_GetColorsUsed(_dib) * sizeof(FIRGBA8);
 		dib_size += FreeImage_GetPitch(_dib) * FreeImage_GetHeight(_dib);
 
 		// Allocate a DIB
 		hMem = GlobalAlloc(GHND, dib_size);
-		BYTE *dib = (BYTE*)GlobalLock(hMem);
+		uint8_t *dib = (uint8_t*)GlobalLock(hMem);
 
 		memset(dib, 0, dib_size);
 
-		BYTE *p_dib = (BYTE*)dib;
+		uint8_t *p_dib = (uint8_t*)dib;
 
-		// Copy the BITMAPINFOHEADER
+		// Copy the FIBITMAPINFOHEADER
 
-		BITMAPINFOHEADER *bih = FreeImage_GetInfoHeader(_dib);
-		memcpy(p_dib, bih, sizeof(BITMAPINFOHEADER));
+		FIBITMAPINFOHEADER *bih = FreeImage_GetInfoHeader(_dib);
+		memcpy(p_dib, bih, sizeof(FIBITMAPINFOHEADER));
 		if(FreeImage_GetImageType(_dib) != FIT_BITMAP) {
-			// this hack is used to store the bitmap type in the biCompression member of the BITMAPINFOHEADER
-			SET_FREEIMAGE_MARKER((BITMAPINFOHEADER*)p_dib, _dib);
+			// this hack is used to store the bitmap type in the biCompression member of the FIBITMAPINFOHEADER
+			SET_FREEIMAGE_MARKER((FIBITMAPINFOHEADER*)p_dib, _dib);
 		}
-		p_dib += sizeof(BITMAPINFOHEADER);
+		p_dib += sizeof(FIBITMAPINFOHEADER);
 
 		// Copy the palette
 
-		RGBQUAD *pal = FreeImage_GetPalette(_dib);
-		memcpy(p_dib, pal, FreeImage_GetColorsUsed(_dib) * sizeof(RGBQUAD));
-		p_dib += FreeImage_GetColorsUsed(_dib) * sizeof(RGBQUAD);
+		FIRGBA8 *pal = FreeImage_GetPalette(_dib);
+		memcpy(p_dib, pal, FreeImage_GetColorsUsed(_dib) * sizeof(FIRGBA8));
+		p_dib += FreeImage_GetColorsUsed(_dib) * sizeof(FIRGBA8);
 
 		// Copy the bitmap
 
-		BYTE *bits = FreeImage_GetBits(_dib);
+		uint8_t *bits = FreeImage_GetBits(_dib);
 		memcpy(p_dib, bits, FreeImage_GetPitch(_dib) * FreeImage_GetHeight(_dib));
 
 		GlobalUnlock(hMem);
@@ -154,34 +154,34 @@ HANDLE fipWinImage::copyToHandle() const {
 	return hMem;
 }
 
-BOOL fipWinImage::copyFromHandle(HANDLE hMem) {
-	BYTE *lpVoid = NULL;
-	BITMAPINFOHEADER *pHead = NULL;
-	RGBQUAD *pPalette = NULL;
-	BYTE *bits = NULL;
-	DWORD bitfields[3] = {0, 0, 0};
+FIBOOL fipWinImage::copyFromHandle(HANDLE hMem) {
+	uint8_t *lpVoid = NULL;
+	FIBITMAPINFOHEADER *pHead = NULL;
+	FIRGBA8 *pPalette = NULL;
+	uint8_t *bits = NULL;
+	uint32_t bitfields[3] = {0, 0, 0};
 
 	if(!hMem) {
 		return FALSE;
 	}
 
 	// Get a pointer to the bitmap
-	lpVoid = (BYTE *)GlobalLock(hMem);
+	lpVoid = (uint8_t *)GlobalLock(hMem);
 
 	// Get a pointer to the bitmap header
-	pHead = (BITMAPINFOHEADER *)lpVoid;
+	pHead = (FIBITMAPINFOHEADER *)lpVoid;
 
 	// Get a pointer to the palette
 	if(pHead->biBitCount < 16) {
-		pPalette = (RGBQUAD *)(((BYTE *)pHead) + sizeof(BITMAPINFOHEADER));
+		pPalette = (FIRGBA8 *)(((uint8_t *)pHead) + sizeof(FIBITMAPINFOHEADER));
 	}
 
 	// Get a pointer to the pixels
-	bits = ((BYTE*)pHead + sizeof(BITMAPINFOHEADER) + sizeof(RGBQUAD) * pHead->biClrUsed);
+	bits = ((uint8_t*)pHead + sizeof(FIBITMAPINFOHEADER) + sizeof(FIRGBA8) * pHead->biClrUsed);
 
 	if(pHead->biCompression == BI_BITFIELDS) {
 		// Take into account the color masks that specify the red, green, and blue components (16- and 32-bit)
-		unsigned mask_size = 3 * sizeof(DWORD);
+		unsigned mask_size = 3 * sizeof(uint32_t);
 		memcpy(&bitfields[0], bits, mask_size);
 		bits += mask_size;
 	} 
@@ -207,13 +207,13 @@ BOOL fipWinImage::copyFromHandle(HANDLE hMem) {
 				image_type = GET_FREEIMAGE_MARKER(pHead);
 				break;
 		}
-		if(!setSize(image_type, (WORD)pHead->biWidth, (WORD)pHead->biHeight, pHead->biBitCount, bitfields[2], bitfields[1], bitfields[0])) {
+		if(!setSize(image_type, (uint16_t)pHead->biWidth, (uint16_t)pHead->biHeight, pHead->biBitCount, bitfields[2], bitfields[1], bitfields[0])) {
 			GlobalUnlock(lpVoid);
 			return FALSE;
 		}
 
 		// Copy the palette
-		memcpy(FreeImage_GetPalette(_dib), pPalette, pHead->biClrUsed * sizeof(RGBQUAD));
+		memcpy(FreeImage_GetPalette(_dib), pPalette, pHead->biClrUsed * sizeof(FIRGBA8));
 
 		// Copy the bitmap
 		memcpy(FreeImage_GetBits(_dib), bits, FreeImage_GetPitch(_dib) * FreeImage_GetHeight(_dib));
@@ -226,16 +226,16 @@ BOOL fipWinImage::copyFromHandle(HANDLE hMem) {
 	return FALSE;
 }
 
-BOOL fipWinImage::copyFromBitmap(HBITMAP hbmp) {
+FIBOOL fipWinImage::copyFromBitmap(HBITMAP hbmp) {
 	if(hbmp) { 
 		int Success;
         BITMAP bm;
 		// Get informations about the bitmap
         GetObject(hbmp, sizeof(BITMAP), (LPSTR) &bm);
 		// Create the image
-        setSize(FIT_BITMAP, (WORD)bm.bmWidth, (WORD)bm.bmHeight, (WORD)bm.bmBitsPixel);
+        setSize(FIT_BITMAP, (uint16_t)bm.bmWidth, (uint16_t)bm.bmHeight, (uint16_t)bm.bmBitsPixel);
 
-		// The GetDIBits function clears the biClrUsed and biClrImportant BITMAPINFO members (dont't know why) 
+		// The GetDIBits function clears the biClrUsed and biClrImportant FIBITMAPINFO members (dont't know why) 
 		// So we save these infos below. This is needed for palettized images only. 
 		int nColors = FreeImage_GetColorsUsed(_dib);
 
@@ -257,7 +257,7 @@ BOOL fipWinImage::copyFromBitmap(HBITMAP hbmp) {
         }
         ReleaseDC(NULL, dc);
 
-		// restore BITMAPINFO members
+		// restore FIBITMAPINFO members
 		
 		FreeImage_GetInfoHeader(_dib)->biClrUsed = nColors;
 		FreeImage_GetInfoHeader(_dib)->biClrImportant = nColors;
@@ -268,7 +268,7 @@ BOOL fipWinImage::copyFromBitmap(HBITMAP hbmp) {
 	return FALSE;
 }
 
-BOOL fipWinImage::copyToClipboard(HWND hWndNewOwner) const {
+FIBOOL fipWinImage::copyToClipboard(HWND hWndNewOwner) const {
 	HANDLE hDIB = copyToHandle();
 
 	if(OpenClipboard(hWndNewOwner)) {
@@ -285,13 +285,13 @@ BOOL fipWinImage::copyToClipboard(HWND hWndNewOwner) const {
 	return TRUE;
 }
 
-BOOL fipWinImage::pasteFromClipboard() {
+FIBOOL fipWinImage::pasteFromClipboard() {
 	if(!IsClipboardFormatAvailable(CF_DIB)) {
 		return FALSE;
 	}
 
 	if(OpenClipboard(NULL)) {
-		BOOL bResult = FALSE;
+		FIBOOL bResult = FALSE;
 		HANDLE hDIB = GetClipboardData(CF_DIB);
 		if(hDIB) {
 			bResult = copyFromHandle(hDIB);
@@ -307,7 +307,7 @@ BOOL fipWinImage::pasteFromClipboard() {
 ///////////////////////////////////////////////////////////////////
 // Screen capture
 
-BOOL fipWinImage::captureWindow(HWND hWndApplicationWindow, HWND hWndSelectedWindow) {
+FIBOOL fipWinImage::captureWindow(HWND hWndApplicationWindow, HWND hWndSelectedWindow) {
 	int xScreen, yScreen, xshift, yshift;
 	RECT r;
 
@@ -384,7 +384,7 @@ BOOL fipWinImage::captureWindow(HWND hWndApplicationWindow, HWND hWndSelectedWin
 ///////////////////////////////////////////////////////////////////
 // Painting operations
 
-void fipWinImage::drawEx(HDC hDC, RECT& rcDest, BOOL useFileBkg, RGBQUAD *appBkColor, FIBITMAP *bg) const {
+void fipWinImage::drawEx(HDC hDC, RECT& rcDest, FIBOOL useFileBkg, FIRGBA8 *appBkColor, FIBITMAP *bg) const {
 	// Convert to a standard bitmap if needed
 	if(_bHasChanged) {
 		if(_bDeleteMe) {
@@ -395,8 +395,8 @@ void fipWinImage::drawEx(HDC hDC, RECT& rcDest, BOOL useFileBkg, RGBQUAD *appBkC
 
 		FREE_IMAGE_TYPE image_type = getImageType();
 		if(image_type == FIT_BITMAP) {
-			BOOL bHasBackground = FreeImage_HasBackgroundColor(_dib);
-			BOOL bIsTransparent = FreeImage_IsTransparent(_dib);
+			FIBOOL bHasBackground = FreeImage_HasBackgroundColor(_dib);
+			FIBOOL bIsTransparent = FreeImage_IsTransparent(_dib);
 
 			if(!bIsTransparent && (!bHasBackground || !useFileBkg)) {
 				// Copy pointer

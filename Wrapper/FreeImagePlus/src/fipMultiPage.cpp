@@ -21,7 +21,7 @@
 
 #include "FreeImagePlus.h"
 
-fipMultiPage::fipMultiPage(BOOL keep_cache_in_memory) : _mpage(NULL), _bMemoryCache(keep_cache_in_memory) {
+fipMultiPage::fipMultiPage(FIBOOL keep_cache_in_memory) : _mpage(NULL), _bMemoryCache(keep_cache_in_memory) {
 }
 
 fipMultiPage::~fipMultiPage() {
@@ -31,11 +31,11 @@ fipMultiPage::~fipMultiPage() {
 	}
 }
 
-BOOL fipMultiPage::isValid() const {
+FIBOOL fipMultiPage::isValid() const {
 	return (NULL != _mpage) ? TRUE : FALSE;
 }
 
-BOOL fipMultiPage::open(const char* lpszPathName, BOOL create_new, BOOL read_only, int flags) {
+FIBOOL fipMultiPage::open(const char* lpszPathName, FIBOOL create_new, FIBOOL read_only, int flags) {
 	FREE_IMAGE_FORMAT fif = FIF_UNKNOWN;	// fif is used to get the file type
 
 	// check if lpszPathName is a new file or an already existing file (here, we trust the 'create_new' flag)
@@ -54,7 +54,7 @@ BOOL fipMultiPage::open(const char* lpszPathName, BOOL create_new, BOOL read_onl
 	return (NULL != _mpage ) ? TRUE : FALSE;
 }
 
-BOOL fipMultiPage::open(fipMemoryIO& memIO, int flags) {
+FIBOOL fipMultiPage::open(fipMemoryIO& memIO, int flags) {
 	// try to guess the file format from the memory handle
 	FREE_IMAGE_FORMAT fif = memIO.getFileType();
 
@@ -64,7 +64,7 @@ BOOL fipMultiPage::open(fipMemoryIO& memIO, int flags) {
 	return (NULL != _mpage ) ? TRUE : FALSE;
 }
 
-BOOL fipMultiPage::open(FreeImageIO *io, fi_handle handle, int flags) {
+FIBOOL fipMultiPage::open(FreeImageIO *io, fi_handle handle, int flags) {
 	// try to guess the file format from the handle
 	FREE_IMAGE_FORMAT fif = FreeImage_GetFileTypeFromHandle(io, handle);
 
@@ -74,8 +74,8 @@ BOOL fipMultiPage::open(FreeImageIO *io, fi_handle handle, int flags) {
 	return (NULL != _mpage ) ? TRUE : FALSE;
 }
 
-BOOL fipMultiPage::close(int flags) {
-	BOOL bSuccess = FALSE;
+FIBOOL fipMultiPage::close(int flags) {
+	FIBOOL bSuccess = FALSE;
 	if(_mpage) {
 		// close the stream
 		bSuccess = FreeImage_CloseMultiBitmap(_mpage, flags);
@@ -85,8 +85,8 @@ BOOL fipMultiPage::close(int flags) {
 	return bSuccess;
 }
 
-BOOL fipMultiPage::saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flags) const {
-	BOOL bSuccess = FALSE;
+FIBOOL fipMultiPage::saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flags) const {
+	FIBOOL bSuccess = FALSE;
 	if(_mpage) {
 		bSuccess = FreeImage_SaveMultiBitmapToHandle(fif, _mpage, io, handle, flags);
 	}
@@ -94,8 +94,8 @@ BOOL fipMultiPage::saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handl
 	return bSuccess;
 }
 
-BOOL fipMultiPage::saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flags) const {
-	BOOL bSuccess = FALSE;
+FIBOOL fipMultiPage::saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flags) const {
+	FIBOOL bSuccess = FALSE;
 	if(_mpage) {
 		bSuccess = memIO.saveMultiPage(fif, _mpage, flags);
 	}
@@ -125,7 +125,7 @@ void fipMultiPage::deletePage(int page) {
 	}
 }
 
-BOOL fipMultiPage::movePage(int target, int source) {
+FIBOOL fipMultiPage::movePage(int target, int source) {
 	return _mpage ? FreeImage_MovePage(_mpage, target, source) : FALSE;
 }
 
@@ -133,7 +133,7 @@ FIBITMAP* fipMultiPage::lockPage(int page) {
 	return _mpage ? FreeImage_LockPage(_mpage, page) : NULL;
 }
 
-void fipMultiPage::unlockPage(fipImage& image, BOOL changed) {
+void fipMultiPage::unlockPage(fipImage& image, FIBOOL changed) {
 	if(_mpage) {
 		FreeImage_UnlockPage(_mpage, image, changed);
 		// clear the image so that it becomes invalid.
@@ -143,7 +143,7 @@ void fipMultiPage::unlockPage(fipImage& image, BOOL changed) {
 	}
 }
 
-BOOL fipMultiPage::getLockedPageNumbers(int *pages, int *count) const {
+FIBOOL fipMultiPage::getLockedPageNumbers(int *pages, int *count) const {
 	return _mpage ? FreeImage_GetLockedPageNumbers(_mpage, pages, count) : FALSE;
 }
 

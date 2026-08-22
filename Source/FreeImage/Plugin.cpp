@@ -27,11 +27,16 @@
 #endif
 
 #ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
 #include <io.h>
 #else
 #include <ctype.h>
 #endif // _WIN32
+#include <format>
+
+#include <filesystem>
 
 #include "FreeImage.h"
 #include "Utilities.h"
@@ -40,9 +45,6 @@
 
 #include "../Metadata/FreeImageTag.h"
 
-// =====================================================================
-
-using namespace std;
 
 // =====================================================================
 // Plugin search list
@@ -53,10 +55,6 @@ s_search_list[] = {
 	"",
 	"plugins\\",
 };
-
-static int s_search_list_size = sizeof(s_search_list) / sizeof(char *);
-static PluginList *s_plugins = NULL;
-static int s_plugin_reference_count = 0;
 
 
 // =====================================================================
@@ -76,139 +74,568 @@ FreeImage_stricmp(const char *s1, const char *s2) {
 }
 
 // =====================================================================
-//  Implementation of PluginList
+//  Implementation of Plugin
 // =====================================================================
 
-PluginList::PluginList() :
-m_plugin_map(),
-m_node_count(0) {
+
+PluginNodeBase::~PluginNodeBase() {
+#ifdef _WIN32
+	if (mInstance) {
+		FreeLibrary((HINSTANCE)mInstance);
+	}
+#endif
 }
 
-FREE_IMAGE_FORMAT
-PluginList::AddNode(FI_InitProc init_proc, void *instance, const char *format, const char *description, const char *extension, const char *regexpr) {
-	if (init_proc != NULL) {
-		PluginNode *node = new(std::nothrow) PluginNode;
-		Plugin *plugin = new(std::nothrow) Plugin;
-		if(!node || !plugin) {
-			if(node) delete node;
-			if(plugin) delete plugin;
-			FreeImage_OutputMessageProc(FIF_UNKNOWN, FI_MSG_ERROR_MEMORY);
-			return FIF_UNKNOWN;
-		}
 
-		memset(plugin, 0, sizeof(Plugin));
-
-		// fill-in the plugin structure
-		// note we have memset to 0, so all unset pointers should be NULL)
-
-		init_proc(plugin, (int)m_plugin_map.size());
-
-		// get the format string (two possible ways)
-
-		const char *the_format = NULL;
-
-		if (format != NULL) {
-			the_format = format;
-		} else if (plugin->format_proc != NULL) {
-			the_format = plugin->format_proc();
-		}
-
-		// add the node if it wasn't there already
-
-		if (the_format != NULL) {
-			node->m_id = (int)m_plugin_map.size();
-			node->m_instance = instance;
-			node->m_plugin = plugin;
-			node->m_format = format;
-			node->m_description = description;
-			node->m_extension = extension;
-			node->m_regexpr = regexpr;
-			node->m_enabled = TRUE;
-
-			m_plugin_map[(const int)m_plugin_map.size()] = node;
-
-			return (FREE_IMAGE_FORMAT)node->m_id;
-		}
-
-		// something went wrong while allocating the plugin... cleanup
-
-		delete plugin;
-		delete node;
+class PluginNodeV1
+	: public PluginNodeBase
+{
+public:
+	PluginNodeV1(FI_InitProc func, void* ctx, int id, void* instance, const char* format, const char* description, const char* extension, const char* regexpr) 
+		: PluginNodeBase(instance, format, description, extension, regexpr)
+	{
+		func(mPlugin.get(), id);
 	}
 
+	~PluginNodeV1() override = default;
+
+private:
+	const char* DoGetFormat() const override {
+		if (mPlugin->format_proc) {
+			return mPlugin->format_proc();
+		}
+		return nullptr;
+	}
+
+	const char* DoGetDescription() const override {
+		if (mPlugin->description_proc) {
+			return mPlugin->description_proc();
+		}
+		return nullptr;
+	}
+
+	const char* DoGetExtension() const override {
+		if (mPlugin->extension_proc) {
+			return mPlugin->extension_proc();
+		}
+		return nullptr;
+	}
+
+	const char* DoGetRegexpr() const override {
+		if (mPlugin->regexpr_proc) {
+			return mPlugin->regexpr_proc();
+		}
+		return nullptr;
+	}
+
+	const char* DoGetMime() const override {
+		if (mPlugin->mime_proc) {
+			return mPlugin->mime_proc();
+		}
+		return nullptr;
+	}
+
+	void* DoOpen(FreeImageIO* io, fi_handle handle, bool open_for_reading) override {
+		if (mPlugin->open_proc) {
+			return mPlugin->open_proc(io, handle, static_cast<FIBOOL>(open_for_reading));
+		}
+		return nullptr;
+	}
+
+	void DoClose(FreeImageIO* io, fi_handle handle, void* data) override {
+		if (mPlugin->close_proc) {
+			mPlugin->close_proc(io, handle, data);
+		}
+	}
+
+	bool DoValidate(FreeImageIO* io, fi_handle handle) const override {
+		if (mPlugin->validate_proc) {
+			return mPlugin->validate_proc(io, handle);
+		}
+		return false;
+	}
+
+	FIBITMAP* DoLoad(FreeImageIO* io, fi_handle handle, int page, int flags, void* data) override {
+		if (mPlugin->load_proc) {
+			return mPlugin->load_proc(io, handle, page, flags, data);
+		}
+		return nullptr;
+	}
+
+	bool DoSave(FIBITMAP* dib, FreeImageIO* io, fi_handle handle, int page, int flags, void* data) override {
+		if (mPlugin->save_proc) {
+			return mPlugin->save_proc(io, dib, handle, page, flags, data);
+		}
+		return false;
+	}
+
+	int DoGetPageCount(FreeImageIO* io, fi_handle handle, void* data) override {
+		if (mPlugin->pagecount_proc) {
+			return mPlugin->pagecount_proc(io, handle, data);
+		}
+		return 1;
+	}
+
+	bool DoSupportsLoad() const override {
+		return (mPlugin->load_proc != nullptr);
+	}
+
+	bool DoSupportsSave() const override {
+		return (mPlugin->save_proc != nullptr);
+	}
+
+	bool DoSupportsExportBpp(int depth) const override {
+		if (mPlugin->supports_export_bpp_proc) {
+			return mPlugin->supports_export_bpp_proc(depth);
+		}
+		return false;
+	}
+
+	bool DoSupportsExportType(FREE_IMAGE_TYPE type) const override {
+		if (mPlugin->supports_export_type_proc) {
+			return mPlugin->supports_export_type_proc(type);
+		}
+		return false;
+	}
+
+	bool DoSupportsIccProfiles() const override {
+		if (mPlugin->supports_icc_profiles_proc) {
+			return mPlugin->supports_icc_profiles_proc();
+		}
+		return false;
+	}
+
+	bool DoSupportsNoPixels() const override {
+		if (mPlugin->supports_no_pixels_proc) {
+			return mPlugin->supports_no_pixels_proc();
+		}
+		return false;
+	}
+
+
+	/** The actual plugin, holding the function pointers */
+	std::unique_ptr<Plugin> mPlugin = std::make_unique<Plugin>();
+};
+
+class PluginNodeV2
+	: public PluginNodeBase
+{
+public:
+	
+	PluginNodeV2(FI_InitProc2 func, void* ctx, int /*id*/, void* instance, const char* format, const char* description, const char* extension, const char* regexpr)
+		: PluginNodeBase(instance, format, description, extension, regexpr), mContext(ctx)
+	{
+		if (!func(mPlugin.get(), ctx)) {
+			throw std::runtime_error("Failed to init plugin");
+		}
+	}
+
+	~PluginNodeV2() override {
+		if (mPlugin->release_proc) {
+			mPlugin->release_proc(mContext);
+		}
+	}
+
+private:
+	const char* DoGetFormat() const override {
+		if (mPlugin->format_proc) {
+			return mPlugin->format_proc(mContext);
+		}
+		return nullptr;
+	}
+
+	const char* DoGetDescription() const override {
+		if (mPlugin->description_proc) {
+			return mPlugin->description_proc(mContext);
+		}
+		return nullptr;
+	}
+
+	const char* DoGetExtension() const override {
+		if (mPlugin->extension_proc) {
+			return mPlugin->extension_proc(mContext);
+		}
+		return nullptr;
+	}
+
+	const char* DoGetRegexpr() const override {
+		if (mPlugin->regexpr_proc) {
+			return mPlugin->regexpr_proc(mContext);
+		}
+		return nullptr;
+	}
+
+	const char* DoGetMime() const override {
+		if (mPlugin->mime_proc) {
+			return mPlugin->mime_proc(mContext);
+		}
+		return nullptr;
+	}
+
+	void* DoOpen(FreeImageIO* io, fi_handle handle, bool open_for_reading) override {
+		if (mPlugin->open_proc) {
+			return mPlugin->open_proc(mContext, io, handle, static_cast<FIBOOL>(open_for_reading));
+		}
+		return nullptr;
+	}
+
+	void DoClose(FreeImageIO* io, fi_handle handle, void* data) override {
+		if (mPlugin->close_proc) {
+			mPlugin->close_proc(mContext, io, handle, data);
+		}
+	}
+
+	void* DoOpenPersistent(FreeImageIO* io, fi_handle handle, bool open_for_reading) override {
+		if (mPlugin->open_persistent_proc) {
+			return mPlugin->open_persistent_proc(mContext, io, handle, static_cast<FIBOOL>(open_for_reading));
+		}
+		return nullptr;
+	}
+
+	void DoClosePersistent(FreeImageIO* io, fi_handle handle, void* data) override {
+		if (mPlugin->close_persistent_proc) {
+			mPlugin->close_persistent_proc(mContext, io, handle, data);
+		}
+	}
+
+	bool DoValidate(FreeImageIO* io, fi_handle handle) const override {
+		if (mPlugin->validate_proc) {
+			return mPlugin->validate_proc(mContext, io, handle);
+		}
+		return false;
+	}
+
+	FIBITMAP* DoLoad(FreeImageIO* io, fi_handle handle, int page, int flags, void* data) override {
+		if (mPlugin->load_proc) {
+			return mPlugin->load_proc(mContext, io, handle, page, flags, data);
+		}
+		return nullptr;
+	}
+
+	bool DoSave(FIBITMAP* dib, FreeImageIO* io, fi_handle handle, int page, int flags, void* data) override {
+		if (mPlugin->save_proc) {
+			return mPlugin->save_proc(mContext, io, dib, handle, page, flags, data);
+		}
+		return false;
+	}
+
+	int DoGetPageCount(FreeImageIO* io, fi_handle handle, void* data) override {
+		if (mPlugin->pagecount_proc) {
+			return mPlugin->pagecount_proc(mContext, io, handle, data);
+		}
+		return 1;
+	}
+
+	bool DoSupportsLoad() const override {
+		return (mPlugin->load_proc != nullptr);
+	}
+
+	bool DoSupportsSave() const override {
+		return (mPlugin->save_proc != nullptr);
+	}
+
+	bool DoSupportsExportBpp(int depth) const override {
+		if (mPlugin->supports_export_bpp_proc) {
+			return mPlugin->supports_export_bpp_proc(mContext, depth);
+		}
+		return false;
+	}
+
+	bool DoSupportsExportType(FREE_IMAGE_TYPE type) const override {
+		if (mPlugin->supports_export_type_proc) {
+			return mPlugin->supports_export_type_proc(mContext, type);
+		}
+		return false;
+	}
+
+	bool DoSupportsIccProfiles() const override {
+		if (mPlugin->supports_icc_profiles_proc) {
+			return mPlugin->supports_icc_profiles_proc(mContext);
+		}
+		return false;
+	}
+
+	bool DoSupportsNoPixels() const override {
+		if (mPlugin->supports_no_pixels_proc) {
+			return mPlugin->supports_no_pixels_proc(mContext);
+		}
+		return false;
+	}
+
+	bool DoSupportsOpenPersistent() const override {
+		return (mPlugin->open_persistent_proc && mPlugin->close_persistent_proc);
+	}
+
+private:
+	/** The actual plugin, holding the function pointers */
+	void* mContext = nullptr;
+	std::unique_ptr<Plugin2> mPlugin = std::make_unique<Plugin2>();
+};
+
+
+PluginsRegistry::PluginsRegistry()
+{
+	// internal plugins initialization
+	Put(FIF_BMP, InitBMP);
+	Put(FIF_ICO, InitICO);
+#if FREEIMAGE_WITH_LIBJPEG
+	Put(FIF_JPEG, InitJPEG);
+#endif
+	Put(FIF_JNG, InitJNG);
+	Put(FIF_KOALA, InitKOALA);
+	Put(FIF_IFF, InitIFF);
+	Put(FIF_MNG, InitMNG);
+	Put(FIF_PBM, InitPNM, false, nullptr, "PBM", "Portable Bitmap (ASCII)", "pbm", "^P1");
+	Put(FIF_PBMRAW, InitPNM, false, nullptr, "PBMRAW", "Portable Bitmap (RAW)", "pbm", "^P4");
+	Put(FIF_PCD, InitPCD);
+	Put(FIF_PCX, InitPCX);
+	Put(FIF_PGM, InitPNM, false, nullptr, "PGM", "Portable Greymap (ASCII)", "pgm", "^P2");
+	Put(FIF_PGMRAW, InitPNM, false, nullptr, "PGMRAW", "Portable Greymap (RAW)", "pgm", "^P5");
+#if FREEIMAGE_WITH_LIBPNG
+	Put(FIF_PNG, InitPNG);
+#endif
+	Put(FIF_PPM, InitPNM, false, nullptr, "PPM", "Portable Pixelmap (ASCII)", "ppm", "^P3");
+	Put(FIF_PPMRAW, InitPNM, false, nullptr, "PPMRAW", "Portable Pixelmap (RAW)", "ppm", "^P6");
+	Put(FIF_RAS, InitRAS);
+	Put(FIF_TARGA, InitTARGA);
+#if FREEIMAGE_WITH_LIBTIFF
+	Put(FIF_TIFF, InitTIFF);
+#endif
+	Put(FIF_WBMP, InitWBMP);
+	Put(FIF_PSD, InitPSD);
+	Put(FIF_CUT, InitCUT);
+	Put(FIF_XBM, InitXBM);
+	Put(FIF_XPM, InitXPM);
+	Put(FIF_DDS, InitDDS);
+	Put(FIF_GIF, InitGIF);
+	Put(FIF_HDR, InitHDR);
+#if FREEIMAGE_WITH_LIBTIFF
+	Put(FIF_FAXG3, InitG3);
+#endif
+	Put(FIF_SGI, InitSGI);
+#if FREEIMAGE_WITH_LIBOPENEXR
+	Put(FIF_EXR, InitEXR);
+#endif
+#if FREEIMAGE_WITH_LIBOPENJPEG
+	Put(FIF_J2K, InitJ2K);
+	Put(FIF_JP2, InitJP2);
+#endif
+	Put(FIF_PFM, InitPFM);
+	Put(FIF_PICT, InitPICT);
+#if FREEIMAGE_WITH_LIBRAW
+	Put(FIF_RAW, InitRAW);
+#endif
+#if FREEIMAGE_WITH_LIBWEBP
+	Put(FIF_WEBP, InitWEBP);
+#endif
+#if FREEIMAGE_WITH_LIBJXR
+	Put(FIF_JXR, InitJXR);
+#endif
+#if FREEIMAGE_WITH_LIBHEIF
+	Put(FIF_HEIF, CreatePluginHEIF());
+	Put(FIF_AVIF, CreatePluginAVIF());
+#endif
+#if FREEIMAGE_WITH_LIBJPEGXL
+	Put(FIF_JPEGXL, CreatePluginJPEGXL());
+#endif
+
+	mNextId = FIF_JXR + 1;
+}
+
+PluginsRegistry::~PluginsRegistry() = default;
+
+
+template <typename PluginType_, typename InitFunc_>
+bool PluginsRegistry::ResetImpl(FREE_IMAGE_FORMAT fif, InitFunc_ init_proc, void* ctx, bool force, void* instance, const char* format, const char* description, const char* extension, const char* regexpr)
+{
+	if (init_proc == nullptr) {
+		// clear plugin node
+		return (mPlugins.erase(fif) > 0);
+	}
+
+	// instert or assign new
+	auto it = mPlugins.lower_bound(fif);
+	const bool exists = (it != mPlugins.cend() && it->first == fif);
+	if (exists && !force) {
+		// already in use
+		return false;
+	}
+
+	std::shared_ptr<PluginNodeBase> new_node{ nullptr };
+	try {
+		new_node = std::make_shared<PluginType_>(init_proc, ctx, fif, instance, format, description, extension, regexpr);
+	}
+	catch (std::exception& err) {
+		FreeImage_OutputMessageProc(fif, err.what());
+		return false;
+	}
+	catch (...) {
+		FreeImage_OutputMessageProc(fif, "Unknown error while plugin init");
+		return false;
+	}
+
+	mPlugins.insert_or_assign(it, fif, std::move(new_node));
+	return true;
+}
+
+bool PluginsRegistry::Put(FREE_IMAGE_FORMAT fif, FI_InitProc init_proc, bool force, void* instance, const char* format, const char* description, const char* extension, const char* regexpr)
+{
+	return ResetImpl<PluginNodeV1>(fif, init_proc, /* ctx = */ nullptr, force, instance, format, description, extension, regexpr);
+}
+
+bool PluginsRegistry::Put(FREE_IMAGE_FORMAT fif, FI_InitProc2 init_proc, void* ctx, bool force, void* instance)
+{
+	return ResetImpl<PluginNodeV2>(fif, init_proc, ctx, force, instance);
+}
+
+bool PluginsRegistry::Put(FREE_IMAGE_FORMAT fif, std::unique_ptr<fi::Plugin2> plugin)
+{
+	if (!plugin) {
+		return ResetImpl<PluginNodeV2>(fif, nullptr, nullptr, false, nullptr);
+	}
+	auto wrapper = std::make_unique<fi::details::Plugin2Wrapper>(std::move(plugin));
+	const auto success = ResetImpl<PluginNodeV2>(fif, &fi::details::Plugin2Wrapper::InitProc, wrapper.get(), false, nullptr);
+	if (success) {
+		wrapper.release();
+	}
+	return success;
+}
+
+FREE_IMAGE_FORMAT PluginsRegistry::Append(FI_InitProc init_proc, void* instance, const char* format, const char* description, const char* extension, const char* regexpr)
+{
+	if (mNextId >= FIF_MAX_USER_ID) {
+		return FIF_UNKNOWN;
+	}
+	FREE_IMAGE_FORMAT curr_id = static_cast<FREE_IMAGE_FORMAT>(mNextId);
+	if (ResetImpl<PluginNodeV1>(curr_id, init_proc, /* ctx = */nullptr, /* force = */ false, instance, format, description, extension, regexpr)) {
+		++mNextId;
+		return curr_id;
+	}
 	return FIF_UNKNOWN;
 }
 
-PluginNode *
-PluginList::FindNodeFromFormat(const char *format) {
-	for (map<int, PluginNode *>::iterator i = m_plugin_map.begin(); i != m_plugin_map.end(); ++i) {
-		const char *the_format = ((*i).second->m_format != NULL) ? (*i).second->m_format : (*i).second->m_plugin->format_proc();
+FREE_IMAGE_FORMAT PluginsRegistry::Append(FI_InitProc2 init_proc, void* ctx, void* instance)
+{
+	if (mNextId >= FIF_MAX_USER_ID) {
+		return FIF_UNKNOWN;
+	}
+	FREE_IMAGE_FORMAT curr_id = static_cast<FREE_IMAGE_FORMAT>(mNextId);
+	if (ResetImpl<PluginNodeV2>(curr_id, init_proc, ctx, /* force = */ false, instance)) {
+		++mNextId;
+		return curr_id;
+	}
+	return FIF_UNKNOWN;
+}
 
-		if ((*i).second->m_enabled) {
-			if (FreeImage_stricmp(the_format, format) == 0) {
-				return (*i).second;
-			}
+
+auto PluginsRegistry::FindFromFormat(const char* format) const
+	-> PluginNodeConstIterator
+{
+	if (!format) {
+		return mPlugins.cend();
+	}
+
+	for (auto it = mPlugins.cbegin(); it != mPlugins.cend(); ++it) {
+		const auto& node = (*it).second;
+		if (!node || !node->IsEnabled()) {
+			continue;
+		}
+
+		const char* plugin_format = node->GetDescription();
+		if (!plugin_format) {
+			continue;
+		}
+
+		if (FreeImage_stricmp(plugin_format, format) == 0) {
+			return it;
 		}
 	}
 
-	return NULL;
+	return mPlugins.cend();
 }
 
-PluginNode *
-PluginList::FindNodeFromMime(const char *mime) {
-	for (map<int, PluginNode *>::iterator i = m_plugin_map.begin(); i != m_plugin_map.end(); ++i) {
-		const char *the_mime = ((*i).second->m_plugin->mime_proc != NULL) ? (*i).second->m_plugin->mime_proc() : "";
+auto PluginsRegistry::FindFromMime(const char* mime) const
+	-> PluginNodeConstIterator
+{
+	if (!mime) {
+		return mPlugins.cend();
+	}
 
-		if ((*i).second->m_enabled) {
-			if ((the_mime != NULL) && (strcmp(the_mime, mime) == 0)) {
-				return (*i).second;
-			}
+	for (auto it = mPlugins.cbegin(); it != mPlugins.cend(); ++it) {
+		const auto& node = (*it).second;
+		if (!node || !node->IsEnabled()) {
+			continue;
+		}
+
+		const char* plugin_mime = node->GetMime();
+		if (!plugin_mime) {
+			continue;
+		}
+
+		if (strcmp(plugin_mime, mime) == 0) {
+			return it;
 		}
 	}
 
-	return NULL;
+	return mPlugins.cend();
 }
 
-PluginNode *
-PluginList::FindNodeFromFIF(int node_id) {
-	map<int, PluginNode *>::iterator i = m_plugin_map.find(node_id);
-
-	if (i != m_plugin_map.end()) {
-		return (*i).second;
-	}
-
-	return NULL;
-}
-
-int
-PluginList::Size() const {
-	return (int)m_plugin_map.size();
-}
-
-BOOL
-PluginList::IsEmpty() const {
-	return m_plugin_map.empty();
-}
-
-PluginList::~PluginList() {
-	for (map<int, PluginNode *>::iterator i = m_plugin_map.begin(); i != m_plugin_map.end(); ++i) {
-#ifdef _WIN32
-		if ((*i).second->m_instance != NULL) {
-			FreeLibrary((HINSTANCE)(*i).second->m_instance);
+auto PluginsRegistry::FindFromFIF(FREE_IMAGE_FORMAT fif, bool checkEnabled) const
+	-> PluginNodeConstIterator
+{
+	auto it = mPlugins.find(fif);
+	if (it != mPlugins.cend()) {
+		const auto& node = (*it).second;
+		if (node && (!checkEnabled || node->IsEnabled())) {
+			return it;
 		}
-#endif
-		delete (*i).second->m_plugin;
-		delete ((*i).second);
 	}
+	return mPlugins.cend();
 }
 
-// =====================================================================
-// Retrieve a pointer to the plugin list container
-// =====================================================================
 
-PluginList * DLL_CALLCONV
-FreeImage_GetPluginList() {
-	return s_plugins;
+bool PluginsRegistry::ValidateFIF(FREE_IMAGE_FORMAT fif, FreeImageIO* io, fi_handle handle) const
+{
+	bool status = false;
+	if (auto it = FindFromFIF(fif); it != mPlugins.cend()) {
+		const auto& node = (*it).second;
+		if (node && node->IsEnabled()) {
+			status = node->Validate(io, handle);
+		}
+	}
+	return status;
+}
+
+
+
+PluginsRegistrySingleton::PluginsRegistrySingleton() = default;
+
+PluginsRegistrySingleton::~PluginsRegistrySingleton() = default;
+
+PluginsRegistrySingleton& PluginsRegistrySingleton::Instance()
+{
+	static PluginsRegistrySingleton instance;
+	return instance;
+}
+
+bool PluginsRegistrySingleton::AddRef()
+{
+	bool firstRef = false;
+	if ((mRefCounter < std::numeric_limits<uint32_t>::max()) && (mRefCounter++ == 0)) {
+		mInstance.reset(new PluginsRegistry());
+		firstRef = true;
+	}
+	return firstRef;
+}
+
+bool PluginsRegistrySingleton::DecRef()
+{
+	bool lastRef = false;
+	if ((mRefCounter > 0) && (--mRefCounter == 0)) {
+		mInstance.reset();
+		lastRef = true;
+	}
+	return lastRef;
 }
 
 // =====================================================================
@@ -216,161 +643,78 @@ FreeImage_GetPluginList() {
 // =====================================================================
 
 void DLL_CALLCONV
-FreeImage_Initialise(BOOL load_local_plugins_only) {
-	if (s_plugin_reference_count++ == 0) {
-		
-		/*
-		Note: initialize all singletons here 
-		in order to avoid race conditions with multi-threading
-		*/
+FreeImage_Initialise(FIBOOL load_local_plugins_only) {
+	// initialise the TagLib singleton
+	const TagLib& s = TagLib::instance();
 
-		// initialise the TagLib singleton
-		TagLib& s = TagLib::instance();
-
-		// internal plugin initialization
-
-		s_plugins = new(std::nothrow) PluginList;
-
-		if (s_plugins) {
-			/* NOTE : 
-			The order used to initialize internal plugins below MUST BE the same order 
-			as the one used to define the FREE_IMAGE_FORMAT enum. 
-			*/
-			s_plugins->AddNode(InitBMP);
-			s_plugins->AddNode(InitICO);
-			s_plugins->AddNode(InitJPEG);
-			s_plugins->AddNode(InitJNG);
-			s_plugins->AddNode(InitKOALA);
-			s_plugins->AddNode(InitIFF);
-			s_plugins->AddNode(InitMNG);
-			s_plugins->AddNode(InitPNM, NULL, "PBM", "Portable Bitmap (ASCII)", "pbm", "^P1");
-			s_plugins->AddNode(InitPNM, NULL, "PBMRAW", "Portable Bitmap (RAW)", "pbm", "^P4");
-			s_plugins->AddNode(InitPCD);
-			s_plugins->AddNode(InitPCX);
-			s_plugins->AddNode(InitPNM, NULL, "PGM", "Portable Greymap (ASCII)", "pgm", "^P2");
-			s_plugins->AddNode(InitPNM, NULL, "PGMRAW", "Portable Greymap (RAW)", "pgm", "^P5");
-			s_plugins->AddNode(InitPNG);
-			s_plugins->AddNode(InitPNM, NULL, "PPM", "Portable Pixelmap (ASCII)", "ppm", "^P3");
-			s_plugins->AddNode(InitPNM, NULL, "PPMRAW", "Portable Pixelmap (RAW)", "ppm", "^P6");
-			s_plugins->AddNode(InitRAS);
-			s_plugins->AddNode(InitTARGA);
-			s_plugins->AddNode(InitTIFF);
-			s_plugins->AddNode(InitWBMP);
-			s_plugins->AddNode(InitPSD);
-			s_plugins->AddNode(InitCUT);
-			s_plugins->AddNode(InitXBM);
-			s_plugins->AddNode(InitXPM);
-			s_plugins->AddNode(InitDDS);
-	        s_plugins->AddNode(InitGIF);
-	        s_plugins->AddNode(InitHDR);
-			s_plugins->AddNode(InitG3);
-			s_plugins->AddNode(InitSGI);
-			s_plugins->AddNode(InitEXR);
-			s_plugins->AddNode(InitJ2K);
-			s_plugins->AddNode(InitJP2);
-			s_plugins->AddNode(InitPFM);
-			s_plugins->AddNode(InitPICT);
-			s_plugins->AddNode(InitRAW);
-			s_plugins->AddNode(InitWEBP);
-#if !(defined(_MSC_VER) && (_MSC_VER <= 1310))
-			s_plugins->AddNode(InitJXR);
-#endif // unsupported by MS Visual Studio 2003 !!!
-			
-			// external plugin initialization
-
+	auto& plugins = PluginsRegistrySingleton::Instance();
+	if (plugins.AddRef()) {
+		// external plugin initialization
 #ifdef _WIN32
-			if (!load_local_plugins_only) {
-				int count = 0;
-				char buffer[MAX_PATH + 200];
-				wchar_t current_dir[2 * _MAX_PATH], module[2 * _MAX_PATH];
-				BOOL bOk = FALSE;
+		if (!load_local_plugins_only) {
+			int count = 0;
+			char buffer[MAX_PATH + 200];
+			wchar_t current_dir[2 * _MAX_PATH], module[2 * _MAX_PATH];
+			FIBOOL bOk = FALSE;
 
-				// store the current directory. then set the directory to the application location
+			// store the current directory. then set the directory to the application location
 
-				if (GetCurrentDirectoryW(2 * _MAX_PATH, current_dir) != 0) {
-					if (GetModuleFileNameW(NULL, module, 2 * _MAX_PATH) != 0) {
-						wchar_t *last_point = wcsrchr(module, L'\\');
+			if (GetCurrentDirectoryW(2 * _MAX_PATH, current_dir) != 0) {
+				if (GetModuleFileNameW(nullptr, module, 2 * _MAX_PATH) != 0) {
+					wchar_t *last_point = wcsrchr(module, L'\\');
 
-						if (last_point) {
-							*last_point = L'\0';
+					if (last_point) {
+						*last_point = L'\0';
 
-							bOk = SetCurrentDirectoryW(module);
-						}
+						bOk = SetCurrentDirectoryW(module);
 					}
-				}
-
-				// search for plugins
-
-				while (count < s_search_list_size) {
-					_finddata_t find_data;
-					long find_handle;
-
-					strcpy(buffer, s_search_list[count]);
-					strcat(buffer, "*.fip");
-
-					if ((find_handle = (long)_findfirst(buffer, &find_data)) != -1L) {
-						do {
-							strcpy(buffer, s_search_list[count]);
-							strncat(buffer, find_data.name, MAX_PATH + 200);
-
-							HINSTANCE instance = LoadLibrary(buffer);
-
-							if (instance != NULL) {
-								FARPROC proc_address = GetProcAddress(instance, "_Init@8");
-
-								if (proc_address != NULL) {
-									s_plugins->AddNode((FI_InitProc)proc_address, (void *)instance);
-								} else {
-									FreeLibrary(instance);
-								}
-							}
-						} while (_findnext(find_handle, &find_data) != -1L);
-
-						_findclose(find_handle);
-					}
-
-					count++;
-				}
-
-				// restore the current directory
-
-				if (bOk) {
-					SetCurrentDirectoryW(current_dir);
 				}
 			}
-#endif // _WIN32
+
+			// search for plugins
+
+			while (count < std::size(s_search_list)) {
+				_finddata_t find_data;
+				long find_handle;
+
+				strcpy(buffer, s_search_list[count]);
+				strcat(buffer, "*.fip");
+
+				if ((find_handle = (long)_findfirst(buffer, &find_data)) != -1L) {
+					do {
+						strcpy(buffer, s_search_list[count]);
+						strncat(buffer, find_data.name, MAX_PATH + 200);
+
+						if (auto instance = LoadLibrary(buffer)) {
+							FARPROC proc_address = GetProcAddress(instance, "_Init@8");
+
+							if (!proc_address || FIF_UNKNOWN == plugins->Append((FI_InitProc)proc_address, (void *)instance)) {
+								FreeLibrary(instance);
+							}
+						}
+					} while (_findnext(find_handle, &find_data) != -1L);
+
+					_findclose(find_handle);
+				}
+
+				count++;
+			}
+
+			// restore the current directory
+
+			if (bOk) {
+				SetCurrentDirectoryW(current_dir);
+			}
 		}
+#endif // _WIN32
 	}
 }
 
 void DLL_CALLCONV
 FreeImage_DeInitialise() {
-	--s_plugin_reference_count;
-
-	if (s_plugin_reference_count == 0) {
-		delete s_plugins;
-	}
+	PluginsRegistrySingleton::Instance().DecRef();
 }
 
-// =====================================================================
-// Open and close a bitmap
-// =====================================================================
-
-void * DLL_CALLCONV
-FreeImage_Open(PluginNode *node, FreeImageIO *io, fi_handle handle, BOOL open_for_reading) {
-	if (node->m_plugin->open_proc != NULL) {
-       return node->m_plugin->open_proc(io, handle, open_for_reading);
-	}
-
-	return NULL;
-}
-
-void DLL_CALLCONV
-FreeImage_Close(PluginNode *node, FreeImageIO *io, fi_handle handle, void *data) {
-	if (node->m_plugin->close_proc != NULL) {
-		node->m_plugin->close_proc(io, handle, data);
-	}
-}
 
 // =====================================================================
 // Plugin System Load/Save Functions
@@ -378,189 +722,220 @@ FreeImage_Close(PluginNode *node, FreeImageIO *io, fi_handle handle, void *data)
 
 FIBITMAP * DLL_CALLCONV
 FreeImage_LoadFromHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flags) {
-	if ((fif >= 0) && (fif < FreeImage_GetFIFCount())) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-		
-		if (node != NULL) {
-			if(node->m_plugin->load_proc != NULL) {
-				void *data = FreeImage_Open(node, io, handle, TRUE);
-					
-				FIBITMAP *bitmap = node->m_plugin->load_proc(io, handle, -1, flags, data);
-					
-				FreeImage_Close(node, io, handle, data);
-					
-				return bitmap;
-			}
+	FIBITMAP *bitmap{};
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif); it != plugins->NodesCEnd()) {
+			bitmap = it->second->Load(io, handle, -1, flags);
 		}
-	}
-
-	return NULL;
+	}	
+	return bitmap;
 }
 
 FIBITMAP * DLL_CALLCONV
 FreeImage_Load(FREE_IMAGE_FORMAT fif, const char *filename, int flags) {
 	FreeImageIO io;
 	SetDefaultIO(&io);
-	
-	FILE *handle = fopen(filename, "rb");
 
-	if (handle) {
-		FIBITMAP *bitmap = FreeImage_LoadFromHandle(fif, &io, (fi_handle)handle, flags);
-
+	FIBITMAP *bitmap{};
+	if (auto *handle = fopen(filename, "rb")) {
+		bitmap = FreeImage_LoadFromHandle(fif, &io, (fi_handle)handle, flags);
 		fclose(handle);
-
-		return bitmap;
 	} else {
 		FreeImage_OutputMessageProc((int)fif, "FreeImage_Load: failed to open file %s", filename);
 	}
 
-	return NULL;
+	return bitmap;
 }
 
 FIBITMAP * DLL_CALLCONV
 FreeImage_LoadU(FREE_IMAGE_FORMAT fif, const wchar_t *filename, int flags) {
 	FreeImageIO io;
 	SetDefaultIO(&io);
+
+	FIBITMAP *bitmap{};
 #ifdef _WIN32	
-	FILE *handle = _wfopen(filename, L"rb");
-
-	if (handle) {
-		FIBITMAP *bitmap = FreeImage_LoadFromHandle(fif, &io, (fi_handle)handle, flags);
-
+	if (auto *handle = _wfopen(filename, L"rb")) {
+		bitmap = FreeImage_LoadFromHandle(fif, &io, (fi_handle)handle, flags);
 		fclose(handle);
-
-		return bitmap;
 	} else {
 		FreeImage_OutputMessageProc((int)fif, "FreeImage_LoadU: failed to open input file");
 	}
 #endif
-	return NULL;
+	return bitmap;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_SaveToHandle(FREE_IMAGE_FORMAT fif, FIBITMAP *dib, FreeImageIO *io, fi_handle handle, int flags) {
 	// cannot save "header only" formats
-	if(FreeImage_HasPixels(dib) == FALSE) {
+	FIBOOL result{FALSE};
+	if (!FreeImage_HasPixels(dib)) {
 		FreeImage_OutputMessageProc((int)fif, "FreeImage_SaveToHandle: cannot save \"header only\" formats");
-		return FALSE;
+		return result;
 	}
 
-	if ((fif >= 0) && (fif < FreeImage_GetFIFCount())) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-		
-		if (node) {
-			if(node->m_plugin->save_proc != NULL) {
-				void *data = FreeImage_Open(node, io, handle, FALSE);
-					
-				BOOL result = node->m_plugin->save_proc(io, dib, handle, -1, flags, data);
-					
-				FreeImage_Close(node, io, handle, data);
-					
-				return result;
-			}
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif); it != plugins->NodesCEnd()) {
+			result = it->second->Save(dib, io, handle, -1, flags);
 		}
 	}
 
-	return FALSE;
+	return result;
 }
 
 
-BOOL DLL_CALLCONV
+namespace {
+
+
+	std::filesystem::path MakeRandomSuffix()
+	{
+		return std::format(".fitmp{:x}", static_cast<uint32_t>(std::rand()));
+	}
+
+
+	std::filesystem::path MakeTmpName(const std::filesystem::path& target)
+	{
+		std::filesystem::path res{};
+
+		int attempts = 16;
+		do {
+			res = target.stem();
+			res += MakeRandomSuffix();
+			res += target.extension();
+
+			if (std::filesystem::status(res).type() != std::filesystem::file_type::not_found) {
+				continue;
+			}
+
+		} while (--attempts);
+
+		return res;
+	}
+
+
+	FIBOOL SaveImpl(FREE_IMAGE_FORMAT fif, FIBITMAP* dib, const std::filesystem::path& filename, int flags) 
+	try
+	{
+		FreeImageIO io;
+		SetDefaultIO(&io);
+
+		FIBOOL success{ FALSE };
+
+		const auto tmpname = MakeTmpName(filename);
+		if (auto* handle = FreeImage_FOpen(tmpname, "w+b")) {
+			success = FreeImage_SaveToHandle(fif, dib, &io, (fi_handle)handle, flags);
+			fclose(handle);
+
+			if (success) {
+				success = MoveOrCopy(tmpname, filename);
+				if (!success) {
+					FreeImage_OutputMessageProc((int)fif, "FreeImage_Save: failed to rename output file %s", filename.u8string().c_str());
+				}
+			}
+			else {
+				std::error_code err{};
+				std::filesystem::remove(tmpname, err);
+			}
+		}
+		else {
+			FreeImage_OutputMessageProc((int)fif, "FreeImage_Save: failed to open file %s", filename.u8string().c_str());
+		}
+
+		return success;
+	}
+	catch (...) {
+		return FALSE;
+	}
+
+} // namespace
+
+
+FIBOOL DLL_CALLCONV
 FreeImage_Save(FREE_IMAGE_FORMAT fif, FIBITMAP *dib, const char *filename, int flags) {
-	FreeImageIO io;
-	SetDefaultIO(&io);
-	
-	FILE *handle = fopen(filename, "w+b");
-	
-	if (handle) {
-		BOOL success = FreeImage_SaveToHandle(fif, dib, &io, (fi_handle)handle, flags);
-
-		fclose(handle);
-
-		return success;
-	} else {
-		FreeImage_OutputMessageProc((int)fif, "FreeImage_Save: failed to open file %s", filename);
+	if (!dib || !filename) {
+		return FALSE;
 	}
-
-	return FALSE;
+	return SaveImpl(fif, dib, filename, flags);
 }
 
-BOOL DLL_CALLCONV
+
+FIBOOL DLL_CALLCONV
 FreeImage_SaveU(FREE_IMAGE_FORMAT fif, FIBITMAP *dib, const wchar_t *filename, int flags) {
-	FreeImageIO io;
-	SetDefaultIO(&io);
-#ifdef _WIN32	
-	FILE *handle = _wfopen(filename, L"w+b");
-	
-	if (handle) {
-		BOOL success = FreeImage_SaveToHandle(fif, dib, &io, (fi_handle)handle, flags);
-
-		fclose(handle);
-
-		return success;
-	} else {
-		FreeImage_OutputMessageProc((int)fif, "FreeImage_SaveU: failed to open output file");
+	if (!dib || !filename) {
+		return FALSE;
 	}
-#endif
-	return FALSE;
+	return SaveImpl(fif, dib, filename, flags);
 }
+
 
 // =====================================================================
 // Plugin construction + enable/disable functions
 // =====================================================================
 
+
+
+FREE_IMAGE_FORMAT DLL_CALLCONV 
+FreeImage_RegisterLocalPlugin2(FI_InitProc2 proc_address, void* ctx)
+{
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		return plugins->Append(proc_address, ctx);
+	}
+	return FIF_UNKNOWN;
+}
+
+FIBOOL DLL_CALLCONV
+FreeImage_ResetLocalPlugin2(FREE_IMAGE_FORMAT fif, FI_InitProc2 proc_address, void* ctx, FIBOOL force)
+{
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		return plugins->Put(fif, proc_address, ctx, force);
+	}
+	return FALSE;
+}
+
 FREE_IMAGE_FORMAT DLL_CALLCONV
 FreeImage_RegisterLocalPlugin(FI_InitProc proc_address, const char *format, const char *description, const char *extension, const char *regexpr) {
-	return s_plugins->AddNode(proc_address, NULL, format, description, extension, regexpr);
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		return plugins->Append(proc_address, nullptr, format, description, extension, regexpr);
+	}
+	return FIF_UNKNOWN;
 }
 
 #ifdef _WIN32
 FREE_IMAGE_FORMAT DLL_CALLCONV
 FreeImage_RegisterExternalPlugin(const char *path, const char *format, const char *description, const char *extension, const char *regexpr) {
-	if (path != NULL) {
-		HINSTANCE instance = LoadLibrary(path);
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (path) {
+			if (auto instance = LoadLibrary(path)) {
+				FARPROC proc_address = GetProcAddress(instance, "_Init@8");
 
-		if (instance != NULL) {
-			FARPROC proc_address = GetProcAddress(instance, "_Init@8");
+				if (auto result = plugins->Append((FI_InitProc)proc_address, (void*)instance, format, description, extension, regexpr); FIF_UNKNOWN != result) {
+					return result;
+				}
 
-			FREE_IMAGE_FORMAT result = s_plugins->AddNode((FI_InitProc)proc_address, (void *)instance, format, description, extension, regexpr);
-
-			if (result == FIF_UNKNOWN)
 				FreeLibrary(instance);
-
-			return result;
+			}
 		}
 	}
-
 	return FIF_UNKNOWN;
 }
 #endif // _WIN32
 
 int DLL_CALLCONV
-FreeImage_SetPluginEnabled(FREE_IMAGE_FORMAT fif, BOOL enable) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		if (node != NULL) {
-			BOOL previous_state = node->m_enabled;
-
-			node->m_enabled = enable;
-
-			return previous_state;
+FreeImage_SetPluginEnabled(FREE_IMAGE_FORMAT fif, FIBOOL enable) {
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->SetEnabled(enable);
 		}
 	}
-
 	return -1;
 }
 
 int DLL_CALLCONV
 FreeImage_IsPluginEnabled(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? node->m_enabled : FALSE;
-	}
-	
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->IsEnabled();
+		}
+	}	
 	return -1;
 }
 
@@ -568,227 +943,218 @@ FreeImage_IsPluginEnabled(FREE_IMAGE_FORMAT fif) {
 // Plugin Access Functions
 // =====================================================================
 
+
+int DLL_CALLCONV
+FreeImage_GetFIFCount2() {
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		return static_cast<int>(plugins->GetFifCount2());
+	}
+	return 0;
+}
+
+FREE_IMAGE_FORMAT DLL_CALLCONV
+FreeImage_GetFIFFromIndex(int idx) {
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		return plugins->GetFifFromIndex(idx);
+	}
+	return FIF_UNKNOWN;
+}
+
 int DLL_CALLCONV
 FreeImage_GetFIFCount() {
-	return (s_plugins != NULL) ? s_plugins->Size() : 0;
+	// Legacy behavior: FIF_JXR + registered plugins count
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		return static_cast<int>(plugins->GetNextFif());
+	}
+	return 0;
 }
 
 FREE_IMAGE_FORMAT DLL_CALLCONV
 FreeImage_GetFIFFromFormat(const char *format) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFormat(format);
-
-		return (node != NULL) ? (FREE_IMAGE_FORMAT)node->m_id : FIF_UNKNOWN;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFormat(format); it != plugins->NodesCEnd()) {
+			return it->first;
+		}
 	}
-
 	return FIF_UNKNOWN;
 }
 
 FREE_IMAGE_FORMAT DLL_CALLCONV
 FreeImage_GetFIFFromMime(const char *mime) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromMime(mime);
-
-		return (node != NULL) ? (FREE_IMAGE_FORMAT)node->m_id : FIF_UNKNOWN;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromMime(mime); it != plugins->NodesCEnd()) {
+			return it->first;
+		}
 	}
-
 	return FIF_UNKNOWN;
 }
 
 const char * DLL_CALLCONV
 FreeImage_GetFormatFromFIF(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? (node->m_format != NULL) ? node->m_format : node->m_plugin->format_proc() : NULL;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->GetFormat();
+		}
 	}
-
-	return NULL;
+	return nullptr;
 }
 
 const char * DLL_CALLCONV 
 FreeImage_GetFIFMimeType(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? (node->m_plugin != NULL) ? ( node->m_plugin->mime_proc != NULL )? node->m_plugin->mime_proc() : NULL : NULL : NULL;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->GetMime();
+		}
 	}
-
-	return NULL;
+	return nullptr;
 }
 
 const char * DLL_CALLCONV
 FreeImage_GetFIFExtensionList(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? (node->m_extension != NULL) ? node->m_extension : (node->m_plugin->extension_proc != NULL) ? node->m_plugin->extension_proc() : NULL : NULL;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->GetExtension();
+		}
 	}
-
-	return NULL;
+	return nullptr;
 }
 
 const char * DLL_CALLCONV
 FreeImage_GetFIFDescription(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? (node->m_description != NULL) ? node->m_description : (node->m_plugin->description_proc != NULL) ? node->m_plugin->description_proc() : NULL : NULL;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->GetDescription();
+		}
 	}
-
-	return NULL;
+	return nullptr;
 }
 
 const char * DLL_CALLCONV
 FreeImage_GetFIFRegExpr(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? (node->m_regexpr != NULL) ? node->m_regexpr : (node->m_plugin->regexpr_proc != NULL) ? node->m_plugin->regexpr_proc() : NULL : NULL;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->GetRegexpr();
+		}
 	}
-
-	return NULL;
+	return nullptr;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_FIFSupportsReading(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? node->m_plugin->load_proc != NULL : FALSE;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->SupportsLoad();
+		}
 	}
-
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_FIFSupportsWriting(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? node->m_plugin->save_proc != NULL : FALSE ;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->SupportsSave();
+		}
 	}
-
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_FIFSupportsExportBPP(FREE_IMAGE_FORMAT fif, int depth) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? 
-			(node->m_plugin->supports_export_bpp_proc != NULL) ? 
-				node->m_plugin->supports_export_bpp_proc(depth) : FALSE : FALSE;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->SupportsExportBpp(depth);
+		}
 	}
-
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_FIFSupportsExportType(FREE_IMAGE_FORMAT fif, FREE_IMAGE_TYPE type) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? 
-			(node->m_plugin->supports_export_type_proc != NULL) ? 
-				node->m_plugin->supports_export_type_proc(type) : FALSE : FALSE;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->SupportsExportType(type);
+		}
 	}
-
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_FIFSupportsICCProfiles(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? 
-			(node->m_plugin->supports_icc_profiles_proc != NULL) ? 
-				node->m_plugin->supports_icc_profiles_proc() : FALSE : FALSE;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->SupportsIccProfiles();
+		}
 	}
-
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_FIFSupportsNoPixels(FREE_IMAGE_FORMAT fif) {
-	if (s_plugins != NULL) {
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		return (node != NULL) ? 
-			(node->m_plugin->supports_no_pixels_proc != NULL) ? 
-				node->m_plugin->supports_no_pixels_proc() : FALSE : FALSE;
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif, /*checkEnabled=*/false); it != plugins->NodesCEnd()) {
+			return it->second->SupportsNoPixels();
+		}
 	}
-
 	return FALSE;
 }
 
 FREE_IMAGE_FORMAT DLL_CALLCONV
 FreeImage_GetFIFFromFilename(const char *filename) {
-	if (filename != NULL) {
-		const char *extension;
+	if (!filename) {
+		return FIF_UNKNOWN;
+	}
 
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
 		// get the proper extension if we received a filename
-
-		char *place = strrchr((char *)filename, '.');	
-		extension = (place != NULL) ? ++place : filename;
+		char* place = strrchr((char*)filename, '.');
+		const char* extension = (place ? ++place : filename);
 
 		// look for the extension in the plugin table
-
-		for (int i = 0; i < FreeImage_GetFIFCount(); ++i) {
-
-			if (s_plugins->FindNodeFromFIF(i)->m_enabled) {
-
+		for (const auto& [fif, node] : plugins->NodesCRange()) {
+			if (node && node->IsEnabled()) {
 				// compare the format id with the extension
-
-				if (FreeImage_stricmp(FreeImage_GetFormatFromFIF((FREE_IMAGE_FORMAT)i), extension) == 0) {
-					return (FREE_IMAGE_FORMAT)i;
-				} else {
-					// make a copy of the extension list and split it
-
-					char *copy = (char *)malloc(strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)) + 1);
-					memset(copy, 0, strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)) + 1);
-					memcpy(copy, FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i), strlen(FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)i)));
-
+				if (FreeImage_stricmp(node->GetFormat(), extension) == 0) {
+					return fif;
+				}
+				// make a copy of the extension list and split it
+				if (const char* extension_list = node->GetExtension()) {
+					auto copy = std::string(extension_list);
 					// get the first token
-
-					char *token = strtok(copy, ",");
-
-					while (token != NULL) {
+					char* token = strtok(copy.data(), ",");
+					while (token) {
 						if (FreeImage_stricmp(token, extension) == 0) {
-							free(copy);
-
-								return (FREE_IMAGE_FORMAT)i;
+							return fif;
 						}
-
-						token = strtok(NULL, ",");
+						token = strtok(nullptr, ",");
 					}
-
-					// free the copy of the extension list
-
-					free(copy);
-				}	
+				}
 			}
 		}
 	}
-
 	return FIF_UNKNOWN;
 }
 
 FREE_IMAGE_FORMAT DLL_CALLCONV 
 FreeImage_GetFIFFromFilenameU(const wchar_t *filename) {
 #ifdef _WIN32	
-	if (filename == NULL) return FIF_UNKNOWN;
-    	
+	if (!filename) {
+		return FIF_UNKNOWN;
+	}
 	// get the proper extension if we received a filename
 	wchar_t *place = wcsrchr((wchar_t *)filename, '.');	
-	if (place == NULL) return FIF_UNKNOWN;
+	if (!place) {
+		return FIF_UNKNOWN;
+	}
 	// convert to single character - no national chars in extensions
-	char *extension = (char *)malloc(wcslen(place)+1);
+	auto *extension = (char *)malloc(wcslen(place)+1);
+	if (!extension) {
+		return FIF_UNKNOWN;
+	}
 	unsigned int i=0;
-	for(; i < wcslen(place); i++) // convert 16-bit to 8-bit
+	for (; i < wcslen(place); i++) { // convert 16-bit to 8-bit
 		extension[i] = (char)(place[i] & 0x00FF);
+	}
 	// set terminating 0
 	extension[i]=0;
 	FREE_IMAGE_FORMAT fRet = FreeImage_GetFIFFromFilename(extension);
@@ -800,23 +1166,13 @@ FreeImage_GetFIFFromFilenameU(const wchar_t *filename) {
 #endif // _WIN32
 }
 
-BOOL DLL_CALLCONV
+
+bool DLL_CALLCONV
 FreeImage_ValidateFIF(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle) {
-	if (s_plugins != NULL) {
-		BOOL validated = FALSE;
-
-		PluginNode *node = s_plugins->FindNodeFromFIF(fif);
-
-		if (node) {
-			long tell = io->tell_proc(handle);
-
-			validated = (node != NULL) ? (node->m_enabled) ? (node->m_plugin->validate_proc != NULL) ? node->m_plugin->validate_proc(io, handle) : FALSE : FALSE : FALSE;
-
-			io->seek_proc(handle, tell, SEEK_SET);
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
+		if (auto it = plugins->FindFromFIF(fif); it != plugins->NodesCEnd()) {
+			return it->second->Validate(io, handle);
 		}
-
-		return validated;
 	}
-
 	return FALSE;
 }

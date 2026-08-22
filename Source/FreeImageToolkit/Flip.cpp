@@ -3,7 +3,7 @@
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 // - Jim Keir (jimkeir@users.sourceforge.net)
 //
 // This file is part of FreeImage 3
@@ -29,32 +29,32 @@ Flip the image horizontally along the vertical axis.
 @param src Input image to be processed.
 @return Returns TRUE if successful, FALSE otherwise.
 */
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_FlipHorizontal(FIBITMAP *src) {
 	if (!FreeImage_HasPixels(src)) return FALSE;
 
-	unsigned line   = FreeImage_GetLine(src);
-	unsigned width	= FreeImage_GetWidth(src);
-	unsigned height = FreeImage_GetHeight(src);
+	const unsigned line   = FreeImage_GetLine(src);
+	const unsigned width	= FreeImage_GetWidth(src);
+	const unsigned height = FreeImage_GetHeight(src);
 
-	unsigned bytespp = FreeImage_GetLine(src) / FreeImage_GetWidth(src);
+	const unsigned bytespp = FreeImage_GetLine(src) / FreeImage_GetWidth(src);
 
 	// copy between aligned memories
-	BYTE *new_bits = (BYTE*)FreeImage_Aligned_Malloc(line * sizeof(BYTE), FIBITMAP_ALIGNMENT);
+	uint8_t *new_bits = (uint8_t*)FreeImage_Aligned_Malloc(line * sizeof(uint8_t), FIBITMAP_ALIGNMENT);
 	if (!new_bits) return FALSE;
 
 	// mirror the buffer
 
 	for (unsigned y = 0; y < height; y++) {
-		BYTE *bits = FreeImage_GetScanLine(src, y);
+		uint8_t *bits = FreeImage_GetScanLine(src, y);
 		memcpy(new_bits, bits, line);
 
 		switch (FreeImage_GetBPP(src)) {
 			case 1 :
-			{				
-				for(unsigned x = 0; x < width; x++) {
+			{
+				for (unsigned x = 0; x < width; x++) {
 					// get pixel at (x, y)
-					BOOL value = (new_bits[x >> 3] & (0x80 >> (x & 0x07))) != 0;
+					FIBOOL value = (new_bits[x >> 3] & (0x80 >> (x & 0x07))) != 0;
 					// set pixel at (new_x, y)
 					unsigned new_x = width - 1 - x;
 					value ? bits[new_x >> 3] |= (0x80 >> (new_x & 0x7)) : bits[new_x >> 3] &= (0xff7f >> (new_x & 0x7));
@@ -64,10 +64,10 @@ FreeImage_FlipHorizontal(FIBITMAP *src) {
 
 			case 4 :
 			{
-				for(unsigned c = 0; c < line; c++) {
+				for (unsigned c = 0; c < line; c++) {
 					bits[c] = new_bits[line - c - 1];
 
-					BYTE nibble = (bits[c] & 0xF0) >> 4;
+					uint8_t nibble = (bits[c] & 0xF0) >> 4;
 
 					bits[c] = bits[c] << 4;
 					bits[c] |= nibble;
@@ -76,22 +76,22 @@ FreeImage_FlipHorizontal(FIBITMAP *src) {
 			break;
 
 			case 8:
-			{				
-				BYTE *dst_data = (BYTE*) bits; 				
-				BYTE *src_data = (BYTE*) (new_bits + line - bytespp); 				
-				for(unsigned c = 0; c < width; c++) { 			
-					*dst_data++ = *src_data--;  
-				} 
+			{
+				auto *dst_data = (uint8_t*) bits;
+				auto *src_data = (const uint8_t*) (new_bits + line - bytespp);
+				for (unsigned c = 0; c < width; c++) {
+					*dst_data++ = *src_data--;
+				}
 			}
 			break;
 
 			case 16:
-			{				
-				WORD *dst_data = (WORD*) bits; 				
-				WORD *src_data = (WORD*) (new_bits + line - bytespp); 				
-				for(unsigned c = 0; c < width; c++) { 			
-					*dst_data++ = *src_data--;  
-				} 
+			{
+				auto *dst_data = (uint16_t*) bits;
+				auto *src_data = (const uint16_t*) (new_bits + line - bytespp);
+				for (unsigned c = 0; c < width; c++) {
+					*dst_data++ = *src_data--;
+				}
 			}
 			break;
 
@@ -101,15 +101,15 @@ FreeImage_FlipHorizontal(FIBITMAP *src) {
 			case 64:
 			case 96:
 			case 128:
-			{				
-				BYTE *dst_data = (BYTE*) bits; 				
-				BYTE *src_data = (BYTE*) (new_bits + line - bytespp); 				
-				for(unsigned c = 0; c < width; c++) { 		
-					for(unsigned k = 0; k < bytespp; k++) {
-						*dst_data++ = src_data[k];  
+			{
+				auto *dst_data = (uint8_t*) bits;
+				auto *src_data = (const uint8_t*) (new_bits + line - bytespp);
+				for (unsigned c = 0; c < width; c++) {
+					for (unsigned k = 0; k < bytespp; k++) {
+						*dst_data++ = src_data[k];
 					}
 					src_data -= bytespp;
-				} 
+				}
 			}
 			break;
 
@@ -128,19 +128,19 @@ Flip the image vertically along the horizontal axis.
 @return Returns TRUE if successful, FALSE otherwise.
 */
 
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_FlipVertical(FIBITMAP *src) {
-	BYTE *From, *Mid;
+	uint8_t *From, *Mid;
 
 	if (!FreeImage_HasPixels(src)) return FALSE;
 
 	// swap the buffer
 
-	unsigned pitch  = FreeImage_GetPitch(src);
-	unsigned height = FreeImage_GetHeight(src);
+	const unsigned pitch  = FreeImage_GetPitch(src);
+	const unsigned height = FreeImage_GetHeight(src);
 
 	// copy between aligned memories
-	Mid = (BYTE*)FreeImage_Aligned_Malloc(pitch * sizeof(BYTE), FIBITMAP_ALIGNMENT);
+	Mid = (uint8_t*)FreeImage_Aligned_Malloc(pitch * sizeof(uint8_t), FIBITMAP_ALIGNMENT);
 	if (!Mid) return FALSE;
 
 	From = FreeImage_GetBits(src);
@@ -148,7 +148,7 @@ FreeImage_FlipVertical(FIBITMAP *src) {
 	unsigned line_s = 0;
 	unsigned line_t = (height-1) * pitch;
 
-	for(unsigned y = 0; y < height/2; y++) {
+	for (unsigned y = 0; y < height/2; y++) {
 
 		memcpy(Mid, From + line_s, pitch);
 		memcpy(From + line_s, From + line_t, pitch);

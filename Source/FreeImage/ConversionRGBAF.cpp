@@ -3,7 +3,7 @@
 //
 // Design and implementation by
 // - Tanner Helland (tannerhelland@users.sf.net)
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -29,22 +29,22 @@
 
 FIBITMAP * DLL_CALLCONV
 FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
-	FIBITMAP *src = NULL;
-	FIBITMAP *dst = NULL;
+	FIBITMAP *src{};
+	FIBITMAP *dst{};
 
-	if(!FreeImage_HasPixels(dib)) return NULL;
+	if (!FreeImage_HasPixels(dib)) return nullptr;
 
 	const FREE_IMAGE_TYPE src_type = FreeImage_GetImageType(dib);
 
 	// check for allowed conversions 
-	switch(src_type) {
+	switch (src_type) {
 		case FIT_BITMAP:
 		{
 			// allow conversion from 32-bit
 			const FREE_IMAGE_COLOR_TYPE color_type = FreeImage_GetColorType(dib);
-			if(color_type != FIC_RGBALPHA) {
+			if (color_type != FIC_RGBALPHA) {
 				src = FreeImage_ConvertTo32Bits(dib);
-				if(!src) return NULL;
+				if (!src) return nullptr;
 			} else {
 				src = dib;
 			}
@@ -62,6 +62,14 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 			// allow conversion from 64-bit RGBA
 			src = dib;
 			break;
+		case FIT_RGB32:
+			// allow conversion from 96-bit RGB
+			src = dib;
+			break;
+		case FIT_RGBA32:
+			// allow conversion from 128-bit RGBA
+			src = dib;
+			break;
 		case FIT_FLOAT:
 			// allow conversion from 32-bit float
 			src = dib;
@@ -75,7 +83,7 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 			return FreeImage_Clone(dib);
 			break;
 		default:
-			return NULL;
+			return nullptr;
 	}
 
 	// allocate dst image
@@ -84,11 +92,11 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 	const unsigned height = FreeImage_GetHeight(src);
 
 	dst = FreeImage_AllocateT(FIT_RGBAF, width, height);
-	if(!dst) {
-		if(src != dib) {
+	if (!dst) {
+		if (src != dib) {
 			FreeImage_Unload(src);
 		}
-		return NULL;
+		return nullptr;
 	}
 
 	// copy metadata from src to dst
@@ -99,24 +107,24 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 	const unsigned src_pitch = FreeImage_GetPitch(src);
 	const unsigned dst_pitch = FreeImage_GetPitch(dst);
 
-	switch(src_type) {
+	switch (src_type) {
 		case FIT_BITMAP:
 		{
 			// calculate the number of bytes per pixel (4 for 32-bit)
 			const unsigned bytespp = FreeImage_GetLine(src) / FreeImage_GetWidth(src);
 
-			const BYTE *src_bits = (BYTE*)FreeImage_GetBits(src);
-			BYTE *dst_bits = (BYTE*)FreeImage_GetBits(dst);
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
 
-			for(unsigned y = 0; y < height; y++) {
-				const BYTE *src_pixel = (BYTE*)src_bits;
-				FIRGBAF *dst_pixel = (FIRGBAF*)dst_bits;
-				for(unsigned x = 0; x < width; x++) {
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
+				for (unsigned x = 0; x < width; x++) {
 					// convert and scale to the range [0..1]
-					dst_pixel->red   = (float)(src_pixel[FI_RGBA_RED])   / 255.0F;
-					dst_pixel->green = (float)(src_pixel[FI_RGBA_GREEN]) / 255.0F;
-					dst_pixel->blue  = (float)(src_pixel[FI_RGBA_BLUE])  / 255.0F;
-					dst_pixel->alpha = (float)(src_pixel[FI_RGBA_ALPHA]) / 255.0F;
+					dst_pixel->red   = (float)(src_pixel[FI_RGBA_RED])   / 255.F;
+					dst_pixel->green = (float)(src_pixel[FI_RGBA_GREEN]) / 255.F;
+					dst_pixel->blue  = (float)(src_pixel[FI_RGBA_BLUE])  / 255.F;
+					dst_pixel->alpha = (float)(src_pixel[FI_RGBA_ALPHA]) / 255.F;
 
 					src_pixel += bytespp;
 					dst_pixel++;
@@ -129,20 +137,20 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 
 		case FIT_UINT16:
 		{
-			const BYTE *src_bits = (BYTE*)FreeImage_GetBits(src);
-			BYTE *dst_bits = (BYTE*)FreeImage_GetBits(dst);
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
 
-			for(unsigned y = 0; y < height; y++) {
-				const WORD *src_pixel = (WORD*)src_bits;
-				FIRGBAF *dst_pixel = (FIRGBAF*)dst_bits;
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = (const uint16_t*)src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
 
-				for(unsigned x = 0; x < width; x++) {
+				for (unsigned x = 0; x < width; x++) {
 					// convert and scale to the range [0..1]
-					const float dst_value = (float)src_pixel[x] / 65535.0F;
+					const float dst_value = (float)src_pixel[x] / 65535.F;
 					dst_pixel[x].red   = dst_value;
 					dst_pixel[x].green = dst_value;
 					dst_pixel[x].blue  = dst_value;
-					dst_pixel[x].alpha = 1.0F;
+					dst_pixel[x].alpha = 1.F;
 				}
 				src_bits += src_pitch;
 				dst_bits += dst_pitch;
@@ -152,19 +160,19 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 
 		case FIT_RGB16:
 		{
-			const BYTE *src_bits = (BYTE*)FreeImage_GetBits(src);
-			BYTE *dst_bits = (BYTE*)FreeImage_GetBits(dst);
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
 
-			for(unsigned y = 0; y < height; y++) {
-				const FIRGB16 *src_pixel = (FIRGB16*)src_bits;
-				FIRGBAF *dst_pixel = (FIRGBAF*)dst_bits;
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = (const FIRGB16*)src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
 
-				for(unsigned x = 0; x < width; x++) {
+				for (unsigned x = 0; x < width; x++) {
 					// convert and scale to the range [0..1]
-					dst_pixel[x].red   = (float)(src_pixel[x].red)   / 65535.0F;
-					dst_pixel[x].green = (float)(src_pixel[x].green) / 65535.0F;
-					dst_pixel[x].blue  = (float)(src_pixel[x].blue)  / 65535.0F;
-					dst_pixel[x].alpha = 1.0F;
+					dst_pixel[x].red   = (float)(src_pixel[x].red)   / 65535.F;
+					dst_pixel[x].green = (float)(src_pixel[x].green) / 65535.F;
+					dst_pixel[x].blue  = (float)(src_pixel[x].blue)  / 65535.F;
+					dst_pixel[x].alpha = 1.F;
 				}
 				src_bits += src_pitch;
 				dst_bits += dst_pitch;
@@ -174,19 +182,63 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 
 		case FIT_RGBA16:
 		{
-			const BYTE *src_bits = (BYTE*)FreeImage_GetBits(src);
-			BYTE *dst_bits = (BYTE*)FreeImage_GetBits(dst);
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
 
-			for(unsigned y = 0; y < height; y++) {
-				const FIRGBA16 *src_pixel = (FIRGBA16*)src_bits;
-				FIRGBAF *dst_pixel = (FIRGBAF*)dst_bits;
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = (const FIRGBA16*)src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
 
-				for(unsigned x = 0; x < width; x++) {
+				for (unsigned x = 0; x < width; x++) {
 					// convert and scale to the range [0..1]
-					dst_pixel[x].red   = (float)(src_pixel[x].red)   / 65535.0F;
-					dst_pixel[x].green = (float)(src_pixel[x].green) / 65535.0F;
-					dst_pixel[x].blue  = (float)(src_pixel[x].blue)  / 65535.0F;
-					dst_pixel[x].alpha = (float)(src_pixel[x].alpha) / 65535.0F;
+					dst_pixel[x].red   = (float)(src_pixel[x].red)   / 65535.F;
+					dst_pixel[x].green = (float)(src_pixel[x].green) / 65535.F;
+					dst_pixel[x].blue  = (float)(src_pixel[x].blue)  / 65535.F;
+					dst_pixel[x].alpha = (float)(src_pixel[x].alpha) / 65535.F;
+				}
+				src_bits += src_pitch;
+				dst_bits += dst_pitch;
+			}
+		}
+		break;
+
+		case FIT_RGB32:
+		{
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
+
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = (const FIRGB32*)src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
+
+				for (unsigned x = 0; x < width; x++) {
+					// convert and scale to the range [0..1]
+					dst_pixel[x].red   = (float)(src_pixel[x].red   / static_cast<double>(std::numeric_limits<uint32_t>::max()));
+					dst_pixel[x].green = (float)(src_pixel[x].green / static_cast<double>(std::numeric_limits<uint32_t>::max()));
+					dst_pixel[x].blue  = (float)(src_pixel[x].blue  / static_cast<double>(std::numeric_limits<uint32_t>::max()));
+					dst_pixel[x].alpha = 1.F;
+				}
+				src_bits += src_pitch;
+				dst_bits += dst_pitch;
+			}
+		}
+		break;
+
+		case FIT_RGBA32:
+		{
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
+
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = (const FIRGBA32*)src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
+
+				for (unsigned x = 0; x < width; x++) {
+					// convert and scale to the range [0..1]
+					dst_pixel[x].red   = (float)(src_pixel[x].red   / static_cast<double>(std::numeric_limits<uint32_t>::max()));
+					dst_pixel[x].green = (float)(src_pixel[x].green / static_cast<double>(std::numeric_limits<uint32_t>::max()));
+					dst_pixel[x].blue  = (float)(src_pixel[x].blue  / static_cast<double>(std::numeric_limits<uint32_t>::max()));
+					dst_pixel[x].alpha = (float)(src_pixel[x].alpha / static_cast<double>(std::numeric_limits<uint32_t>::max()));
 				}
 				src_bits += src_pitch;
 				dst_bits += dst_pitch;
@@ -196,21 +248,21 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 
 		case FIT_FLOAT:
 		{
-			const BYTE *src_bits = (BYTE*)FreeImage_GetBits(src);
-			BYTE *dst_bits = (BYTE*)FreeImage_GetBits(dst);
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
 
-			for(unsigned y = 0; y < height; y++) {
-				const float *src_pixel = (float*)src_bits;
-				FIRGBAF *dst_pixel = (FIRGBAF*)dst_bits;
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = (const float*)src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
 
-				for(unsigned x = 0; x < width; x++) {
+				for (unsigned x = 0; x < width; x++) {
 					// convert by copying greyscale channel to each R, G, B channels
 					// assume float values are in [0..1]
-					const float value = CLAMP(src_pixel[x], 0.0F, 1.0F);
+					const float value = std::clamp(src_pixel[x], 0.F, 1.F);
 					dst_pixel[x].red   = value;
 					dst_pixel[x].green = value;
 					dst_pixel[x].blue  = value;
-					dst_pixel[x].alpha = 1.0F;
+					dst_pixel[x].alpha = 1.F;
 				}
 				src_bits += src_pitch;
 				dst_bits += dst_pitch;
@@ -220,19 +272,19 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 
 		case FIT_RGBF:
 		{
-			const BYTE *src_bits = (BYTE*)FreeImage_GetBits(src);
-			BYTE *dst_bits = (BYTE*)FreeImage_GetBits(dst);
+			auto *src_bits = (const uint8_t*)FreeImage_GetBits(src);
+			auto *dst_bits = (uint8_t*)FreeImage_GetBits(dst);
 
-			for(unsigned y = 0; y < height; y++) {
-				const FIRGBF *src_pixel = (FIRGBF*)src_bits;
-				FIRGBAF *dst_pixel = (FIRGBAF*)dst_bits;
+			for (unsigned y = 0; y < height; y++) {
+				auto *src_pixel = (const FIRGBF*)src_bits;
+				auto *dst_pixel = (FIRGBAF*)dst_bits;
 
-				for(unsigned x = 0; x < width; x++) {
+				for (unsigned x = 0; x < width; x++) {
 					// convert pixels directly, while adding a "dummy" alpha of 1.0
-					dst_pixel[x].red   = CLAMP(src_pixel[x].red, 0.0F, 1.0F);
-					dst_pixel[x].green = CLAMP(src_pixel[x].green, 0.0F, 1.0F);
-					dst_pixel[x].blue  = CLAMP(src_pixel[x].blue, 0.0F, 1.0F);
-					dst_pixel[x].alpha = 1.0F;
+					dst_pixel[x].red   = std::clamp(src_pixel[x].red, 0.F, 1.F);
+					dst_pixel[x].green = std::clamp(src_pixel[x].green, 0.F, 1.F);
+					dst_pixel[x].blue  = std::clamp(src_pixel[x].blue, 0.F, 1.F);
+					dst_pixel[x].alpha = 1.F;
 				}
 				src_bits += src_pitch;
 				dst_bits += dst_pitch;
@@ -241,7 +293,7 @@ FreeImage_ConvertToRGBAF(FIBITMAP *dib) {
 		break;
 	}
 
-	if(src != dib) {
+	if (src != dib) {
 		FreeImage_Unload(src);
 	}
 

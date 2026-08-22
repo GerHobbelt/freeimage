@@ -6,7 +6,7 @@
 // - Laurent Rocher (rocherl@club-internet.fr)
 // - Steve Johnson (steve@parisgroup.net)
 // - Petr Pytelka (pyta@lightcomp.com)
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 // - Vadim Alexandrov (vadimalexandrov@users.sourceforge.net
 // - Martin Dyring-Andersen (mda@spamfighter.com)
 // - Volodymyr Goncharov (volodymyr.goncharov@gmail.com)
@@ -31,11 +31,14 @@
 #pragma warning (disable : 4786) // identifier was truncated to 'number' characters
 #endif
 
+#include "FreeImage.h"
+#include <filesystem>
+
 #include "CacheFile.h"
 #include "FreeImageIO.h"
 #include "Plugin.h"
 #include "Utilities.h"
-#include "FreeImage.h"
+
 
 namespace {
 
@@ -63,7 +66,7 @@ public:
 
   PageBlock(BlockType type = BLOCK_CONTINUEUS, int val1 = -1, int val2 = -1) : m_type(type)
   {
-    if(m_type == BLOCK_CONTINUEUS)
+    if (m_type == BLOCK_CONTINUEUS)
     {
       m_start = val1;
       m_end = val2;
@@ -96,51 +99,36 @@ typedef BlockList::iterator BlockListIterator;
 // ----------------------------------------------------------
 
 struct MULTIBITMAPHEADER {
-	
-	MULTIBITMAPHEADER()
-		: node(NULL)
-		, fif(FIF_UNKNOWN)
-		, handle(NULL)
-		, changed(FALSE)
-		, page_count(0)
-		, read_only(TRUE)
-		, cache_fif(fif)
-		, load_flags(0)
-	{
+
+	MULTIBITMAPHEADER() {
 		SetDefaultIO(&io);
 	}
-	
-	PluginNode *node;
-	FREE_IMAGE_FORMAT fif;
+
+	std::shared_ptr<PluginNodeBase> node{ nullptr };
+	FREE_IMAGE_FORMAT fif{ FIF_UNKNOWN };
 	FreeImageIO io;
-	fi_handle handle;
-	CacheFile m_cachefile;
-	std::map<FIBITMAP *, int> locked_pages;
-	BOOL changed;
-	int page_count;
-	BlockList m_blocks;
-	std::string m_filename;
-	BOOL read_only;
-	FREE_IMAGE_FORMAT cache_fif;
-	int load_flags;
+	fi_handle handle{ nullptr };
+	CacheFile m_cachefile{};
+	std::map<FIBITMAP*, int> locked_pages{};
+	bool changed{ false };
+	int page_count{ 0 };
+	BlockList m_blocks{};
+	std::filesystem::path m_filename{};
+	bool read_only{ true };
+	FREE_IMAGE_FORMAT cache_fif{ FIF_UNKNOWN };
+	int load_flags{ 0 };
+	void* persistent_data{ nullptr };
 };
 
 // =====================================================================
 // Helper functions
 // =====================================================================
 
-inline void
-ReplaceExtension(std::string& dst_filename, const std::string& src_filename, const std::string& dst_extension) {
-	size_t lastDot = src_filename.find_last_of('.');
-	if (lastDot == std::string::npos) {
-		dst_filename = src_filename;
-		dst_filename += ".";
-		dst_filename += dst_extension;
-	}
-	else {
-		dst_filename = src_filename.substr(0, lastDot + 1);
-		dst_filename += dst_extension;
-	}
+inline
+std::filesystem::path ReplaceExtension(const std::filesystem::path& src_filename, const std::filesystem::path& dst_extension) {
+	auto tmp = src_filename;
+	tmp.replace_extension(dst_extension);
+	return tmp;
 }
 
 } //< ns
@@ -157,9 +145,9 @@ FreeImage_GetMultiBitmapHeader(FIMULTIBITMAP *bitmap) {
 
 static BlockListIterator DLL_CALLCONV
 FreeImage_FindBlock(FIMULTIBITMAP *bitmap, int position) {
-	assert(NULL != bitmap);
+	assert(bitmap);
 
-	MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+	auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 
 	// step 1: find the block that matches the given position
 
@@ -181,74 +169,53 @@ FreeImage_FindBlock(FIMULTIBITMAP *bitmap, int position) {
 	// * if the block is single page, just return it
 	// * if the block is a span of pages, split it in 3 new blocks
 	//   and return the middle block, which is now a single page
-	
+
 	if ((i != header->m_blocks.end()) && (count > position)) {
 		
 		if (i->isSinglePage()) {
 			return i;
 		}
-		
+
 		const int item = i->getStart() + (position - prev_count);
-		
+
 		// left part
-		
+
 		if (item != i->getStart()) {
 			header->m_blocks.insert(i, PageBlock(BLOCK_CONTINUEUS, i->getStart(), item - 1));
 		}
-		
+
 		// middle part
-		
+
 		BlockListIterator block_target = header->m_blocks.insert(i, PageBlock(BLOCK_CONTINUEUS, item, item));
-		
+
 		// right part
-		
+
 		if (item != i->getEnd()) {
 			header->m_blocks.insert(i, PageBlock(BLOCK_CONTINUEUS, item + 1, i->getEnd()));
 		}
-		
+
 		// remove the old block that was just splitted
-		
+
 		header->m_blocks.erase(i);
-		
+
 		// return the splitted block
-		
+
 		return block_target;
 	}
-	
+
 	// we should never go here ...
 	assert(false);
 	return header->m_blocks.end();
 }
 
-int DLL_CALLCONV
-FreeImage_InternalGetPageCount(FIMULTIBITMAP *bitmap) {	
-	if (bitmap) {
-		if (((MULTIBITMAPHEADER *)bitmap->data)->handle) {
-			MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
-			
-			header->io.seek_proc(header->handle, 0, SEEK_SET);
-			
-			void *data = FreeImage_Open(header->node, &header->io, header->handle, TRUE);
-			
-			int page_count = (header->node->m_plugin->pagecount_proc != NULL) ? header->node->m_plugin->pagecount_proc(&header->io, header->handle, data) : 1;
-			
-			FreeImage_Close(header->node, &header->io, header->handle, data);
-			
-			return page_count;
-		}
-	}
-	
-	return 0;
-}
 
 // =====================================================================
 // Multipage functions
 // =====================================================================
 
-FIMULTIBITMAP * DLL_CALLCONV
-FreeImage_OpenMultiBitmap(FREE_IMAGE_FORMAT fif, const char *filename, BOOL create_new, BOOL read_only, BOOL keep_cache_in_memory, int flags) {
+FIMULTIBITMAP* OpenMultiBitmapImpl(FREE_IMAGE_FORMAT fif, std::filesystem::path filename, FIBOOL create_new, FIBOOL read_only, FIBOOL keep_cache_in_memory, int flags) {
 
-	FILE *handle = NULL;
+	FILE* handle{};
 	try {
 		// sanity check on the parameters
 
@@ -258,37 +225,45 @@ FreeImage_OpenMultiBitmap(FREE_IMAGE_FORMAT fif, const char *filename, BOOL crea
 
 		// retrieve the plugin list to find the node belonging to this plugin
 
-		PluginList *list = FreeImage_GetPluginList();
+		if (auto& plugins = PluginsRegistrySingleton::Instance()) {
 
-		if (list) {
-			PluginNode *node = list->FindNodeFromFIF(fif);
-
-			if (node) {
+			if (auto it = plugins->FindFromFIF(fif); it != plugins->NodesCEnd()) {
+				assert(it->second != nullptr);
 				if (!create_new) {
-					handle = fopen(filename, "rb");
-					if (handle == NULL) {
-						return NULL;
+					handle = FreeImage_FOpen(filename, "rb");
+					if (!handle) {
+						return nullptr;
 					}
 				}
 
-				std::auto_ptr<FIMULTIBITMAP> bitmap (new FIMULTIBITMAP);
-				std::auto_ptr<MULTIBITMAPHEADER> header (new MULTIBITMAPHEADER);
+				auto bitmap = std::make_unique<FIMULTIBITMAP>();
+				auto header = std::make_unique<MULTIBITMAPHEADER>();
 				header->m_filename = filename;
 				// io is default
-				header->node = node;
+				header->node = it->second;	// not null
 				header->fif = fif;
-				header->handle = handle;						
-				header->read_only = read_only;
+				header->handle = handle;
+				header->read_only = static_cast<bool>(read_only);
 				header->cache_fif = fif;
 				header->load_flags = flags;
 
 				// store the MULTIBITMAPHEADER in the surrounding FIMULTIBITMAP structure
 
-				bitmap->data = header.get();
-
-				// cache the page count
-
-				header->page_count = FreeImage_InternalGetPageCount(bitmap.get());
+				if (header->handle) {
+					// open persistent data is supported
+					if (header->node->SupportsOpenPersistent()) {
+						header->persistent_data = header->node->OpenPersistent(&header->io, header->handle, header->read_only);
+						// cache the page count
+						header->page_count = header->node->GetPageCount(&header->io, header->handle, header->persistent_data);
+					}
+					else {
+						header->page_count = header->node->GetPageCount(&header->io, header->handle);
+					}
+				}
+				else {
+					// file is not created yet
+					header->page_count = 0;
+				}
 
 				// allocate a continueus block to describe the bitmap
 
@@ -299,61 +274,86 @@ FreeImage_OpenMultiBitmap(FREE_IMAGE_FORMAT fif, const char *filename, BOOL crea
 				// set up the cache
 
 				if (!read_only) {
-					std::string cache_name;
-					ReplaceExtension(cache_name, filename, "ficache");
-					
+					const auto cache_name = ReplaceExtension(filename, ".ficache");
+
 					if (!header->m_cachefile.open(cache_name, keep_cache_in_memory)) {
 						// an error occured ...
-						fclose(handle);
-						return NULL;
+						if (handle) {
+							fclose(handle);
+						}
+						return nullptr;
 					}
 				}
 				// return the multibitmap
 				// std::bad_alloc won't be thrown from here on
-				header.release(); // now owned by bitmap
+				bitmap->data = header.release(); // now owned by bitmap
 				return bitmap.release(); // now owned by caller
 			}
 		}
-	} catch (std::bad_alloc &) {
-		/** @todo report error */
+	} catch (std::exception& err) {
+		FreeImage_OutputMessageProc(fif, "Exception: %s", err.what());
 	}
 	if (handle) {
 		fclose(handle);
 	}
-	return NULL;
+	return nullptr;
 }
+
+
+FIMULTIBITMAP* DLL_CALLCONV
+FreeImage_OpenMultiBitmap(FREE_IMAGE_FORMAT fif, const char* filename, FIBOOL create_new, FIBOOL read_only, FIBOOL keep_cache_in_memory, int flags) {
+	if (!filename) {
+		return nullptr;
+	}
+	return OpenMultiBitmapImpl(fif, filename, create_new, read_only, keep_cache_in_memory, flags);
+}
+
+
+FIMULTIBITMAP* DLL_CALLCONV
+FreeImage_OpenMultiBitmapU(FREE_IMAGE_FORMAT fif, const wchar_t* filename, FIBOOL create_new, FIBOOL read_only, FIBOOL keep_cache_in_memory, int flags) {
+	if (!filename) {
+		return nullptr;
+	}
+	return OpenMultiBitmapImpl(fif, filename, create_new, read_only, keep_cache_in_memory, flags);
+}
+
+
 
 FIMULTIBITMAP * DLL_CALLCONV
 FreeImage_OpenMultiBitmapFromHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flags) {
 	try {
-		BOOL read_only = FALSE;	// modifications (if any) will be stored into the memory cache
+		const bool read_only = false;	// modifications (if any) will be stored into the memory cache
 
 		if (io && handle) {
-		
+
 			// retrieve the plugin list to find the node belonging to this plugin
-			PluginList *list = FreeImage_GetPluginList();
-		
-			if (list) {
-				PluginNode *node = list->FindNodeFromFIF(fif);
+
+			if (auto& plugins = PluginsRegistrySingleton::Instance()) {
 			
-				if (node) {
-					std::auto_ptr<FIMULTIBITMAP> bitmap (new FIMULTIBITMAP);
-					std::auto_ptr<MULTIBITMAPHEADER> header (new MULTIBITMAPHEADER);
+				if (auto it = plugins->FindFromFIF(fif); it != plugins->NodesCEnd()) {
+					assert(it->second != nullptr);
+
+					auto bitmap = std::make_unique<FIMULTIBITMAP>();
+					auto header = std::make_unique<MULTIBITMAPHEADER>();
 					header->io = *io;
-					header->node = node;
+					header->node = it->second;	// not null
 					header->fif = fif;
-					header->handle = handle;						
-					header->read_only = read_only;	
+					header->handle = handle;
+					header->read_only = read_only;
 					header->cache_fif = fif;
 					header->load_flags = flags;
-							
+
 					// store the MULTIBITMAPHEADER in the surrounding FIMULTIBITMAP structure
 
-					bitmap->data = header.get();
-
-					// cache the page count
-
-					header->page_count = FreeImage_InternalGetPageCount(bitmap.get());
+					// open persistent data is supported
+					if (header->node->SupportsOpenPersistent()) {
+						header->persistent_data = header->node->OpenPersistent(&header->io, header->handle, header->read_only);
+						// cache the page count
+						header->page_count = header->node->GetPageCount(&header->io, header->handle, header->persistent_data);
+					}
+					else {
+						header->page_count = header->node->GetPageCount(&header->io, header->handle);
+					}
 
 					// allocate a continueus block to describe the bitmap
 					
@@ -361,7 +361,7 @@ FreeImage_OpenMultiBitmapFromHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_h
 					
 					// no need to open cache - it is in-memory by default
 
-					header.release();
+					bitmap->data = header.release();
 					return bitmap.release();
 				}
 			}
@@ -369,86 +369,88 @@ FreeImage_OpenMultiBitmapFromHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_h
 	} catch (std::bad_alloc &) {
 		/** @todo report error */
 	}
-	return NULL;
+	return nullptr;
 }
 
-BOOL DLL_CALLCONV
-FreeImage_SaveMultiBitmapToHandle(FREE_IMAGE_FORMAT fif, FIMULTIBITMAP *bitmap, FreeImageIO *io, fi_handle handle, int flags) {
-	if(!bitmap || !bitmap->data || !io || !handle) {
-		return FALSE;
+
+static
+bool SaveMultiBitmapToHandleImpl(FREE_IMAGE_FORMAT fif, FIMULTIBITMAP* bitmap, FreeImageIO* dst_io, fi_handle dst_handle, void* dst_data, int flags)
+{
+	if (!bitmap || !bitmap->data || !dst_io || !dst_handle) {
+		return false;
 	}
 
-	BOOL success = TRUE;
+	bool success{ true };
 
 	// retrieve the plugin list to find the node belonging to this plugin
-	PluginList *list = FreeImage_GetPluginList();
 	
-	if (list) {
-		PluginNode *node = list->FindNodeFromFIF(fif);
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
 
-		if(node) {
-			MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
-			
+		if (auto dst_it = plugins->FindFromFIF(fif); dst_it != plugins->NodesCEnd()) {
+			const auto& dst_node = (*dst_it).second;
+			assert(dst_node != nullptr);
+
+			auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
+
 			// dst data
-			void *data = FreeImage_Open(node, io, handle, FALSE);
-			// src data
-			void *data_read = NULL;
-			
-			if(header->handle) {
-				// open src
-				header->io.seek_proc(header->handle, 0, SEEK_SET);
-				data_read = FreeImage_Open(header->node, &header->io, header->handle, TRUE);
+			bool close_dst_data{ false };
+			if (!dst_data) {
+				dst_data = dst_node->Open(dst_io, dst_handle, false);
+				close_dst_data = true;
 			}
 			
+			// src data
+			void* src_data{ nullptr };
+			if (header->handle) {
+				src_data = header->persistent_data;
+				if (!src_data) {
+					// open src
+					header->io.seek_proc(header->handle, 0, SEEK_SET);
+					src_data = header->node->Open(&header->io, header->handle, true);
+				}
+			}
+
 			// write all the pages to the file using handle and io
-			
+
 			int count = 0;
-			
+
 			for (BlockListIterator i = header->m_blocks.begin(); i != header->m_blocks.end(); i++) {
 				if (success) {
-					switch(i->m_type) {
+					switch (i->m_type) {
 						case BLOCK_CONTINUEUS:
 						{
 							for (int j = i->getStart(); j <= i->getEnd(); j++) {
-								
+
 								// load the original source data
-								FIBITMAP *dib = header->node->m_plugin->load_proc(&header->io, header->handle, j, header->load_flags, data_read);
-								
+								FIBITMAP *dib = header->node->Load(&header->io, header->handle, j, header->load_flags, src_data);
+
 								// save the data
-								success = node->m_plugin->save_proc(io, dib, handle, count, flags, data);
+								success = dst_node->Save(dib, dst_io, dst_handle, count, flags, dst_data);
 								count++;
-								
+
 								FreeImage_Unload(dib);
 							}
-							
+
 							break;
 						}
-						
+
 						case BLOCK_REFERENCE:
 						{
 							// read the compressed data
-							
-							BYTE *compressed_data = (BYTE*)malloc(i->getSize() * sizeof(BYTE));
-							
-							header->m_cachefile.readFile((BYTE *)compressed_data, i->getReference(), i->getSize());
-							
-							// uncompress the data
-							
-							FIMEMORY *hmem = FreeImage_OpenMemory(compressed_data, i->getSize());
-							FIBITMAP *dib = FreeImage_LoadFromMemory(header->cache_fif, hmem, 0);
-							FreeImage_CloseMemory(hmem);
-							
-							// get rid of the buffer
-							free(compressed_data);
-							
-							// save the data
-							
-							success = node->m_plugin->save_proc(io, dib, handle, count, flags, data);
-							count++;
-							
-							// unload the dib
 
-							FreeImage_Unload(dib);
+							auto compressed_data = std::make_unique<uint8_t[]>(i->getSize());
+							
+							header->m_cachefile.readFile(compressed_data.get(), i->getReference(), i->getSize());
+
+							// uncompress the data
+
+							std::unique_ptr<FIMEMORY, decltype(&FreeImage_CloseMemory)> hmem(FreeImage_OpenMemory(compressed_data.get(), i->getSize()), &FreeImage_CloseMemory);
+							std::unique_ptr<FIBITMAP, decltype(&FreeImage_Unload)> dib(FreeImage_LoadFromMemory(header->cache_fif, hmem.get(), 0), &FreeImage_Unload);
+
+							// save the data
+
+							success = dst_node->Save(dib.get(), dst_io, dst_handle, count, flags, dst_data);
+							count++;
 
 							break;
 						}
@@ -457,73 +459,79 @@ FreeImage_SaveMultiBitmapToHandle(FREE_IMAGE_FORMAT fif, FIMULTIBITMAP *bitmap, 
 					break;
 				}
 			}
-			
-			// close the files
-			
-			FreeImage_Close(header->node, &header->io, header->handle, data_read);
 
-			FreeImage_Close(node, io, handle, data); 
-			
+			// close src data
+
+			if (src_data && header->handle) {
+				header->node->Close(&header->io, header->handle, src_data);
+			}
+
+			// close dst data
+			if (close_dst_data) {
+				dst_node->Close(dst_io, dst_handle, dst_data);
+			}
+
 			return success;
 		}
 	}
 
-	return FALSE;
+	return false;
 }
 
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
+FreeImage_SaveMultiBitmapToHandle(FREE_IMAGE_FORMAT fif, FIMULTIBITMAP* bitmap, FreeImageIO* io, fi_handle handle, int flags) {
+	return static_cast<FIBOOL>(SaveMultiBitmapToHandleImpl(fif, bitmap, io, handle, nullptr, flags));
+}
+
+
+FIBOOL DLL_CALLCONV
 FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 	if (bitmap) {
-		BOOL success = TRUE;
-		
-		if (bitmap->data) {
-			MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);			
-			
+		bool success = true;
+
+		if (auto *header = FreeImage_GetMultiBitmapHeader(bitmap)) {
+
 			// saves changes only of images loaded directly from a file
 			if (header->changed && !header->m_filename.empty()) {
 				try {
 					// open a temp file
 
-					std::string spool_name;
-
-					ReplaceExtension(spool_name, header->m_filename, "fispool");
+					const auto spool_name = ReplaceExtension(header->m_filename, ".fispool");
 
 					// open the spool file and the source file
-        
-					FILE *f = fopen(spool_name.c_str(), "w+b");
-				
+
+					FILE *f = FreeImage_FOpen(spool_name, "w+b");
+
 					// saves changes
-					if (f == NULL) {
+					if (!f) {
 						FreeImage_OutputMessageProc(header->fif, "Failed to open %s, %s", spool_name.c_str(), strerror(errno));
-						success = FALSE;
+						success = false;
 					} else {
-						success = FreeImage_SaveMultiBitmapToHandle(header->fif, bitmap, &header->io, (fi_handle)f, flags);
+						success = SaveMultiBitmapToHandleImpl(header->fif, bitmap, &header->io, (fi_handle)f, header->persistent_data, flags);
 
 						// close the files
 
 						if (fclose(f) != 0) {
-							success = FALSE;
+							success = false;
 							FreeImage_OutputMessageProc(header->fif, "Failed to close %s, %s", spool_name.c_str(), strerror(errno));
 						}
 					}
 					if (header->handle) {
 						fclose((FILE *)header->handle);
 					}
-				
+
 					// applies changes to the destination file
 
 					if (success) {
-						remove(header->m_filename.c_str());
-						success = (rename(spool_name.c_str(), header->m_filename.c_str()) == 0) ? TRUE:FALSE;
-						if(!success) {
-							FreeImage_OutputMessageProc(header->fif, "Failed to rename %s to %s", spool_name.c_str(), header->m_filename.c_str());
-						}
+						success = MoveOrCopy(spool_name, header->m_filename);
 					} else {
-						remove(spool_name.c_str());
+						std::error_code err{};
+						std::filesystem::remove(spool_name, err);
 					}
-				} catch (std::bad_alloc &) {
-					success = FALSE;
+				} catch (std::exception& err) {
+					FreeImage_OutputMessageProc(header->fif, "Exception: %s", err.what());
+					success = false;
 				}
 
 			} else {
@@ -540,6 +548,12 @@ FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 				header->locked_pages.erase(header->locked_pages.begin()->first);
 			}
 
+			// close persistent data handle
+
+			if (header->persistent_data && header->node) {
+				header->node->ClosePersistent(&header->io, header->handle, header->persistent_data);
+			}
+
 			// delete the FIMULTIBITMAPHEADER
 
 			delete header;
@@ -547,7 +561,7 @@ FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 
 		delete bitmap;
 
-		return success;
+		return static_cast<FIBOOL>(success);
 	}
 
 	return FALSE;
@@ -556,7 +570,7 @@ FreeImage_CloseMultiBitmap(FIMULTIBITMAP *bitmap, int flags) {
 int DLL_CALLCONV
 FreeImage_GetPageCount(FIMULTIBITMAP *bitmap) {
 	if (bitmap) {
-		MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+		auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 
 		if (header->page_count == -1) {
 			header->page_count = 0;
@@ -575,36 +589,32 @@ FreeImage_GetPageCount(FIMULTIBITMAP *bitmap) {
 static PageBlock
 FreeImage_SavePageToBlock(MULTIBITMAPHEADER *header, FIBITMAP *data) {
 	PageBlock res;
-	
+
 	if (header->read_only || !header->locked_pages.empty()) {
 		return res;
 	}
 
-	DWORD compressed_size = 0;
-	BYTE *compressed_data = NULL;
+	uint32_t compressed_size = 0;
+	uint8_t *compressed_data{};
 
 	// compress the bitmap data
 
 	// open a memory handle
-	FIMEMORY *hmem = FreeImage_OpenMemory();
-	if(hmem==NULL) {
+	std::unique_ptr<FIMEMORY, decltype(&FreeImage_CloseMemory)> hmem(FreeImage_OpenMemory(), &FreeImage_CloseMemory);
+	if (!hmem) {
 		return res;
 	}
 	// save the file to memory
-	if(!FreeImage_SaveToMemory(header->cache_fif, data, hmem, 0)) {
-		FreeImage_CloseMemory(hmem);
+	if (!FreeImage_SaveToMemory(header->cache_fif, data, hmem.get(), 0)) {
 		return res;
 	}
 	// get the buffer from the memory stream
-	if(!FreeImage_AcquireMemory(hmem, &compressed_data, &compressed_size)) {
-		FreeImage_CloseMemory(hmem);
+	if (!FreeImage_AcquireMemory(hmem.get(), &compressed_data, &compressed_size)) {
 		return res;
 	}
-	
+
 	// write the compressed data to the cache
 	int ref = header->m_cachefile.writeFile(compressed_data, compressed_size);
-	// get rid of the compressed data
-	FreeImage_CloseMemory(hmem);
 	
 	res = PageBlock(BLOCK_REFERENCE, ref, compressed_size);
 	
@@ -617,12 +627,12 @@ FreeImage_AppendPage(FIMULTIBITMAP *bitmap, FIBITMAP *data) {
 		return;
 	}
 	
-	MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+	auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 	
-	if(const PageBlock block = FreeImage_SavePageToBlock(header, data)) {
+	if (const PageBlock block = FreeImage_SavePageToBlock(header, data)) {
 		// add the block
 		header->m_blocks.push_back(block);
-		header->changed = TRUE;
+		header->changed = true;
 		header->page_count = -1;
 	}
 }
@@ -635,10 +645,10 @@ FreeImage_InsertPage(FIMULTIBITMAP *bitmap, int page, FIBITMAP *data) {
 	if (page >= FreeImage_GetPageCount(bitmap)) {
 		return;
 	}
-	
-	MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
-	
-	if(const PageBlock block = FreeImage_SavePageToBlock(header, data)) {
+
+	auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
+
+	if (const PageBlock block = FreeImage_SavePageToBlock(header, data)) {
 		// add a block
 		if (page > 0) {
 			BlockListIterator block_source = FreeImage_FindBlock(bitmap, page);
@@ -646,8 +656,8 @@ FreeImage_InsertPage(FIMULTIBITMAP *bitmap, int page, FIBITMAP *data) {
 		} else {
 			header->m_blocks.push_front(block);
 		}
-		
-		header->changed = TRUE;
+
+		header->changed = true;
 		header->page_count = -1;
 	}
 }
@@ -655,25 +665,25 @@ FreeImage_InsertPage(FIMULTIBITMAP *bitmap, int page, FIBITMAP *data) {
 void DLL_CALLCONV
 FreeImage_DeletePage(FIMULTIBITMAP *bitmap, int page) {
 	if (bitmap) {
-		MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+		auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 
 		if ((!header->read_only) && (header->locked_pages.empty())) {
 			if (FreeImage_GetPageCount(bitmap) > 1) {
 				BlockListIterator i = FreeImage_FindBlock(bitmap, page);
-				
+
 				if (i != header->m_blocks.end()) {
-					switch(i->m_type) {
+					switch (i->m_type) {
 						case BLOCK_CONTINUEUS :
 							header->m_blocks.erase(i);
 							break;
-							
+
 						case BLOCK_REFERENCE :
 							header->m_cachefile.deleteFile(i->getReference());
 							header->m_blocks.erase(i);
 							break;
 					}
-					
-					header->changed = TRUE;
+
+					header->changed = true;
 					header->page_count = -1;
 				}
 			}
@@ -684,30 +694,34 @@ FreeImage_DeletePage(FIMULTIBITMAP *bitmap, int page) {
 FIBITMAP * DLL_CALLCONV
 FreeImage_LockPage(FIMULTIBITMAP *bitmap, int page) {
 	if (bitmap) {
-		MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+		auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 
 		// only lock if the page wasn't locked before...
 
 		for (std::map<FIBITMAP *, int>::iterator i = header->locked_pages.begin(); i != header->locked_pages.end(); ++i) {
 			if (i->second == page) {
-				return NULL;
+				return nullptr;
 			}
 		}
 
 		// open the bitmap
-		
+
 		header->io.seek_proc(header->handle, 0, SEEK_SET);
-		
-		void *data = FreeImage_Open(header->node, &header->io, header->handle, TRUE);
-		
+
+		void* data = header->persistent_data;
+		if (!data) {
+			data = header->node->Open(&header->io, header->handle, true);
+		}
+
 		// load the bitmap data
-		
-		if (data != NULL) {
-			FIBITMAP *dib = (header->node->m_plugin->load_proc != NULL) ? header->node->m_plugin->load_proc(&header->io, header->handle, page, header->load_flags, data) : NULL;
+
+		if (data) {
+			FIBITMAP* dib = header->node->Load(&header->io, header->handle, page, header->load_flags, data);
 
 			// close the file
-			
-			FreeImage_Close(header->node, &header->io, header->handle, data);
+			if (!header->persistent_data) {
+				header->node->Close(&header->io, header->handle, data);
+			}
 
 			// if there was still another bitmap open, get rid of it
 
@@ -715,27 +729,27 @@ FreeImage_LockPage(FIMULTIBITMAP *bitmap, int page) {
 				header->locked_pages[dib] = page;
 
 				return dib;
-			}	
+			}
 
-			return NULL;
+			return nullptr;
 		}
 	}
 
-	return NULL;
+	return nullptr;
 }
 
 void DLL_CALLCONV
-FreeImage_UnlockPage(FIMULTIBITMAP *bitmap, FIBITMAP *page, BOOL changed) {
+FreeImage_UnlockPage(FIMULTIBITMAP *bitmap, FIBITMAP *page, FIBOOL changed) {
 	if ((bitmap) && (page)) {
-		MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+		auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 
 		// find out if the page we try to unlock is actually locked...
 
 		if (header->locked_pages.find(page) != header->locked_pages.end()) {
 			// store the bitmap compressed in the cache for later writing
-			
+
 			if (changed && !header->read_only) {
-				header->changed = TRUE;
+				header->changed = true;
 
 				// cut loose the block from the rest
 
@@ -743,8 +757,8 @@ FreeImage_UnlockPage(FIMULTIBITMAP *bitmap, FIBITMAP *page, BOOL changed) {
 
 				// compress the data
 
-				DWORD compressed_size = 0;
-				BYTE *compressed_data = NULL;
+				uint32_t compressed_size = 0;
+				uint8_t *compressed_data{};
 
 				// open a memory handle
 				FIMEMORY *hmem = FreeImage_OpenMemory();
@@ -758,11 +772,11 @@ FreeImage_UnlockPage(FIMULTIBITMAP *bitmap, FIBITMAP *page, BOOL changed) {
 				if (i->m_type == BLOCK_REFERENCE) {
 					header->m_cachefile.deleteFile(i->getReference());
 				}
-				
+
 				int iPage = header->m_cachefile.writeFile(compressed_data, compressed_size);
 				
 				*i = PageBlock(BLOCK_REFERENCE, iPage, compressed_size);
-				
+
 				// get rid of the compressed data
 
 				FreeImage_CloseMemory(hmem);
@@ -777,21 +791,20 @@ FreeImage_UnlockPage(FIMULTIBITMAP *bitmap, FIBITMAP *page, BOOL changed) {
 	}
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_MovePage(FIMULTIBITMAP *bitmap, int target, int source) {
 	if (bitmap) {
-		MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+		auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 
 		if ((!header->read_only) && (header->locked_pages.empty())) {
 			if ((target != source) && ((target >= 0) && (target < FreeImage_GetPageCount(bitmap))) && ((source >= 0) && (source < FreeImage_GetPageCount(bitmap)))) {
 				BlockListIterator block_source = FreeImage_FindBlock(bitmap, target);
 				BlockListIterator block_target = FreeImage_FindBlock(bitmap, source);
 
-				header->m_blocks.insert(block_target, *block_source);			
-				header->m_blocks.erase(block_source);
-				
-				header->changed = TRUE;
-				
+				header->m_blocks.splice(block_target, header->m_blocks, block_source);
+
+				header->changed = true;
+
 				return TRUE;
 			}
 		}
@@ -800,12 +813,12 @@ FreeImage_MovePage(FIMULTIBITMAP *bitmap, int target, int source) {
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_GetLockedPageNumbers(FIMULTIBITMAP *bitmap, int *pages, int *count) {
 	if ((bitmap) && (count)) {
-		MULTIBITMAPHEADER *header = FreeImage_GetMultiBitmapHeader(bitmap);
+		auto *header = FreeImage_GetMultiBitmapHeader(bitmap);
 
-		if ((pages == NULL) || (*count == 0)) {
+		if (!pages || (*count == 0)) {
 			*count = (int)header->locked_pages.size();
 		} else {
 			int c = 0;
@@ -833,64 +846,68 @@ FreeImage_GetLockedPageNumbers(FIMULTIBITMAP *bitmap, int *pages, int *count) {
 
 FIMULTIBITMAP * DLL_CALLCONV
 FreeImage_LoadMultiBitmapFromMemory(FREE_IMAGE_FORMAT fif, FIMEMORY *stream, int flags) {
-	BOOL read_only = FALSE;	// modifications (if any) will be stored into the memory cache
+	if (!stream) {
+		return nullptr;
+	}
+
+	const bool read_only = false;	// modifications (if any) will be stored into the memory cache
 
 	// retrieve the plugin list to find the node belonging to this plugin
 
-	PluginList *list = FreeImage_GetPluginList();
+	if (auto& plugins = PluginsRegistrySingleton::Instance()) {
 
-	if (list) {
-		PluginNode *node = list->FindNodeFromFIF(fif);
+		if (auto it = plugins->FindFromFIF(fif); it != plugins->NodesCEnd()) {
+			assert(it->second != nullptr);
 
-		if (node) {
+			std::unique_ptr<FIMULTIBITMAP> bitmap(new(std::nothrow) FIMULTIBITMAP);
 
-				FIMULTIBITMAP *bitmap = new(std::nothrow) FIMULTIBITMAP;
+			if (bitmap) {
+				std::unique_ptr<MULTIBITMAPHEADER> header(new(std::nothrow) MULTIBITMAPHEADER);
 
-				if (bitmap) {
-					MULTIBITMAPHEADER *header = new(std::nothrow) MULTIBITMAPHEADER;
+				if (header) {
+					header->node = it->second;
+					header->fif = fif;
+					SetMemoryIO(&header->io);
+					header->handle = (fi_handle)stream;
+					header->read_only = read_only;
+					header->cache_fif = fif;
+					header->load_flags = flags;
 
-					if (header) {
-						header->node = node;
-						header->fif = fif;
-						SetMemoryIO(&header->io);
-						header->handle = (fi_handle)stream;						
-						header->read_only = read_only;
-						header->cache_fif = fif;
-						header->load_flags = flags;
+					// store the MULTIBITMAPHEADER in the surrounding FIMULTIBITMAP structure
 
-						// store the MULTIBITMAPHEADER in the surrounding FIMULTIBITMAP structure
-
-						bitmap->data = header;
-
+					// open persistent data is supported
+					if (header->node->SupportsOpenPersistent()) {
+						header->persistent_data = header->node->OpenPersistent(&header->io, header->handle, header->read_only);
 						// cache the page count
-
-						header->page_count = FreeImage_InternalGetPageCount(bitmap);
-
-						// allocate a continueus block to describe the bitmap
-						
-						header->m_blocks.push_back(PageBlock(BLOCK_CONTINUEUS, 0, header->page_count - 1));
-						
-						// no need to open cache - it is in-memory by default
-
-						return bitmap;
+						header->page_count = header->node->GetPageCount(&header->io, header->handle, header->persistent_data);
 					}
-					
-					delete bitmap;
-				}
+					else {
+						header->page_count = header->node->GetPageCount(&header->io, header->handle);
+					}
 
+					// allocate a continueus block to describe the bitmap
+
+					header->m_blocks.push_back(PageBlock(BLOCK_CONTINUEUS, 0, header->page_count - 1));
+
+					// no need to open cache - it is in-memory by default
+
+					bitmap->data = header.release();
+					return bitmap.release();
+				}
+			}
 		}
 	}
 
-	return NULL;
+	return nullptr;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_SaveMultiBitmapToMemory(FREE_IMAGE_FORMAT fif, FIMULTIBITMAP *bitmap, FIMEMORY *stream, int flags) {
 	if (stream && stream->data) {
 		FreeImageIO io;
 		SetMemoryIO(&io);
 
-		return FreeImage_SaveMultiBitmapToHandle(fif, bitmap, &io, (fi_handle)stream, flags);
+		return SaveMultiBitmapToHandleImpl(fif, bitmap, &io, (fi_handle)stream, nullptr, flags);
 	}
 
 	return FALSE;

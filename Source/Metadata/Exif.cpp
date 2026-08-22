@@ -3,7 +3,7 @@
 // Exif metadata model
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 // - Mihail Naydenov (mnaydenov@users.sourceforge.net)
 // - Garrick Meeker (garrickmeeker@users.sourceforge.net)
 //
@@ -70,10 +70,10 @@ static int
 FreeImage_strnicmp(const char *s1, const char *s2, size_t len) {
 	unsigned char c1, c2;
 
-	if(!s1 || !s2) return -1;
+	if (!s1 || !s2) return -1;
 
 	c1 = 0;	c2 = 0;
-	if(len) {
+	if (len) {
 		do {
 			c1 = *s1; c2 = *s2;
 			s1++; s2++;
@@ -83,8 +83,8 @@ FreeImage_strnicmp(const char *s1, const char *s2, size_t len) {
 				break;
 			if (c1 == c2)
 				continue;
-			c1 = (BYTE)tolower(c1);
-			c2 = (BYTE)tolower(c2);
+			c1 = (uint8_t)tolower(c1);
+			c2 = (uint8_t)tolower(c2);
 			if (c1 != c2)
 				break;
 		} while (--len);
@@ -98,44 +98,44 @@ FreeImage_strnicmp(const char *s1, const char *s2, size_t len) {
 // ----------------------------------------------------------
 
 static short 
-ReadInt16(BOOL msb_order, const void *buffer) {
+ReadInt16(FIBOOL msb_order, const void *buffer) {
 	short value;
 
-	if(msb_order) {
-		value = (short)((((BYTE*) buffer)[0] << 8) | ((BYTE*) buffer)[1]);
+	if (msb_order) {
+		value = (short)((((uint8_t*) buffer)[0] << 8) | ((uint8_t*) buffer)[1]);
 		return value;
     }
-	value = (short)((((BYTE*) buffer)[1] << 8) | ((BYTE*) buffer)[0]);
+	value = (short)((((uint8_t*) buffer)[1] << 8) | ((uint8_t*) buffer)[0]);
 	return value;
 }
 
-static LONG 
-ReadInt32(BOOL msb_order, const void *buffer) {
-	LONG value;
+static int32_t 
+ReadInt32(FIBOOL msb_order, const void *buffer) {
+	int32_t value;
 
-	if(msb_order) {
-		value = (LONG)((((BYTE*) buffer)[0] << 24) | (((BYTE*) buffer)[1] << 16) | (((BYTE*) buffer)[2] << 8) | (((BYTE*) buffer)[3]));
+	if (msb_order) {
+		value = (int32_t)((((uint8_t*) buffer)[0] << 24) | (((uint8_t*) buffer)[1] << 16) | (((uint8_t*) buffer)[2] << 8) | (((uint8_t*) buffer)[3]));
 		return value;
     }
-	value = (LONG)((((BYTE*) buffer)[3] << 24) | (((BYTE*) buffer)[2] << 16) | (((BYTE*) buffer)[1] << 8 ) | (((BYTE*) buffer)[0]));
+	value = (int32_t)((((uint8_t*) buffer)[3] << 24) | (((uint8_t*) buffer)[2] << 16) | (((uint8_t*) buffer)[1] << 8 ) | (((uint8_t*) buffer)[0]));
 	return value;
 }
 
-static WORD 
-ReadUint16(BOOL msb_order, const void *buffer) {
-	WORD value;
+static uint16_t 
+ReadUint16(FIBOOL msb_order, const void *buffer) {
+	uint16_t value;
 	
-	if(msb_order) {
-		value = (WORD) ((((BYTE*) buffer)[0] << 8) | ((BYTE*) buffer)[1]);
+	if (msb_order) {
+		value = (uint16_t) ((((uint8_t*) buffer)[0] << 8) | ((uint8_t*) buffer)[1]);
 		return value;
     }
-	value = (WORD) ((((BYTE*) buffer)[1] << 8) | ((BYTE*) buffer)[0]);
+	value = (uint16_t) ((((uint8_t*) buffer)[1] << 8) | ((uint8_t*) buffer)[0]);
 	return value;
 }
 
-static DWORD 
-ReadUint32(BOOL msb_order, const void *buffer) {
-	return ((DWORD) ReadInt32(msb_order, buffer) & 0xFFFFFFFF);
+static uint32_t 
+ReadUint32(FIBOOL msb_order, const void *buffer) {
+	return ((uint32_t) ReadInt32(msb_order, buffer) & 0xFFFFFFFF);
 }
 
 // ----------------------------------------------------------
@@ -147,12 +147,12 @@ Process a IFD offset
 Returns the offset and the metadata model for this tag
 */
 static void 
-processIFDOffset(FITAG *tag, const char *pval, BOOL msb_order, DWORD *subdirOffset, TagLib::MDMODEL *md_model) {
+processIFDOffset(FITAG *tag, const char *pval, FIBOOL msb_order, uint32_t *subdirOffset, TagLib::MDMODEL *md_model) {
 	// get the IFD offset
 	*subdirOffset = ReadUint32(msb_order, pval);
 
 	// select a tag info table
-	switch(FreeImage_GetTagID(tag)) {
+	switch (FreeImage_GetTagID(tag)) {
 		case TAG_EXIF_OFFSET:
 			*md_model = TagLib::EXIF_EXIF;
 			break;
@@ -170,8 +170,8 @@ Process a maker note IFD offset
 Returns the offset and the metadata model for this tag
 */
 static void 
-processMakerNote(FIBITMAP *dib, const char *pval, BOOL msb_order, DWORD *subdirOffset, TagLib::MDMODEL *md_model) {
-	FITAG *tagMake = NULL;
+processMakerNote(FIBITMAP *dib, const char *pval, FIBOOL msb_order, uint32_t *subdirOffset, TagLib::MDMODEL *md_model) {
+	FITAG *tagMake{};
 
 	*subdirOffset = 0;
 	*md_model = TagLib::UNKNOWN;
@@ -182,20 +182,20 @@ processMakerNote(FIBITMAP *dib, const char *pval, BOOL msb_order, DWORD *subdirO
 	FreeImage_GetMetadata(FIMD_EXIF_MAIN, dib, "Make", &tagMake);
 	const char *Maker = (char*)FreeImage_GetTagValue(tagMake);
 
-	if((memcmp("OLYMP\x00\x01", pval, 7) == 0) || (memcmp("OLYMP\x00\x02", pval, 7) == 0) || (memcmp("EPSON", pval, 5) == 0) || (memcmp("AGFA", pval, 4) == 0)) {
+	if ((memcmp("OLYMP\x00\x01", pval, 7) == 0) || (memcmp("OLYMP\x00\x02", pval, 7) == 0) || (memcmp("EPSON", pval, 5) == 0) || (memcmp("AGFA", pval, 4) == 0)) {
 		// Olympus Type 1 Makernote
 		// Epson and Agfa use Olympus maker note standard, 
 		// see: http://www.ozhiker.com/electronics/pjmt/jpeg_info/
 		*md_model = TagLib::EXIF_MAKERNOTE_OLYMPUSTYPE1;
 		*subdirOffset = 8;
 	} 
-	else if(memcmp("OLYMPUS\x00\x49\x49\x03\x00", pval, 12) == 0) {
+	else if (memcmp("OLYMPUS\x00\x49\x49\x03\x00", pval, 12) == 0) {
 		// Olympus Type 2 Makernote
 		// !!! NOT YET SUPPORTED !!!
 		*subdirOffset = 0;
 		*md_model = TagLib::UNKNOWN;
 	}
-	else if(memcmp("Nikon", pval, 5) == 0) {
+	else if (memcmp("Nikon", pval, 5) == 0) {
 		/* There are two scenarios here:
 		 * Type 1:
 		 * :0000: 4E 69 6B 6F 6E 00 01 00-05 00 02 00 02 00 06 00 Nikon...........
@@ -217,17 +217,17 @@ processMakerNote(FIBITMAP *dib, const char *pval, BOOL msb_order, DWORD *subdirO
 			*subdirOffset = 0;
 			*md_model = TagLib::UNKNOWN;
 		}
-	} else if(Maker && (FreeImage_strnicmp("NIKON", Maker, 5) == 0)) {
+	} else if (Maker && (FreeImage_strnicmp("NIKON", Maker, 5) == 0)) {
 		// Nikon type 2 Makernote
 		*md_model = TagLib::EXIF_MAKERNOTE_NIKONTYPE2;
 		*subdirOffset = 0;
-    } else if(Maker && (FreeImage_strnicmp("Canon", Maker, 5) == 0)) {
+    } else if (Maker && (FreeImage_strnicmp("Canon", Maker, 5) == 0)) {
         // Canon Makernote
 		*md_model = TagLib::EXIF_MAKERNOTE_CANON;
 		*subdirOffset = 0;		
-    } else if(Maker && (FreeImage_strnicmp("Casio", Maker, 5) == 0)) {
+    } else if (Maker && (FreeImage_strnicmp("Casio", Maker, 5) == 0)) {
         // Casio Makernote
-		if(memcmp("QVC\x00\x00\x00", pval, 6) == 0) {
+		if (memcmp("QVC\x00\x00\x00", pval, 6) == 0) {
 			// Casio Type 2 Makernote
 			*md_model = TagLib::EXIF_MAKERNOTE_CASIOTYPE2;
 			*subdirOffset = 6;
@@ -243,34 +243,34 @@ processMakerNote(FIBITMAP *dib, const char *pval, BOOL msb_order, DWORD *subdirO
 		// the value of ifdStart will be 0x0c000000 instead of 0x0000000c and the MakerNote section will be discarded later
 		// in jpeg_read_exif_dir because the IFD is too high
 		*md_model = TagLib::EXIF_MAKERNOTE_FUJIFILM;
-        DWORD ifdStart = ReadUint32(msb_order, pval + 8);
+        uint32_t ifdStart = ReadUint32(msb_order, pval + 8);
 		*subdirOffset = ifdStart;
     }
-	else if(memcmp("KYOCERA\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x00\x00\x00", pval, 22) == 0) {
+	else if (memcmp("KYOCERA\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x00\x00\x00", pval, 22) == 0) {
 		*md_model = TagLib::EXIF_MAKERNOTE_KYOCERA;
 		*subdirOffset = 22;
 	}
-	else if(Maker && (FreeImage_strnicmp("Minolta", Maker, 7) == 0)) {
+	else if (Maker && (FreeImage_strnicmp("Minolta", Maker, 7) == 0)) {
 		// Minolta maker note
 		*md_model = TagLib::EXIF_MAKERNOTE_MINOLTA;
 		*subdirOffset = 0;
 	}
-	else if(memcmp("Panasonic\x00\x00\x00", pval, 12) == 0) {
+	else if (memcmp("Panasonic\x00\x00\x00", pval, 12) == 0) {
 		// Panasonic maker note
 		*md_model = TagLib::EXIF_MAKERNOTE_PANASONIC;
 		*subdirOffset = 12;
 	}
-	else if(Maker && (FreeImage_strnicmp("LEICA", Maker, 5) == 0)) {
+	else if (Maker && (FreeImage_strnicmp("LEICA", Maker, 5) == 0)) {
 		// Leica maker note
-		if(memcmp("LEICA\x00\x00\x00", pval, 8) == 0) {
+		if (memcmp("LEICA\x00\x00\x00", pval, 8) == 0) {
 			// not yet supported makernote data ignored
 			*subdirOffset = 0;
 			*md_model = TagLib::UNKNOWN;
 		}
 	}
-	else if(Maker && ((FreeImage_strnicmp("Pentax", Maker, 6) == 0) || (FreeImage_strnicmp("Asahi", Maker, 5) == 0))) {
+	else if (Maker && ((FreeImage_strnicmp("Pentax", Maker, 6) == 0) || (FreeImage_strnicmp("Asahi", Maker, 5) == 0))) {
 		// Pentax maker note
-		if(memcmp("AOC\x00", pval, 4) == 0) {
+		if (memcmp("AOC\x00", pval, 4) == 0) {
 			// Type 2 Pentax Makernote
 			*md_model = TagLib::EXIF_MAKERNOTE_PENTAX;
 			*subdirOffset = 6;
@@ -280,15 +280,15 @@ processMakerNote(FIBITMAP *dib, const char *pval, BOOL msb_order, DWORD *subdirO
 			*subdirOffset = 0;
 		}
 	}	
-	else if((memcmp("SONY CAM\x20\x00\x00\x00", pval, 12) == 0) || (memcmp("SONY DSC\x20\x00\x00\x00", pval, 12) == 0)) {
+	else if ((memcmp("SONY CAM\x20\x00\x00\x00", pval, 12) == 0) || (memcmp("SONY DSC\x20\x00\x00\x00", pval, 12) == 0)) {
 		*md_model = TagLib::EXIF_MAKERNOTE_SONY;
 		*subdirOffset = 12;
 	}
-	else if((memcmp("SIGMA\x00\x00\x00", pval, 8) == 0) || (memcmp("FOVEON\x00\x00", pval, 8) == 0)) {
-		FITAG *tagModel = NULL;
+	else if ((memcmp("SIGMA\x00\x00\x00", pval, 8) == 0) || (memcmp("FOVEON\x00\x00", pval, 8) == 0)) {
+		FITAG *tagModel{};
 		FreeImage_GetMetadata(FIMD_EXIF_MAIN, dib, "Model", &tagModel);
 		const char *Model = (char*)FreeImage_GetTagValue(tagModel);
-		if(Model && (memcmp("SIGMA SD1\x00", Model, 10) == 0)) {
+		if (Model && (memcmp("SIGMA SD1\x00", Model, 10) == 0)) {
 			// Sigma SD1 maker note
 			*subdirOffset = 10;
 			*md_model = TagLib::EXIF_MAKERNOTE_SIGMA_SD1;
@@ -304,17 +304,17 @@ processMakerNote(FIBITMAP *dib, const char *pval, BOOL msb_order, DWORD *subdirO
 Process a Canon maker note tag. 
 A single Canon tag may contain many other tags within.
 */
-static BOOL 
+static FIBOOL 
 processCanonMakerNoteTag(FIBITMAP *dib, FITAG *tag) {
 	char defaultKey[16];
-	DWORD startIndex = 0;
-	TagLib& s = TagLib::instance();
+	uint32_t startIndex = 0;
+	const TagLib& s = TagLib::instance();
 
-	WORD tag_id = FreeImage_GetTagID(tag);
+	uint16_t tag_id = FreeImage_GetTagID(tag);
 
 	int subTagTypeBase = 0;
 
-	switch(tag_id) {
+	switch (tag_id) {
 		case TAG_CANON_CAMERA_STATE_0x01:
 			subTagTypeBase = 0xC100;
 			startIndex = 1;
@@ -351,7 +351,7 @@ processCanonMakerNoteTag(FIBITMAP *dib, FITAG *tag) {
 			FreeImage_SetTagDescription(tag, description);
 
 			// store the tag
-			if(key) {
+			if (key) {
 				FreeImage_SetMetadata(FIMD_EXIF_MAKERNOTE, dib, key, tag);
 			}
 
@@ -361,16 +361,16 @@ processCanonMakerNoteTag(FIBITMAP *dib, FITAG *tag) {
 
 	}
 
-	WORD *pvalue = (WORD*)FreeImage_GetTagValue(tag);
+	uint16_t *pvalue = (uint16_t*)FreeImage_GetTagValue(tag);
 
 	// create a tag
 	FITAG *canonTag = FreeImage_CreateTag();
-	if(!canonTag) return FALSE;
+	if (!canonTag) return FALSE;
 
 	// we intentionally skip the first array member (if needed)
-    for (DWORD i = startIndex; i < FreeImage_GetTagCount(tag); i++) {
+    for (uint32_t i = startIndex; i < FreeImage_GetTagCount(tag); i++) {
 
-		tag_id = (WORD)(subTagTypeBase + i);
+		tag_id = (uint16_t)(subTagTypeBase + i);
 
 		FreeImage_SetTagID(canonTag, tag_id);
 		FreeImage_SetTagType(canonTag, FIDT_SHORT);
@@ -385,7 +385,7 @@ processCanonMakerNoteTag(FIBITMAP *dib, FITAG *tag) {
 		FreeImage_SetTagDescription(canonTag, description);
 
 		// store the tag
-		if(key) {
+		if (key) {
 			FreeImage_SetMetadata(FIMD_EXIF_MAKERNOTE, dib, key, canonTag);
 		}
 	}
@@ -400,35 +400,34 @@ processCanonMakerNoteTag(FIBITMAP *dib, FITAG *tag) {
 Process a standard Exif tag
 */
 static void 
-processExifTag(FIBITMAP *dib, FITAG *tag, char *pval, BOOL msb_order, TagLib::MDMODEL md_model) {
+processExifTag(FIBITMAP *dib, FITAG *tag, char *pval, FIBOOL msb_order, TagLib::MDMODEL md_model) {
 	char defaultKey[16];
 	int n;
-	DWORD i;
+	uint32_t i;
 
 	// allocate a buffer to store the tag value
-	BYTE *exif_value = (BYTE*)malloc(FreeImage_GetTagLength(tag) * sizeof(BYTE));
-	if(NULL == exif_value) {
+	auto *exif_value = static_cast<uint8_t*>(calloc(FreeImage_GetTagLength(tag), sizeof(uint8_t)));
+	if (!exif_value) {
 		// out of memory ...
 		return;
 	}
-	memset(exif_value, 0, FreeImage_GetTagLength(tag) * sizeof(BYTE));
 
 	// get the tag value
-	switch(FreeImage_GetTagType(tag)) {
+	switch (FreeImage_GetTagType(tag)) {
 
 		case FIDT_SHORT:
 		{
-			WORD *value = (WORD*)&exif_value[0];
-			for(i = 0; i < FreeImage_GetTagCount(tag); i++) {
-				value[i] = ReadUint16(msb_order, pval + i * sizeof(WORD));
+			auto *value = (uint16_t*)&exif_value[0];
+			for (i = 0; i < FreeImage_GetTagCount(tag); i++) {
+				value[i] = ReadUint16(msb_order, pval + i * sizeof(uint16_t));
 			}
 			FreeImage_SetTagValue(tag, value);
 			break;
 		}
 		case FIDT_SSHORT:
 		{
-			short *value = (short*)&exif_value[0];
-			for(i = 0; i < FreeImage_GetTagCount(tag); i++) {
+			auto *value = (short*)&exif_value[0];
+			for (i = 0; i < FreeImage_GetTagCount(tag); i++) {
 				value[i] = ReadInt16(msb_order, pval + i * sizeof(short));
 			}
 			FreeImage_SetTagValue(tag, value);
@@ -436,28 +435,28 @@ processExifTag(FIBITMAP *dib, FITAG *tag, char *pval, BOOL msb_order, TagLib::MD
 		}
 		case FIDT_LONG:
 		{
-			DWORD *value = (DWORD*)&exif_value[0];
-			for(i = 0; i < FreeImage_GetTagCount(tag); i++) {
-				value[i] = ReadUint32(msb_order, pval + i * sizeof(DWORD));
+			auto *value = (uint32_t*)&exif_value[0];
+			for (i = 0; i < FreeImage_GetTagCount(tag); i++) {
+				value[i] = ReadUint32(msb_order, pval + i * sizeof(uint32_t));
 			}
 			FreeImage_SetTagValue(tag, value);
 			break;
 		}
 		case FIDT_SLONG:
 		{
-			LONG *value = (LONG*)&exif_value[0];
-			for(i = 0; i < FreeImage_GetTagCount(tag); i++) {
-				value[i] = ReadInt32(msb_order, pval + i * sizeof(LONG));
+			auto *value = (int32_t*)&exif_value[0];
+			for (i = 0; i < FreeImage_GetTagCount(tag); i++) {
+				value[i] = ReadInt32(msb_order, pval + i * sizeof(int32_t));
 			}
 			FreeImage_SetTagValue(tag, value);
 			break;
 		}
 		case FIDT_RATIONAL:
 		{
-			n = sizeof(DWORD);
+			n = sizeof(uint32_t);
 
-			DWORD *value = (DWORD*)&exif_value[0];						
-			for(i = 0; i < 2 * FreeImage_GetTagCount(tag); i++) {
+			auto *value = (uint32_t*)&exif_value[0];						
+			for (i = 0; i < 2 * FreeImage_GetTagCount(tag); i++) {
 				// read a sequence of (numerator, denominator)
 				value[i] = ReadUint32(msb_order, n*i + (char*)pval);
 			}
@@ -466,10 +465,10 @@ processExifTag(FIBITMAP *dib, FITAG *tag, char *pval, BOOL msb_order, TagLib::MD
 		}
 		case FIDT_SRATIONAL:
 		{
-			n = sizeof(LONG);
+			n = sizeof(int32_t);
 
-			LONG *value = (LONG*)&exif_value[0];
-			for(i = 0; i < 2 * FreeImage_GetTagCount(tag); i++) {
+			auto *value = (int32_t*)&exif_value[0];
+			for (i = 0; i < 2 * FreeImage_GetTagCount(tag); i++) {
 				// read a sequence of (numerator, denominator)
 				value[i] = ReadInt32(msb_order, n*i + (char*)pval);
 			}
@@ -487,14 +486,14 @@ processExifTag(FIBITMAP *dib, FITAG *tag, char *pval, BOOL msb_order, TagLib::MD
 			break;
 	}
 
-	if(md_model == TagLib::EXIF_MAKERNOTE_CANON) {
+	if (md_model == TagLib::EXIF_MAKERNOTE_CANON) {
 		// A single Canon tag can have multiple values within
 		processCanonMakerNoteTag(dib, tag);
 	}
 	else {
-		TagLib& s = TagLib::instance();
+		const TagLib& s = TagLib::instance();
 
-		WORD tag_id = FreeImage_GetTagID(tag);
+		uint16_t tag_id = FreeImage_GetTagID(tag);
 
 		// get the tag key and description
 		const char *key = s.getTagFieldName(md_model, tag_id, defaultKey);
@@ -503,7 +502,7 @@ processExifTag(FIBITMAP *dib, FITAG *tag, char *pval, BOOL msb_order, TagLib::MD
 		FreeImage_SetTagDescription(tag, description);
 
 		// store the tag
-		if(key) {
+		if (key) {
 			FreeImage_SetMetadata(s.getFreeImageModel(md_model), dib, key, tag);
 		}
 	}
@@ -526,19 +525,19 @@ Process Exif directory
 @param starting_md_model Metadata model of the IFD (should be TagLib::EXIF_MAIN for a jpeg)
 @return Returns TRUE if sucessful, returns FALSE otherwise
 */
-static BOOL 
-jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD dwLength, DWORD dwProfileOffset, BOOL msb_order, TagLib::MDMODEL starting_md_model) {
-	WORD de, nde;
+static FIBOOL 
+jpeg_read_exif_dir(FIBITMAP *dib, const uint8_t *tiffp, uint32_t dwOffsetIfd0, uint32_t dwLength, uint32_t dwProfileOffset, FIBOOL msb_order, TagLib::MDMODEL starting_md_model) {
+	uint16_t de, nde;
 
-	std::stack<WORD>			destack;	// directory entries stack
-	std::stack<const BYTE*>		ifdstack;	// IFD stack
+	std::stack<uint16_t>			destack;	// directory entries stack
+	std::stack<const uint8_t*>		ifdstack;	// IFD stack
 	std::stack<TagLib::MDMODEL>	modelstack; // metadata model stack
 
 	// Keep a list of already visited IFD to avoid stack overflows 
 	// when recursive/cyclic directory structures exist. 
 	// This kind of recursive Exif file was encountered with Kodak images coming from 
 	// KODAK PROFESSIONAL DCS Photo Desk JPEG Export v3.2 W
-	std::map<DWORD, int> visitedIFD;
+	std::map<uint32_t, int> visitedIFD;
 
 	/*
 	"An Image File Directory (IFD) consists of a 2-byte count of the number of directory
@@ -554,23 +553,23 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 
 	// set the pointer to the first IFD (0th IFD) and follow it were it leads.
 
-	const BYTE *ifd0th = (BYTE*)tiffp + (size_t)dwOffsetIfd0;
+	const uint8_t *ifd0th = (uint8_t*)tiffp + (size_t)dwOffsetIfd0;
 
-	const BYTE *ifdp = ifd0th;
+	const uint8_t *ifdp = ifd0th;
 
 	de = 0;
 
 	do {
 		// if there is anything on the stack then pop it off
-		if(!destack.empty()) {
+		if (!destack.empty()) {
 			ifdp		= ifdstack.top();	ifdstack.pop();
 			de			= destack.top();	destack.pop();
 			md_model	= modelstack.top();	modelstack.pop();
 		}
 
 		// remember that we've visited this directory and entry so that we don't visit it again later
-		DWORD visited = (DWORD)( (((size_t)ifdp & 0xFFFF) << 16) | (size_t)de );
-		if(visitedIFD.find(visited) != visitedIFD.end()) {
+		uint32_t visited = (uint32_t)( (((size_t)ifdp & 0xFFFF) << 16) | (size_t)de );
+		if (visitedIFD.find(visited) != visitedIFD.end()) {
 			continue;
 		} else {
 			visitedIFD[visited] = 1;	// processed
@@ -583,24 +582,24 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 			continue;
 		}
 
-		for(; de < nde; de++) {
-			char *pde = NULL;	// pointer to the directory entry
-			char *pval = NULL;	// pointer to the tag value
+		for (; de < nde; de++) {
+			char *pde{};	// pointer to the directory entry
+			char *pval{};	// pointer to the tag value
 			
 			// create a tag
 			FITAG *tag = FreeImage_CreateTag();
-			if(!tag) return FALSE;
+			if (!tag) return FALSE;
 
 			// point to the directory entry
 			pde = (char*) DIR_ENTRY_ADDR(ifdp, de);
 
 			// get the tag ID
-			WORD tag_id = ReadUint16(msb_order, pde);
+			uint16_t tag_id = ReadUint16(msb_order, pde);
 			FreeImage_SetTagID(tag, tag_id);
 
 			// get the tag type
-			WORD tag_type = (WORD)ReadUint16(msb_order, pde + 2);
-            if((tag_type - 1) >= EXIF_NUM_FORMATS) {
+			uint16_t tag_type = (uint16_t)ReadUint16(msb_order, pde + 2);
+            if ((tag_type - 1) >= EXIF_NUM_FORMATS) {
                 // a problem occured : delete the tag (not free'd after)
 			    FreeImage_DeleteTag(tag);
 				// break out of the for loop
@@ -609,37 +608,37 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 			FreeImage_SetTagType(tag, (FREE_IMAGE_MDTYPE)tag_type);
 
 			// get number of components
-			DWORD tag_count = ReadUint32(msb_order, pde + 4);
+			uint32_t tag_count = ReadUint32(msb_order, pde + 4);
 			FreeImage_SetTagCount(tag, tag_count);
 
-            // check that tag length (size of the tag value in bytes) will fit in a DWORD
+            // check that tag length (size of the tag value in bytes) will fit in a uint32_t
             unsigned tag_data_width = FreeImage_TagDataWidth(FreeImage_GetTagType(tag));
-            if (tag_data_width != 0 && FreeImage_GetTagCount(tag) > ~(DWORD)0 / tag_data_width) {
+            if (tag_data_width != 0 && FreeImage_GetTagCount(tag) > ~(uint32_t)0 / tag_data_width) {
                 FreeImage_DeleteTag(tag);
                 // jump to next entry
                 continue;
             }
 			FreeImage_SetTagLength(tag, FreeImage_GetTagCount(tag) * tag_data_width);
 
-			if(FreeImage_GetTagLength(tag) <= 4) {
+			if (FreeImage_GetTagLength(tag) <= 4) {
 				// 4 bytes or less and value is in the dir entry itself
 				pval = pde + 8;
 			} else {
 				// if its bigger than 4 bytes, the directory entry contains an offset				
-				DWORD offset_value = ReadUint32(msb_order, pde + 8);
+				uint32_t offset_value = ReadUint32(msb_order, pde + 8);
 				// the offset can be relative to tiffp or to an external reference (see JPEG-XR)
-				if(dwProfileOffset) {
+				if (dwProfileOffset) {
 					offset_value -= dwProfileOffset;
 				}
 				// first check if offset exceeds buffer, at this stage FreeImage_GetTagLength may return invalid data
-				if(offset_value > dwLength) {
+				if (offset_value > dwLength) {
 					// a problem occured : delete the tag (not free'd after)
 					FreeImage_DeleteTag(tag);
 					// jump to next entry
 					continue;
 				}
 				// now check that length does not exceed the buffer size
-				if(FreeImage_GetTagLength(tag) > dwLength - offset_value){
+				if (FreeImage_GetTagLength(tag) > dwLength - offset_value){
 					// a problem occured : delete the tag (not free'd after)
 					FreeImage_DeleteTag(tag);
 					// jump to next entry
@@ -649,8 +648,8 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 			}
 
 			// check for a IFD offset
-			BOOL isIFDOffset = FALSE;
-			switch(FreeImage_GetTagID(tag)) {
+			FIBOOL isIFDOffset = FALSE;
+			switch (FreeImage_GetTagID(tag)) {
 				case TAG_EXIF_OFFSET:
 				case TAG_GPS_OFFSET:
 				case TAG_INTEROP_OFFSET:
@@ -658,21 +657,21 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 					isIFDOffset = TRUE;
 					break;
 			}
-			if(isIFDOffset)	{
-				DWORD sub_offset = 0;
+			if (isIFDOffset)	{
+				uint32_t sub_offset = 0;
 				TagLib::MDMODEL next_mdmodel = md_model;
-				const BYTE *next_ifd = ifdp;
+				const uint8_t *next_ifd = ifdp;
 				
 				// get offset and metadata model
 				if (FreeImage_GetTagID(tag) == TAG_MAKER_NOTE) {
 					processMakerNote(dib, pval, msb_order, &sub_offset, &next_mdmodel);
-					next_ifd = (BYTE*)pval + sub_offset;
+					next_ifd = (uint8_t*)pval + sub_offset;
 				} else {
 					processIFDOffset(tag, pval, msb_order, &sub_offset, &next_mdmodel);
-					next_ifd = (BYTE*)tiffp + sub_offset;
+					next_ifd = (uint8_t*)tiffp + sub_offset;
 				}
 
-				if((sub_offset < dwLength) && (next_mdmodel != TagLib::UNKNOWN)) {
+				if ((sub_offset < dwLength) && (next_mdmodel != TagLib::UNKNOWN)) {
 					// push our current directory state onto the stack
 					ifdstack.push(ifdp);
 					// jump to the next entry
@@ -708,7 +707,7 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 			// delete the tag
 			FreeImage_DeleteTag(tag);
 
-        } // for(nde)
+        } // for (nde)
 
 		// additional thumbnail data is skipped
 
@@ -718,42 +717,50 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 	// --- handle thumbnail data ---
 	//
 
-	const WORD entriesCount0th = ReadUint16(msb_order, ifd0th);
+	const uint16_t entriesCount0th = ReadUint16(msb_order, ifd0th);
 	
-	DWORD next_offset = ReadUint32(msb_order, DIR_ENTRY_ADDR(ifd0th, entriesCount0th));
-	if((next_offset == 0) || (next_offset >= dwLength)) {
+	const uint8_t* base = DIR_ENTRY_ADDR(ifd0th, entriesCount0th);
+	{
+		const size_t remaining = (size_t)base + 4 - (size_t)tiffp;
+		if (remaining > dwLength) {
+			// bad value
+			return FALSE;
+		}
+	}
+	const uint32_t next_offset = ReadUint32(msb_order, base);
+	if ((next_offset == 0) || (next_offset >= dwLength)) {
 		return TRUE; //< no thumbnail
 	}
 	
-	const BYTE* const ifd1st = (BYTE*)tiffp + next_offset;
-	const WORD entriesCount1st = ReadUint16(msb_order, ifd1st);
+	const uint8_t* const ifd1st = (uint8_t*)tiffp + next_offset;
+	const uint16_t entriesCount1st = ReadUint16(msb_order, ifd1st);
 	
 	unsigned thCompression = 0;
 	unsigned thOffset = 0; 
 	unsigned thSize = 0; 
 	
-	for(int e = 0; e < entriesCount1st; e++) {
+	for (int e = 0; e < entriesCount1st; e++) {
 
 		// point to the directory entry
-		const BYTE* base = DIR_ENTRY_ADDR(ifd1st, e);
+		base = DIR_ENTRY_ADDR(ifd1st, e);
 		
 		// check for buffer overflow
 		const size_t remaining = (size_t)base + 12 - (size_t)tiffp;
-		if(remaining >= dwLength) {
+		if (remaining >= dwLength) {
 			// bad IFD1 directory, ignore it
 			return FALSE;
 		}
 
 		// get the tag ID
-		WORD tag = ReadUint16(msb_order, base);
+		uint16_t tag = ReadUint16(msb_order, base);
 		// get the tag type
-		/*WORD type = */ReadUint16(msb_order, base + sizeof(WORD));
+		/*uint16_t type = */ReadUint16(msb_order, base + sizeof(uint16_t));
 		// get number of components
-		/*DWORD count = */ReadUint32(msb_order, base + sizeof(WORD) + sizeof(WORD));
+		/*uint32_t count = */ReadUint32(msb_order, base + sizeof(uint16_t) + sizeof(uint16_t));
 		// get the tag value
-		DWORD offset = ReadUint32(msb_order, base + sizeof(WORD) + sizeof(WORD) + sizeof(DWORD));
+		uint32_t offset = ReadUint32(msb_order, base + sizeof(uint16_t) + sizeof(uint16_t) + sizeof(uint32_t));
 
-		switch(tag) {
+		switch (tag) {
 			case TAG_COMPRESSION:
 				// Tiff Compression Tag (should be COMPRESSION_OJPEG (6), but is not always respected)
 				thCompression = offset;
@@ -777,19 +784,19 @@ jpeg_read_exif_dir(FIBITMAP *dib, const BYTE *tiffp, DWORD dwOffsetIfd0, DWORD d
 		}
 	}
 	
-	if(/*thCompression != 6 ||*/ thOffset == 0 || thSize == 0) {
+	if (/*thCompression != 6 ||*/ thOffset == 0 || thSize == 0) {
 		return TRUE;
 	}
 	
-	if(thOffset + thSize > dwLength) {
+	if (thSize > dwLength || thOffset > dwLength - thSize) {
 		return TRUE;
 	}
 	
 	// load the thumbnail
 
-	const BYTE *thLocation = tiffp + thOffset;
+	const uint8_t *thLocation = tiffp + thOffset;
 	
-	FIMEMORY* hmem = FreeImage_OpenMemory(const_cast<BYTE*>(thLocation), thSize);
+	FIMEMORY* hmem = FreeImage_OpenMemory(const_cast<uint8_t*>(thLocation), thSize);
 	FIBITMAP* thumbnail = FreeImage_LoadFromMemory(FIF_JPEG, hmem);
 	FreeImage_CloseMemory(hmem);
 	
@@ -810,37 +817,39 @@ Read and decode JPEG_APP1 marker (Exif profile)
 @param length APP1 marker length
 @return Returns TRUE if successful, FALSE otherwise
 */
-BOOL  
-jpeg_read_exif_profile(FIBITMAP *dib, const BYTE *data, unsigned length) {
+FIBOOL  
+jpeg_read_exif_profile(FIBITMAP *dib, const uint8_t *data, unsigned length, bool optional_signature) {
     // marker identifying string for Exif = "Exif\0\0"
-    BYTE exif_signature[6] = { 0x45, 0x78, 0x69, 0x66, 0x00, 0x00 };
-	BYTE lsb_first[4] = { 0x49, 0x49, 0x2A, 0x00 };		// Classic TIFF signature - little-endian order
-	BYTE msb_first[4] = { 0x4D, 0x4D, 0x00, 0x2A };		// Classic TIFF signature - big-endian order
+    uint8_t exif_signature[6] = { 0x45, 0x78, 0x69, 0x66, 0x00, 0x00 };
+	uint8_t lsb_first[4] = { 0x49, 0x49, 0x2A, 0x00 };		// Classic TIFF signature - little-endian order
+	uint8_t msb_first[4] = { 0x4D, 0x4D, 0x00, 0x2A };		// Classic TIFF signature - big-endian order
 
 	// profile size is up to 32-bit
-	DWORD dwProfileLength = (DWORD)length;
-	BYTE *pbProfile = (BYTE*)data;
+	uint32_t dwProfileLength = (uint32_t)length;
+	uint8_t *pbProfile = (uint8_t*)data;
 
 	// verify the identifying string
-	if(memcmp(exif_signature, pbProfile, sizeof(exif_signature)) == 0) {
+	const bool found_signature = (memcmp(exif_signature, pbProfile, sizeof(exif_signature)) == 0);
+	if (optional_signature || found_signature) {
 		// This is an Exif profile
 		// should contain a TIFF header with up to 2 IFDs (IFD stands for 'Image File Directory')
 		// 0th IFD : the image attributes, 1st IFD : may be used for thumbnail
-
-		pbProfile += sizeof(exif_signature);
-		dwProfileLength -= sizeof(exif_signature);
+		if (found_signature) {
+			pbProfile += sizeof(exif_signature);
+			dwProfileLength -= sizeof(exif_signature);
+		}
 
 		// read the TIFF header (8 bytes)
 
 		// check the endianess order
 		
-		BOOL bBigEndian = TRUE;
+		FIBOOL bBigEndian = TRUE;
 
-		if(memcmp(pbProfile, lsb_first, sizeof(lsb_first)) == 0) {
+		if (memcmp(pbProfile, lsb_first, sizeof(lsb_first)) == 0) {
 			// Exif section is in little-endian order
 			bBigEndian = FALSE;
 		} else {
-			if(memcmp(pbProfile, msb_first, sizeof(msb_first)) == 0) {
+			if (memcmp(pbProfile, msb_first, sizeof(msb_first)) == 0) {
 				// Exif section is in big-endian order
 				bBigEndian = TRUE;
 			} else {
@@ -850,7 +859,7 @@ jpeg_read_exif_profile(FIBITMAP *dib, const BYTE *data, unsigned length) {
 		}
 
 		// this is the offset to the first IFD (Image File Directory)
-		DWORD dwFirstOffset = ReadUint32(bBigEndian, pbProfile + 4);
+		uint32_t dwFirstOffset = ReadUint32(bBigEndian, pbProfile + 4);
 		if (dwFirstOffset > dwProfileLength) {
 			// bad Exif data
 			return FALSE;
@@ -885,23 +894,23 @@ Read JPEG_APP1 marker (Exif profile)
 @param datalen APP1 marker length
 @return Returns TRUE if successful, FALSE otherwise
 */
-BOOL  
-jpeg_read_exif_profile_raw(FIBITMAP *dib, const BYTE *profile, unsigned length) {
+FIBOOL  
+jpeg_read_exif_profile_raw(FIBITMAP *dib, const uint8_t *profile, unsigned length, bool optional_signature) {
     // marker identifying string for Exif = "Exif\0\0"
-    BYTE exif_signature[6] = { 0x45, 0x78, 0x69, 0x66, 0x00, 0x00 };
+    uint8_t exif_signature[6] = { 0x45, 0x78, 0x69, 0x66, 0x00, 0x00 };
 
 	// verify the identifying string
-	if(memcmp(exif_signature, profile, sizeof(exif_signature)) != 0) {
+	if (!optional_signature && (memcmp(exif_signature, profile, sizeof(exif_signature)) != 0)) {
 		// not an Exif profile
 		return FALSE;
 	}
 
 	// create a tag
 	FITAG *tag = FreeImage_CreateTag();
-	if(tag) {
+	if (tag) {
 		FreeImage_SetTagKey(tag, g_TagLib_ExifRawFieldName);
-		FreeImage_SetTagLength(tag, (DWORD)length);
-		FreeImage_SetTagCount(tag, (DWORD)length);
+		FreeImage_SetTagLength(tag, (uint32_t)length);
+		FreeImage_SetTagCount(tag, (uint32_t)length);
 		FreeImage_SetTagType(tag, FIDT_BYTE);
 		FreeImage_SetTagValue(tag, profile);
 
@@ -929,10 +938,10 @@ Read and decode JPEG-XR Exif IFD
 @param file_offset Reference offset in the original file of each tag value whose length is > 4
 @return Returns TRUE if successful, FALSE otherwise
 */
-BOOL  
-jpegxr_read_exif_profile(FIBITMAP *dib, const BYTE *profile, unsigned length, unsigned file_offset) {
+FIBOOL  
+jpegxr_read_exif_profile(FIBITMAP *dib, const uint8_t *profile, unsigned length, unsigned file_offset) {
 	// assume Little Endian order
-	BOOL bBigEndian = FALSE;
+	FIBOOL bBigEndian = FALSE;
 	
 	// process Exif specific IFD
 	return jpeg_read_exif_dir(dib, profile, 0, length, file_offset, bBigEndian, TagLib::EXIF_EXIF);
@@ -946,10 +955,10 @@ Read and decode JPEG-XR Exif-GPS IFD
 @param file_offset Reference offset in the original file of each tag value whose length is > 4
 @return Returns TRUE if successful, FALSE otherwise
 */
-BOOL  
-jpegxr_read_exif_gps_profile(FIBITMAP *dib, const BYTE *profile, unsigned length, unsigned file_offset) {
+FIBOOL  
+jpegxr_read_exif_gps_profile(FIBITMAP *dib, const uint8_t *profile, unsigned length, unsigned file_offset) {
 	// assume Little Endian order
-	BOOL bBigEndian = FALSE;
+	FIBOOL bBigEndian = FALSE;
 	
 	// process Exif GPS IFD
 	return jpeg_read_exif_dir(dib, profile, 0, length, file_offset, bBigEndian, TagLib::EXIF_GPS);
@@ -964,23 +973,23 @@ Rotate a dib according to Exif info
 @param dib Input / Output dib to rotate
 @see PluginJPEG.cpp
 */
-void 
+void DLL_CALLCONV
 RotateExif(FIBITMAP **dib) {
 	// check for Exif rotation
-	if(FreeImage_GetMetadataCount(FIMD_EXIF_MAIN, *dib)) {
-		FIBITMAP *rotated = NULL;
+	if (FreeImage_GetMetadataCount(FIMD_EXIF_MAIN, *dib)) {
+		FIBITMAP *rotated{};
 		// process Exif rotation
-		FITAG *tag = NULL;
+		FITAG *tag{};
 		FreeImage_GetMetadata(FIMD_EXIF_MAIN, *dib, "Orientation", &tag);
-		if((tag != NULL) && (FreeImage_GetTagID(tag) == TAG_ORIENTATION)) {
-			const WORD orientation = *((WORD *)FreeImage_GetTagValue(tag));
+		if (tag && (FreeImage_GetTagID(tag) == TAG_ORIENTATION)) {
+			const auto orientation = *((uint16_t *)FreeImage_GetTagValue(tag));
 			switch (orientation) {
-				case 1:		// "top, left side" => 0°
+				case 1:		// "top, left side" => 0
 					break;
 				case 2:		// "top, right side" => flip left-right
 					FreeImage_FlipHorizontal(*dib);
 					break;
-				case 3:		// "bottom, right side" => -180°
+				case 3:		// "bottom, right side" => -180
 					rotated = FreeImage_Rotate(*dib, 180);
 					FreeImage_Unload(*dib);
 					*dib = rotated;
@@ -988,24 +997,24 @@ RotateExif(FIBITMAP **dib) {
 				case 4:		// "bottom, left side" => flip up-down
 					FreeImage_FlipVertical(*dib);
 					break;
-				case 5:		// "left side, top" => +90° + flip up-down
+				case 5:		// "left side, top" => +90 + flip up-down
 					rotated = FreeImage_Rotate(*dib, 90);
 					FreeImage_Unload(*dib);
 					*dib = rotated;
 					FreeImage_FlipVertical(*dib);
 					break;
-				case 6:		// "right side, top" => -90°
+				case 6:		// "right side, top" => -90
 					rotated = FreeImage_Rotate(*dib, -90);
 					FreeImage_Unload(*dib);
 					*dib = rotated;
 					break;
-				case 7:		// "right side, bottom" => -90° + flip up-down
+				case 7:		// "right side, bottom" => -90 + flip up-down
 					rotated = FreeImage_Rotate(*dib, -90);
 					FreeImage_Unload(*dib);
 					*dib = rotated;
 					FreeImage_FlipVertical(*dib);
 					break;
-				case 8:		// "left side, bottom" => +90°
+				case 8:		// "left side, bottom" => +90
 					rotated = FreeImage_Rotate(*dib, 90);
 					FreeImage_Unload(*dib);
 					*dib = rotated;
@@ -1024,8 +1033,8 @@ RotateExif(FIBITMAP **dib) {
 class PredicateTagIDCompare {
 public:
 	bool operator()(FITAG *a, FITAG *b) {
-		WORD tag_id_a = FreeImage_GetTagID(a);
-		WORD tag_id_b = FreeImage_GetTagID(b);
+		uint16_t tag_id_a = FreeImage_GetTagID(a);
+		uint16_t tag_id_b = FreeImage_GetTagID(b);
 		return (tag_id_a < tag_id_b);
 	}
 };
@@ -1049,30 +1058,30 @@ The end of the buffer is filled with 4 bytes equal to 0 (end of IFD offset)
 @return Returns TRUE if successful, FALSE otherwise
 @see tiff_get_ifd_profile
 */
-static BOOL
+static FIBOOL
 tiff_write_ifd(FIBITMAP *dib, FREE_IMAGE_MDMODEL md_model, FIMEMORY *hmem) {
-	FITAG *tag = NULL;
-	FIMETADATA *mdhandle = NULL;
+	FITAG *tag{};
+	FIMETADATA *mdhandle{};
 	std::vector<FITAG*> vTagList;
 	TagLib::MDMODEL internal_md_model;
 
-	DWORD ifd_offset = 0;	// WORD-aligned IFD value offset
+	uint32_t ifd_offset = 0;	// uint16_t-aligned IFD value offset
 
-	const BYTE empty_byte = 0;
+	const uint8_t empty_byte = 0;
 
 	// start of the file
 	const long start_of_file = FreeImage_TellMemory(hmem);
 
 	// get the metadata count
 	unsigned metadata_count = FreeImage_GetMetadataCount(md_model, dib);
-	if(metadata_count == 0) {
+	if (metadata_count == 0) {
 		return FALSE;
 	}
 
-	TagLib& s = TagLib::instance();
+	const TagLib& s = TagLib::instance();
 
 	// check for supported metadata models
-	switch(md_model) {
+	switch (md_model) {
 		case FIMD_EXIF_MAIN:
 			internal_md_model = TagLib::EXIF_MAIN;
 			break;
@@ -1096,21 +1105,21 @@ tiff_write_ifd(FIBITMAP *dib, FREE_IMAGE_MDMODEL md_model, FIMEMORY *hmem) {
 		// store the tags into a vector
 		vTagList.reserve(metadata_count);
 		mdhandle = FreeImage_FindFirstMetadata(md_model, dib, &tag);
-		if(mdhandle) {
+		if (mdhandle) {
 			// parse the tags and store them inside vTagList
 			do {
 				// rewrite the tag id using FreeImage internal database
 				// (in case the tag id is wrong or missing)
 				const char *key = FreeImage_GetTagKey(tag);
 				int tag_id = s.getTagID(internal_md_model, key);
-				if(tag_id != -1) {
+				if (tag_id != -1) {
 					// this is a known tag, set the tag ID
-					FreeImage_SetTagID(tag, (WORD)tag_id);
+					FreeImage_SetTagID(tag, (uint16_t)tag_id);
 					// record the tag
 					vTagList.push_back(tag);
 				}
 				// else ignore this tag
-			} while(FreeImage_FindNextMetadata(mdhandle, &tag));
+			} while (FreeImage_FindNextMetadata(mdhandle, &tag));
 
 			FreeImage_FindCloseMetadata(mdhandle);
 
@@ -1145,28 +1154,28 @@ tiff_write_ifd(FIBITMAP *dib, FREE_IMAGE_MDMODEL md_model, FIMEMORY *hmem) {
 		// 3) write each IFD entry in tag id ascending order
 
 		// number of directory entries
-		WORD nde = (WORD)metadata_count;
+		uint16_t nde = (uint16_t)metadata_count;
 		FreeImage_WriteMemory(&nde, 1, 2, hmem);
 
 		// for each entry ...
-		for(unsigned i = 0; i < metadata_count; i++) {
+		for (unsigned i = 0; i < metadata_count; i++) {
 			FITAG *tag = vTagList[i];
 			// tag id
-			WORD tag_id = FreeImage_GetTagID(tag);
+			uint16_t tag_id = FreeImage_GetTagID(tag);
 			FreeImage_WriteMemory(&tag_id, 1, 2, hmem);
 			// tag type (compliant with TIFF specification)
-			WORD tag_type = (WORD)FreeImage_GetTagType(tag);
+			uint16_t tag_type = (uint16_t)FreeImage_GetTagType(tag);
 			FreeImage_WriteMemory(&tag_type, 1, 2, hmem);
 			// tag count
-			DWORD tag_count = FreeImage_GetTagCount(tag);
+			uint32_t tag_count = FreeImage_GetTagCount(tag);
 			FreeImage_WriteMemory(&tag_count, 1, 4, hmem);
-			// tag value or offset (results are in BYTE's units)
+			// tag value or offset (results are in uint8_t's units)
 			unsigned tag_length = FreeImage_GetTagLength(tag);
-			if(tag_length <= 4) {
+			if (tag_length <= 4) {
 				// 4 bytes or less, write the value (left justified)
-				const BYTE *tag_value = (BYTE*)FreeImage_GetTagValue(tag);
+				const uint8_t *tag_value = (uint8_t*)FreeImage_GetTagValue(tag);
 				FreeImage_WriteMemory(tag_value, 1, tag_length, hmem);
-				for(unsigned k = tag_length; k < 4; k++) {
+				for (unsigned k = tag_length; k < 4; k++) {
 					FreeImage_WriteMemory(&empty_byte, 1, 1, hmem);
 				}
 			} else {
@@ -1176,8 +1185,8 @@ tiff_write_ifd(FIBITMAP *dib, FREE_IMAGE_MDMODEL md_model, FIMEMORY *hmem) {
 				long current_position = FreeImage_TellMemory(hmem);
 				FreeImage_SeekMemory(hmem, ifd_offset, SEEK_SET);
 				FreeImage_WriteMemory(FreeImage_GetTagValue(tag), 1, tag_length, hmem);
-				if(tag_length & 1) {
-					// align to the next WORD boundary
+				if (tag_length & 1) {
+					// align to the next uint16_t boundary
 					FreeImage_WriteMemory(&empty_byte, 1, 1, hmem);
 				}
 				// next offset to use
@@ -1208,31 +1217,31 @@ The buffer is allocated by the function and must be freed by the caller, using '
 @return Returns TRUE if successful, FALSE otherwise
 @see tiff_write_ifd
 */
-BOOL
-tiff_get_ifd_profile(FIBITMAP *dib, FREE_IMAGE_MDMODEL md_model, BYTE **ppbProfile, unsigned *uProfileLength) {
-	FIMEMORY *hmem = NULL;
+FIBOOL
+tiff_get_ifd_profile(FIBITMAP *dib, FREE_IMAGE_MDMODEL md_model, uint8_t **ppbProfile, unsigned *uProfileLength) {
+	FIMEMORY *hmem{};
 
 	try {
 		// open a memory stream
-		hmem = FreeImage_OpenMemory(NULL, 0);
-		if(!hmem) {
+		hmem = FreeImage_OpenMemory(nullptr, 0);
+		if (!hmem) {
 			throw(1);
 		}
 
 		// write the metadata model as a TIF IFD
-		BOOL bResult = tiff_write_ifd(dib, md_model, hmem);
+		FIBOOL bResult = tiff_write_ifd(dib, md_model, hmem);
 
-		if(bResult) {
-			BYTE *data = NULL;
-			DWORD size_in_bytes = 0;
+		if (bResult) {
+			uint8_t *data{};
+			uint32_t size_in_bytes = 0;
 
 			// get a pointer to the stream buffer
 			FreeImage_AcquireMemory(hmem, &data, &size_in_bytes);
 			
 			// (re-)allocate output buffer
-			BYTE *pbProfile = *ppbProfile;
-			pbProfile = (BYTE*)realloc(pbProfile, size_in_bytes);
-			if(!pbProfile) {
+			uint8_t *pbProfile = *ppbProfile;
+			pbProfile = (uint8_t*)realloc(pbProfile, size_in_bytes);
+			if (!pbProfile) {
 				throw(1);
 			} else {
 				// copy IFD
@@ -1264,14 +1273,14 @@ Read and decode PSD image resource (Exif profile)
 @param length Resource length
 @return Returns TRUE if successful, FALSE otherwise
 */
-BOOL
-psd_read_exif_profile(FIBITMAP *dib, const BYTE *data, unsigned int length) {
-	BYTE lsb_first[4] = { 0x49, 0x49, 0x2A, 0x00 };		// Classic TIFF signature - little-endian order
-	BYTE msb_first[4] = { 0x4D, 0x4D, 0x00, 0x2A };		// Classic TIFF signature - big-endian order
+FIBOOL
+psd_read_exif_profile(FIBITMAP *dib, const uint8_t *data, unsigned length) {
+	uint8_t lsb_first[4] = { 0x49, 0x49, 0x2A, 0x00 };		// Classic TIFF signature - little-endian order
+	uint8_t msb_first[4] = { 0x4D, 0x4D, 0x00, 0x2A };		// Classic TIFF signature - big-endian order
 
 	// profile size is up to 32-bit
-	DWORD dwProfileLength = (DWORD)length;
-	BYTE *pbProfile = (BYTE*)data;
+	uint32_t dwProfileLength = (uint32_t)length;
+	auto *pbProfile = (const uint8_t*)data;
 
 	// This is an Exif profile
 	// should contain a TIFF header with up to 2 IFDs (IFD stands for 'Image File Directory')
@@ -1281,13 +1290,13 @@ psd_read_exif_profile(FIBITMAP *dib, const BYTE *data, unsigned int length) {
 
 	// check the endianess order
 
-	BOOL bBigEndian = TRUE;
+	FIBOOL bBigEndian = TRUE;
 
-	if(memcmp(pbProfile, lsb_first, sizeof(lsb_first)) == 0) {
+	if (memcmp(pbProfile, lsb_first, sizeof(lsb_first)) == 0) {
 		// Exif section is in little-endian order
 		bBigEndian = FALSE;
 	} else {
-		if(memcmp(pbProfile, msb_first, sizeof(msb_first)) == 0) {
+		if (memcmp(pbProfile, msb_first, sizeof(msb_first)) == 0) {
 			// Exif section is in big-endian order
 			bBigEndian = TRUE;
 		} else {
@@ -1297,7 +1306,7 @@ psd_read_exif_profile(FIBITMAP *dib, const BYTE *data, unsigned int length) {
 	}
 
 	// this is the offset to the first IFD (Image File Directory)
-	DWORD dwFirstOffset = ReadUint32(bBigEndian, pbProfile + 4);
+	uint32_t dwFirstOffset = ReadUint32(bBigEndian, pbProfile + 4);
 	if (dwFirstOffset > dwProfileLength) {
 		// bad Exif data
 		return FALSE;
@@ -1314,19 +1323,19 @@ Read PSD image resource (Exif profile)
 @param datalen Resource length
 @return Returns TRUE if successful, FALSE otherwise
 */
-BOOL
-psd_read_exif_profile_raw(FIBITMAP *dib, const BYTE *profile, unsigned length) {
+FIBOOL
+psd_read_exif_profile_raw(FIBITMAP *dib, const uint8_t *profile, unsigned length) {
     // marker identifying string for Exif = "Exif\0\0"
 	// used by JPEG not PSD
-    BYTE exif_signature[6] = { 0x45, 0x78, 0x69, 0x66, 0x00, 0x00 };
+    uint8_t exif_signature[6] = { 0x45, 0x78, 0x69, 0x66, 0x00, 0x00 };
 
-	if(NULL == profile || length == 0) {
+	if (!profile || length == 0) {
 		return FALSE;
 	}
 
-	DWORD dwProfileLength = (DWORD)length + sizeof(exif_signature);
-	BYTE *pbProfile = (BYTE*)malloc(dwProfileLength);
-	if(NULL == pbProfile) {
+	uint32_t dwProfileLength = (uint32_t)length + sizeof(exif_signature);
+	auto *pbProfile = (uint8_t*)malloc(dwProfileLength);
+	if (!pbProfile) {
 		// out of memory ...
 		return FALSE;
 	}
@@ -1335,8 +1344,8 @@ psd_read_exif_profile_raw(FIBITMAP *dib, const BYTE *profile, unsigned length) {
 
 	// create a tag
 	FITAG *tag = FreeImage_CreateTag();
-	BOOL bSuccess = FALSE;
-	if(tag) {
+	FIBOOL bSuccess = FALSE;
+	if (tag) {
 		FreeImage_SetTagKey(tag, g_TagLib_ExifRawFieldName);
 		FreeImage_SetTagLength(tag, dwProfileLength);
 		FreeImage_SetTagCount(tag, dwProfileLength);

@@ -82,7 +82,7 @@ public:
 	/**@name Information functions */
 	//@{
 	/// Returns TRUE if the object is allocated, FALSE otherwise
-	virtual BOOL isValid() const = 0;
+	virtual FIBOOL isValid() const = 0;
 	//@}
 };
 
@@ -108,7 +108,7 @@ protected:
 	/// Original (or last saved) fif format if available, FIF_UNKNOWN otherwise
 	FREE_IMAGE_FORMAT _fif;
 	/// TRUE whenever the display need to be refreshed
-	mutable BOOL _bHasChanged;
+	mutable FIBOOL _bHasChanged;
 
 public:
 	friend class fipMultiPage;
@@ -128,7 +128,7 @@ public:
 	Image allocator
 	@see FreeImage_AllocateT
 	*/
-	BOOL setSize(FREE_IMAGE_TYPE image_type, unsigned width, unsigned height, unsigned bpp, unsigned red_mask = 0, unsigned green_mask = 0, unsigned blue_mask = 0);
+	FIBOOL setSize(FREE_IMAGE_TYPE image_type, unsigned width, unsigned height, unsigned bpp, unsigned red_mask = 0, unsigned green_mask = 0, unsigned blue_mask = 0);
 	/// Destroy image data
 	virtual void clear();
 	//@}
@@ -165,7 +165,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_Copy
 	*/
-	BOOL copySubImage(fipImage& dst, int left, int top, int right, int bottom) const;
+	FIBOOL copySubImage(fipImage& dst, int left, int top, int right, int bottom) const;
 
 	/**
 	@brief Alpha blend or combine a sub part image with the current image.
@@ -180,7 +180,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_Paste
 	*/
-	BOOL pasteSubImage(fipImage& src, int left, int top, int alpha = 256);
+	FIBOOL pasteSubImage(fipImage& src, int left, int top, int alpha = 256);
 
 	/**
 	@brief Crop a sub part of the current image and update it accordingly.
@@ -192,7 +192,7 @@ public:
 	@param bottom Specifies the bottom position of the cropped rectangle. 
 	@return Returns TRUE if successful, FALSE otherwise.
 	*/
-	BOOL crop(int left, int top, int right, int bottom);
+	FIBOOL crop(int left, int top, int right, int bottom);
 
 	/**
 	@brief Returns a reference (a.k.a. "dynamic view") to a sub part of the current image.
@@ -212,7 +212,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_CreateView
 	*/
-	BOOL createView(fipImage& dynamicView, unsigned left, unsigned top, unsigned right, unsigned bottom);
+	FIBOOL createView(fipImage& dynamicView, unsigned left, unsigned top, unsigned right, unsigned bottom);
 
 	//@}
 
@@ -265,7 +265,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_Load, FreeImage_GetFileType, FreeImage documentation
 	*/
-	BOOL load(const char* lpszPathName, int flag = 0);
+	FIBOOL load(const char* lpszPathName, int flag = 0);
 
 	/**
 	@brief Loads an image from disk, given its format, file name and an optional flag.
@@ -275,19 +275,19 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_Load, FreeImage documentation
 	*/
-	BOOL load(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag = 0);
+	FIBOOL load(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag = 0);
 
 	/**
 	UNICODE version of load (this function only works under WIN32 and does nothing on other OS)
 	@see load
 	*/
-	BOOL loadU(const wchar_t* lpszPathName, int flag = 0);
+	FIBOOL loadU(const wchar_t* lpszPathName, int flag = 0);
 
 	/**
 	UNICODE version of load (this function only works under WIN32 and does nothing on other OS)
 	@see load
 	*/
-	BOOL loadU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag = 0);
+	FIBOOL loadU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag = 0);
 
 	/**
 	@brief Loads an image using the specified FreeImageIO struct and fi_handle, and an optional flag.
@@ -297,7 +297,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_LoadFromHandle, FreeImage documentation
 	*/
-	BOOL loadFromHandle(FreeImageIO *io, fi_handle handle, int flag = 0);
+	FIBOOL loadFromHandle(FreeImageIO *io, fi_handle handle, int flag = 0);
 
 	/**
 	@brief Loads an image using the specified memory stream and an optional flag.
@@ -306,7 +306,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_LoadFromMemory, FreeImage documentation
 	*/
-	BOOL loadFromMemory(fipMemoryIO& memIO, int flag = 0);
+	FIBOOL loadFromMemory(fipMemoryIO& memIO, int flag = 0);
 
 	/**
 	@brief Loads an image using the specified fif and memory stream and an optional flag.
@@ -316,7 +316,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_LoadFromMemory, FreeImage documentation
 	*/
-	BOOL loadFromMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag = 0);
+	FIBOOL loadFromMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag = 0);
 
 	/**
 	Saves an image to disk, given its file name and an optional flag.
@@ -326,7 +326,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_Save, FreeImage_GetFIFFromFilename, FreeImage documentation
 	*/
-	BOOL save(const char* lpszPathName, int flag = 0);
+	FIBOOL save(const char* lpszPathName, int flag = 0);
 
 	/**
 	Saves an image to disk, given its format, file name and an optional flag.
@@ -336,19 +336,19 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_Save, FreeImage documentation
 	*/
-	BOOL save(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag = 0);
+	FIBOOL save(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag = 0);
 
 	/**
 	UNICODE version of save (this function only works under WIN32 and does nothing on other OS)
 	@see save
 	*/
-	BOOL saveU(const wchar_t* lpszPathName, int flag = 0);
+	FIBOOL saveU(const wchar_t* lpszPathName, int flag = 0);
 
 	/**
 	UNICODE version of save (this function only works under WIN32 and does nothing on other OS)
 	@see save
 	*/
-	BOOL saveU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag = 0);
+	FIBOOL saveU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag = 0);
 
 	/**
 	@brief Saves an image using the specified FreeImageIO struct and fi_handle, and an optional flag.
@@ -359,7 +359,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_SaveToHandle, FreeImage documentation
 	*/
-	BOOL saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flag = 0);
+	FIBOOL saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flag = 0);
 
 	/**
 	@brief Saves an image using the specified memory stream and an optional flag.
@@ -369,12 +369,12 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_SaveToMemory, FreeImage documentation
 	*/
-	BOOL saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag = 0);
+	FIBOOL saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag = 0);
 
 	//@}
 
 	/**	@name Information functions
-	 *  Accessors to the DIB BITMAPINFO structure.
+	 *  Accessors to the DIB FIBITMAPINFO structure.
 	 */
 	//@{	
 
@@ -402,7 +402,7 @@ public:
 	unsigned getHeight() const;
 	
 	/**
-	Returns the width of the bitmap in bytes rounded to the nearest DWORD.
+	Returns the width of the bitmap in bytes rounded to the nearest uint32_t.
 	@see FreeImage_GetPitch
 	*/
 	unsigned getScanWidth() const;
@@ -424,23 +424,23 @@ public:
 	}
 
 	/// Returns TRUE if the image is allocated, FALSE otherwise
-	BOOL isValid() const;
+	FIBOOL isValid() const;
 
 	/**
-	Returns a pointer to the bitmap's BITMAPINFO header. 
+	Returns a pointer to the bitmap's FIBITMAPINFO header. 
 	@see FreeImage_GetInfo
 	*/
-	const BITMAPINFO* getInfo() const;
+	const FIBITMAPINFO* getInfo() const;
 
 	/**
-	Returns a pointer to the bitmap's BITMAPINFOHEADER. 
+	Returns a pointer to the bitmap's FIBITMAPINFOHEADER. 
 	@see FreeImage_GetInfoHeader
 	*/
-    const BITMAPINFOHEADER* getInfoHeader() const;
+    const FIBITMAPINFOHEADER* getInfoHeader() const;
 
 	/**
 	Returns the size of the bitmap in bytes. 
-	The size of the bitmap is the BITMAPINFOHEADER + the size of the palette + the size of the bitmap data. 
+	The size of the bitmap is the FIBITMAPINFOHEADER + the size of the palette + the size of the bitmap data. 
 	@see FreeImage_GetDIBSize
 	*/
 	unsigned getImageSize() const;
@@ -497,7 +497,7 @@ public:
 	Returns a pointer to the bitmap's palette. If the bitmap doesn't have a palette, getPalette returns NULL. 
 	@see FreeImage_GetPalette
 	*/
-	RGBQUAD* getPalette() const;
+	FIRGBA8* getPalette() const;
 	
 	/**
 	Returns the palette size in <b>bytes</b>.
@@ -521,7 +521,7 @@ public:
 	Returns TRUE if the bitmap is a 8-bit bitmap with a greyscale palette, FALSE otherwise
 	@see FreeImage_GetBPP, FreeImage_GetColorType
 	*/
-	BOOL isGrayscale() const;
+	FIBOOL isGrayscale() const;
 	//@}
 
 	/**@name Thumbnail access */
@@ -532,28 +532,28 @@ public:
 	@return Returns TRUE if the thumbnail is present in the bitmap and successfuly retrieved, returns FALSE otherwise
 	@see FreeImage_GetThumbnail
 	*/
-	BOOL getThumbnail(fipImage& image) const;
+	FIBOOL getThumbnail(fipImage& image) const;
 
 	/**
 	Attach a thumbnail to the bitmap
 	@return Returns TRUE if the thumbnail was successfuly set, returns FALSE otherwise
 	@see FreeImage_SetThumbnail
 	*/
-	BOOL setThumbnail(const fipImage& image);
+	FIBOOL setThumbnail(const fipImage& image);
 
 	/**
 	Check if the image has an embedded thumbnail
 	@return Returns TRUE if a thumbnail is present in the bitmap, returns FALSE otherwise
 	@see FreeImage_GetThumbnail
 	*/
-	BOOL hasThumbnail() const;
+	FIBOOL hasThumbnail() const;
 
 	/**
 	Clear the thumbnail possibly attached to the bitmap
 	@return Returns TRUE if successful, returns FALSe otherwise
 	@see FreeImage_SetThumbnail
 	*/
-	BOOL clearThumbnail();
+	FIBOOL clearThumbnail();
 
 	//@}
 
@@ -568,14 +568,14 @@ public:
 	Use this function with getScanWidth to iterates through the pixels. 
 	@see FreeImage_GetBits
 	*/
-	BYTE* accessPixels() const;
+	uint8_t* accessPixels() const;
 
 	/** @brief Returns a pointer to the start of the given scanline in the bitmap’s data-bits.
 		This pointer can be cast according to the result returned by getImageType.<br>
 		Use this function with getScanWidth to iterates through the pixels. 
 		@see FreeImage_GetScanLine, FreeImage documentation
 	*/
-	BYTE* getScanLine(unsigned scanline) const;
+	uint8_t* getScanLine(unsigned scanline) const;
 
 	/** 
 	Get the pixel index of a 1-, 4- or 8-bit palettized image at position (x, y), including range check (slow access). 
@@ -585,7 +585,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_GetPixelIndex
 	*/
-	BOOL getPixelIndex(unsigned x, unsigned y, BYTE *value) const;
+	FIBOOL getPixelIndex(unsigned x, unsigned y, uint8_t *value) const;
 
 	/** 
 	Get the pixel color of a 16-, 24- or 32-bit image at position (x, y), including range check (slow access). 
@@ -595,7 +595,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_GetPixelColor
 	*/
-	BOOL getPixelColor(unsigned x, unsigned y, RGBQUAD *value) const;
+	FIBOOL getPixelColor(unsigned x, unsigned y, FIRGBA8 *value) const;
 
 	/** 
 	Set the pixel index of a 1-, 4- or 8-bit palettized image at position (x, y), including range check (slow access). 
@@ -605,7 +605,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_SetPixelIndex
 	*/
-	BOOL setPixelIndex(unsigned x, unsigned y, BYTE *value);
+	FIBOOL setPixelIndex(unsigned x, unsigned y, uint8_t *value);
 
 	/** 
 	Set the pixel color of a 16-, 24- or 32-bit image at position (x, y), including range check (slow access). 
@@ -615,7 +615,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_SetPixelColor
 	*/
-	BOOL setPixelColor(unsigned x, unsigned y, RGBQUAD *value);
+	FIBOOL setPixelColor(unsigned x, unsigned y, FIRGBA8 *value);
 
 	//@}
 
@@ -630,7 +630,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertToType, FreeImage_ConvertToStandardType
 	*/
-	BOOL convertToType(FREE_IMAGE_TYPE image_type, BOOL scale_linear = TRUE);
+	FIBOOL convertToType(FREE_IMAGE_TYPE image_type, FIBOOL scale_linear = TRUE);
 
 	/** 
 	Converts the bitmap to 1 bit using a threshold T.
@@ -638,7 +638,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_Threshold
 	*/
-	BOOL threshold(BYTE T);
+	FIBOOL threshold(uint8_t T);
 	
 	/** 
 	Converts a 8-bit image to a monochrome 1-bit image using a dithering algorithm.
@@ -646,21 +646,21 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_Dither, FREE_IMAGE_DITHER
 	*/
-	BOOL dither(FREE_IMAGE_DITHER algorithm);
+	FIBOOL dither(FREE_IMAGE_DITHER algorithm);
 
 	/** 
 	Converts the bitmap to 4 bits. Unless the bitmap is a 1-bit palettized bitmap, colour values are converted to greyscale.
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertTo4Bits
 	*/
-	BOOL convertTo4Bits();
+	FIBOOL convertTo4Bits();
 
 	/** 
 	Converts the bitmap to 8 bits. If the bitmap is 24 or 32-bit RGB, the colour values are converted to greyscale.
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertTo8Bits
 	*/
-	BOOL convertTo8Bits();
+	FIBOOL convertTo8Bits();
 
 	/** 
 	Converts the bitmap to 8 bits.<br> 
@@ -668,7 +668,7 @@ public:
 	@see FreeImage_ConvertToGreyscale
 	@return Returns TRUE if successful, FALSE otherwise. 
 	*/
-	BOOL convertToGrayscale();
+	FIBOOL convertToGrayscale();
 	
 	/** 
 	Quantizes a full colour 24-bit bitmap to a palletised 8-bit bitmap.<br>
@@ -677,77 +677,77 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ColorQuantize, FREE_IMAGE_QUANTIZE
 	*/
-	BOOL colorQuantize(FREE_IMAGE_QUANTIZE algorithm);
+	FIBOOL colorQuantize(FREE_IMAGE_QUANTIZE algorithm);
 
 	/** 
 	Converts the bitmap to 16 bits. The resulting bitmap has a layout of 5 bits red, 5 bits green, 5 bits blue and 1 unused bit. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertTo16Bits555
 	*/
-	BOOL convertTo16Bits555();
+	FIBOOL convertTo16Bits555();
 	
 	/** 
 	Converts the bitmap to 16 bits. The resulting bitmap has a layout of 5 bits red, 6 bits green and 5 bits blue. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertTo16Bits565
 	*/
-	BOOL convertTo16Bits565();
+	FIBOOL convertTo16Bits565();
 	
 	/** 
 	Converts the bitmap to 24 bits. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertTo24Bits
 	*/
-	BOOL convertTo24Bits();
+	FIBOOL convertTo24Bits();
 	
 	/** 
 	Converts the bitmap to 32 bits. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertTo32Bits
 	*/
-	BOOL convertTo32Bits();
+	FIBOOL convertTo32Bits();
 
 	/** 
 	Converts the bitmap to a 32-bit float image. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertToFloat
 	*/
-	BOOL convertToFloat();
+	FIBOOL convertToFloat();
 
 	/** 
 	Converts the bitmap to a 96-bit RGBF image. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertToRGBF
 	*/
-	BOOL convertToRGBF();
+	FIBOOL convertToRGBF();
 
 	/** 
 	Converts the bitmap to a 128-bit RGBAF image. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertToRGBAF
 	*/
-	BOOL convertToRGBAF();
+	FIBOOL convertToRGBAF();
 
 	/** 
 	Converts the bitmap to a 16-bit unsigned short image. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertToUINT16
 	*/
-	BOOL convertToUINT16();
+	FIBOOL convertToUINT16();
 
 	/** 
 	Converts the bitmap to a 48-bit RGB16 image. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertToRGB16
 	*/
-	BOOL convertToRGB16();
+	FIBOOL convertToRGB16();
 
 	/** 
 	Converts the bitmap to a 64-bit RGBA16 image. 
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ConvertToRGBA16
 	*/
-	BOOL convertToRGBA16();
+	FIBOOL convertToRGBA16();
 
 	/**
 	Converts a High Dynamic Range image (48-bit RGB or 96-bit RGB Float) to a 24-bit RGB image. 
@@ -759,7 +759,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_ToneMapping, FreeImage_TmoReinhard05Ex
 	*/
-	BOOL toneMapping(FREE_IMAGE_TMO tmo, double first_param = 0, double second_param = 0, double third_param = 1, double fourth_param = 0);
+	FIBOOL toneMapping(FREE_IMAGE_TMO tmo, double first_param = 0, double second_param = 0, double third_param = 1, double fourth_param = 0);
 
 	//@}
 
@@ -770,7 +770,7 @@ public:
 	Returns TRUE if the image is transparent, returns FALSE otherwise
 	@see FreeImage_IsTransparent
 	*/
-	BOOL isTransparent() const;
+	FIBOOL isTransparent() const;
 
 	/**
 	8-bit transparency : get the number of transparent colors.
@@ -784,19 +784,19 @@ public:
 	@return Returns a pointer to the bitmap’s transparency table.
 	@see FreeImage_GetTransparencyTable
 	*/
-	BYTE* getTransparencyTable() const;
+	uint8_t* getTransparencyTable() const;
 
 	/** 
 	8-bit transparency : set the bitmap’s transparency table.
 	@see FreeImage_SetTransparencyTable
 	*/
-	void setTransparencyTable(BYTE *table, int count);
+	void setTransparencyTable(uint8_t *table, int count);
 
 	/**
 	Returns TRUE when the image has a file background color, FALSE otherwise.
 	@see FreeImage_HasBackgroundColor
 	*/
-	BOOL hasFileBkColor() const;
+	FIBOOL hasFileBkColor() const;
 
 	/**
 	@brief Retrieves the file background color of an image. 
@@ -806,7 +806,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_GetBackgroundColor
 	*/
-	BOOL getFileBkColor(RGBQUAD *bkcolor) const;
+	FIBOOL getFileBkColor(FIRGBA8 *bkcolor) const;
 
 	/**
 	@brief Set the file background color of an image. 
@@ -816,7 +816,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise. 
 	@see FreeImage_SetBackgroundColor
 	*/
-	BOOL setFileBkColor(RGBQUAD *bkcolor);
+	FIBOOL setFileBkColor(FIRGBA8 *bkcolor);
 	//@}
 
 	/**@name Channel processing support */
@@ -827,7 +827,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_GetChannel, FREE_IMAGE_COLOR_CHANNEL
 	*/
-	BOOL getChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) const;
+	FIBOOL getChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) const;
 
 	/**
 	@brief Insert a 8-bit dib into a 24- or 32-bit image. 
@@ -836,7 +836,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_SetChannel, FREE_IMAGE_COLOR_CHANNEL
 	*/
-	BOOL setChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel);
+	FIBOOL setChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel);
 
 	/** @brief Split a 24-bit RGB image into 3 greyscale images corresponding to the red, green and blue channels.
 	@param RedChannel Output red channel.
@@ -846,7 +846,7 @@ public:
 	one of the output channel can't be allocated. Returns TRUE otherwise.
 	@see FreeImage_GetChannel
 	*/
-	BOOL splitChannels(fipImage& RedChannel, fipImage& GreenChannel, fipImage& BlueChannel);
+	FIBOOL splitChannels(fipImage& RedChannel, fipImage& GreenChannel, fipImage& BlueChannel);
 
 	/** @brief Builds a 24-bit RGB image given its red, green and blue channel.
 	@param red Input red channel.
@@ -855,7 +855,7 @@ public:
 	@return Returns FALSE if the dib can't be allocated, if the input channels are not 8-bit images. Returns TRUE otherwise.
 	@see FreeImage_SetChannel
 	*/
-	BOOL combineChannels(fipImage& red, fipImage& green, fipImage& blue);
+	FIBOOL combineChannels(fipImage& red, fipImage& green, fipImage& blue);
 	//@}
 
 	/**@name Rotation and flipping */
@@ -871,7 +871,7 @@ public:
 	@return Returns the translated & rotated dib if successful, returns NULL otherwise
 	@see FreeImage_RotateEx
 	*/
-	BOOL rotateEx(double angle, double x_shift, double y_shift, double x_origin, double y_origin, BOOL use_mask);
+	FIBOOL rotateEx(double angle, double x_shift, double y_shift, double x_origin, double y_origin, FIBOOL use_mask);
 
 	/** 
 	Image rotation by means of three shears.
@@ -880,19 +880,19 @@ public:
 	@return Returns rotated dib if successful, returns NULL otherwise
 	@see FreeImage_Rotate
 	*/
-	BOOL rotate(double angle, const void *bkcolor = NULL);
+	FIBOOL rotate(double angle, const void *bkcolor = NULL);
 
 	/**
 	Flip the image horizontally along the vertical axis
 	@see FreeImage_FlipHorizontal
 	*/
-	BOOL flipHorizontal();
+	FIBOOL flipHorizontal();
 
 	/**
 	Flip the image vertically along the horizontal axis
 	@see FreeImage_FlipVertical
 	*/
-	BOOL flipVertical();
+	FIBOOL flipVertical();
 	//@}
 
 	/**@name Color manipulation routines */
@@ -902,7 +902,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_Invert
 	*/
-	BOOL invert();
+	FIBOOL invert();
 	
 	/** @brief Perfoms an histogram transformation on a 8, 24 or 32-bit image 
 	according to the values of a lookup table (LUT).
@@ -917,7 +917,7 @@ public:
 	@return Returns TRUE if the operation was successful, FALSE otherwise
 	@see FreeImage_AdjustCurve, FREE_IMAGE_COLOR_CHANNEL
 	*/
-	BOOL adjustCurve(BYTE *LUT, FREE_IMAGE_COLOR_CHANNEL channel);
+	FIBOOL adjustCurve(uint8_t *LUT, FREE_IMAGE_COLOR_CHANNEL channel);
 
 	/** @brief Performs gamma correction on a 8, 24 or 32-bit image.
 	@param gamma Gamma value to use. A value of 1.0 leaves the image alone, 
@@ -925,7 +925,7 @@ public:
 	@return Returns TRUE if the operation was successful, FALSE otherwise
 	@see FreeImage_AdjustGamma, adjustCurve
 	*/
-	BOOL adjustGamma(double gamma);
+	FIBOOL adjustGamma(double gamma);
 
 	/** @brief Adjusts the brightness of a 8, 24 or 32-bit image by a certain amount.
 	@param percentage Where -100 <= percentage <= 100<br>
@@ -934,7 +934,7 @@ public:
 	@return Returns TRUE if the operation was succesful, FALSE otherwise
 	@see FreeImage_AdjustBrightness, adjustCurve
 	*/
-	BOOL adjustBrightness(double percentage);
+	FIBOOL adjustBrightness(double percentage);
 
 	/** @brief Adjusts the contrast of a 8, 24 or 32-bit image by a certain amount.
 	@param percentage Where -100 <= percentage <= 100<br>
@@ -943,7 +943,7 @@ public:
 	@return Returns TRUE if the operation was succesfull, FALSE otherwise
 	@see FreeImage_AdjustContrast, adjustCurve
 	*/
-	BOOL adjustContrast(double percentage);
+	FIBOOL adjustContrast(double percentage);
 
 	/**
 	Adjusts an image's brightness, contrast and gamma within a single operation. 
@@ -955,7 +955,7 @@ public:
 	@see adjustGamma
 	@see FreeImage_AdjustColors
 	*/
-	BOOL adjustBrightnessContrastGamma(double brightness, double contrast, double gamma);
+	FIBOOL adjustBrightnessContrastGamma(double brightness, double contrast, double gamma);
 
 	/** @brief Computes image histogram
 	
@@ -967,7 +967,7 @@ public:
 	@return Returns TRUE if the operation was succesfull, FALSE otherwise
 	@see FreeImage_GetHistogram
 	*/
-	BOOL getHistogram(DWORD *histo, FREE_IMAGE_COLOR_CHANNEL channel = FICC_BLACK) const;
+	FIBOOL getHistogram(uint32_t *histo, FREE_IMAGE_COLOR_CHANNEL channel = FICC_BLACK) const;
 	//@}
 
 	/**@name Upsampling / downsampling */
@@ -981,7 +981,7 @@ public:
 	@return Returns TRUE if the operation was successful, FALSE otherwise
 	@see FreeImage_Rescale, FREE_IMAGE_FILTER
 	*/
-	BOOL rescale(unsigned new_width, unsigned new_height, FREE_IMAGE_FILTER filter);
+	FIBOOL rescale(unsigned new_width, unsigned new_height, FREE_IMAGE_FILTER filter);
 
 	/** @brief Creates a thumbnail image keeping aspect ratio
 
@@ -990,7 +990,7 @@ public:
 	@return Returns TRUE if the operation was successful, FALSE otherwise
 	@see FreeImage_MakeThumbnail
 	*/
-	BOOL makeThumbnail(unsigned max_size, BOOL convert = TRUE);
+	FIBOOL makeThumbnail(unsigned max_size, FIBOOL convert = TRUE);
 	//@}
 
 	/**@name Image status */
@@ -1002,7 +1002,7 @@ public:
 	@param bStatus TRUE if the image should be marked as modified, FALSE otherwise
 	@see isModified
 	*/
-	void setModified(BOOL bStatus = TRUE) {
+	void setModified(FIBOOL bStatus = TRUE) {
 		_bHasChanged = bStatus;
 	}
 
@@ -1011,7 +1011,7 @@ public:
 	@return Returns TRUE if the image is marked as modified, FALSE otherwise
 	@see setModified
 	*/
-	BOOL isModified() {
+	FIBOOL isModified() {
 		return _bHasChanged;
 	}
 	//@}
@@ -1032,7 +1032,7 @@ public:
 	@return Returns TRUE if the operation was succesfull, FALSE otherwise
 	@see FreeImage_GetMetadata
 	*/
-	BOOL getMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag) const;
+	FIBOOL getMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag) const;
 	/**
 	Attach a new FreeImage tag to the dib.<br>
 	<b>Sample use</b> : <br>
@@ -1052,7 +1052,7 @@ public:
 	@return Returns TRUE if the operation was succesfull, FALSE otherwise
 	@see FreeImage_SetMetadata
 	*/
-	BOOL setMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag);
+	FIBOOL setMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag);
 	
 	/**
 	Clear all metadata contained in the dib
@@ -1063,7 +1063,7 @@ public:
   protected:
 	/**@name Internal use */
 	//@{
-	  BOOL replace(FIBITMAP *new_dib);
+	  FIBOOL replace(FIBITMAP *new_dib);
 	//@}
 
 };
@@ -1098,7 +1098,7 @@ public:
 	virtual void clear();
 
 	/// Returns TRUE if the image is allocated, FALSE otherwise
-	BOOL isValid() const;
+	FIBOOL isValid() const;
 	//@}
 
 	/**@name Copying */
@@ -1123,24 +1123,24 @@ public:
 	/** Clone function used for clipboard copy.<br>
 	Convert the FIBITMAP image to a DIB, 
 	and transfer the DIB in a global bitmap handle.<br>
-	For non standard bitmaps, the BITMAPINFOHEADER->biCompression field is set to 0xFF + FreeImage_GetImageType(_dib), 
+	For non standard bitmaps, the FIBITMAPINFOHEADER->biCompression field is set to 0xFF + FreeImage_GetImageType(_dib), 
 	in order to recognize the bitmap as non standard. 
 	*/
 	HANDLE copyToHandle() const;
 
 	/** Copy constructor used for clipboard paste.<br>
 	Converts a global object to a FIBITMAP. The clipboard format must be CF_DIB.<br>
-	When the BITMAPINFOHEADER->biCompression field is set to 0xFF + [one of the predefined FREE_IMAGE_TYPE], 
+	When the FIBITMAPINFOHEADER->biCompression field is set to 0xFF + [one of the predefined FREE_IMAGE_TYPE], 
 	the bitmap is recognized as non standard and correctly copied. 
 	@return Returns TRUE if successful, returns FALSE otherwise
 	*/
-	BOOL copyFromHandle(HANDLE hMem);
+	FIBOOL copyFromHandle(HANDLE hMem);
 
 	/** Copy constructor.<br>
 	Converts a HBITMAP object to a FIBITMAP.
 	@return Returns TRUE if successful, returns FALSE otherwise
 	*/
-	BOOL copyFromBitmap(HBITMAP hbmp);
+	FIBOOL copyFromBitmap(HBITMAP hbmp);
 	//@}
 
 	/**@name Clipboard operations */
@@ -1151,13 +1151,13 @@ public:
 	In MFC, you can use AfxGetApp()->m_pMainWnd->GetSafeHwnd().
 	@return Returns TRUE if successful, returns FALSE otherwise
 	*/
-	BOOL copyToClipboard(HWND hWndNewOwner) const;
+	FIBOOL copyToClipboard(HWND hWndNewOwner) const;
 
 	/**
 	Retrieves data from the clipboard. The clipboard format must be CF_DIB.
 	@return Returns TRUE if successful, returns FALSE otherwise
 	*/
-	BOOL pasteFromClipboard();
+	FIBOOL pasteFromClipboard();
 	//@}
 
 	/**@name Screen capture */
@@ -1167,7 +1167,7 @@ public:
 	@param hWndSelectedWindow Handle to the window to be captured
 	@return Returns TRUE if successful, returns FALSE otherwise
 	*/
-	BOOL captureWindow(HWND hWndApplicationWindow, HWND hWndSelectedWindow);
+	FIBOOL captureWindow(HWND hWndApplicationWindow, HWND hWndSelectedWindow);
 	//@}
 
 
@@ -1203,7 +1203,7 @@ public:
 	@see FreeImage_Composite
 	@see setToneMappingOperator
 	*/
-	void drawEx(HDC hDC, RECT& rcDest, BOOL useFileBkg = FALSE, RGBQUAD *appBkColor = NULL, FIBITMAP *bg = NULL) const;
+	void drawEx(HDC hDC, RECT& rcDest, FIBOOL useFileBkg = FALSE, FIRGBA8 *appBkColor = NULL, FIBITMAP *bg = NULL) const;
 
 	/**
 	Select a tone mapping algorithm used for drawing and set the image as modified 
@@ -1234,7 +1234,7 @@ protected:
 	/// DIB used for display (this allow to display non-standard bitmaps)
 	mutable FIBITMAP *_display_dib;
 	/// remember to delete _display_dib
-	mutable BOOL _bDeleteMe;
+	mutable FIBOOL _bDeleteMe;
 	/// tone mapping operator
 	FREE_IMAGE_TMO _tmo;
 	/// first tone mapping algorithm parameter
@@ -1273,7 +1273,7 @@ public :
 	@param size_in_bytes Buffer size in bytes
 	@see FreeImage_OpenMemory
 	*/
-    fipMemoryIO(BYTE *data = NULL, DWORD size_in_bytes = 0);
+    fipMemoryIO(uint8_t *data = NULL, uint32_t size_in_bytes = 0);
 
 	/** Destructor.
 	Free any allocated memory
@@ -1289,7 +1289,7 @@ public :
 
 	/** Returns TRUE if the internal memory buffer is a valid buffer, returns FALSE otherwise
 	*/
-	BOOL isValid() const;
+	FIBOOL isValid() const;
 
 	/** Returns the buffer image format
 	@see FreeImage_GetFileTypeFromMemory
@@ -1330,7 +1330,7 @@ public :
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SaveToMemory
 	*/
-	BOOL save(FREE_IMAGE_FORMAT fif, FIBITMAP *dib, int flags = 0);
+	FIBOOL save(FREE_IMAGE_FORMAT fif, FIBITMAP *dib, int flags = 0);
 	/**
 	Saves a multi-page bitmap to a memory stream
 	@param fif Format identifier (FreeImage format)
@@ -1339,7 +1339,7 @@ public :
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SaveMultiBitmapToMemory
 	*/
-	BOOL saveMultiPage(FREE_IMAGE_FORMAT fif, FIMULTIBITMAP *bitmap, int flags = 0);
+	FIBOOL saveMultiPage(FREE_IMAGE_FORMAT fif, FIMULTIBITMAP *bitmap, int flags = 0);
 	/**
 	Reads data from a memory stream
 	@param buffer Storage location for data
@@ -1367,14 +1367,14 @@ public :
 	Moves the memory pointer to a specified location
 	@see FreeImage_SeekMemory
 	*/
-	BOOL seek(long offset, int origin);
+	FIBOOL seek(long offset, int origin);
 	/**
 	Provides a direct buffer access to a memory stream
 	@param data Pointer to the memory buffer (returned value)
 	@param size_in_bytes Buffer size in bytes (returned value)
 	@see FreeImage_AcquireMemory
 	*/
-	BOOL acquire(BYTE **data, DWORD *size_in_bytes);
+	FIBOOL acquire(uint8_t **data, uint32_t *size_in_bytes);
 	//@}
 
 private:
@@ -1398,14 +1398,14 @@ protected:
 	/// Pointer to a multi-page file stream
 	FIMULTIBITMAP *_mpage;
 	/// TRUE when using a memory cache, FALSE otherwise
-	BOOL _bMemoryCache;
+	FIBOOL _bMemoryCache;
 
 public:
 	/**
 	Constructor
 	@param keep_cache_in_memory When it is TRUE, all gathered bitmap data in the page manipulation process is kept in memory, otherwise it is lazily flushed to a temporary file on the hard disk in 64 Kb blocks.
 	*/
-	fipMultiPage(BOOL keep_cache_in_memory = FALSE);
+	fipMultiPage(FIBOOL keep_cache_in_memory = FALSE);
 
 	/**
 	Destructor
@@ -1414,7 +1414,7 @@ public:
 	virtual ~fipMultiPage();
 
 	/// Returns TRUE if the multi-page stream is opened
-	BOOL isValid() const;
+	FIBOOL isValid() const;
 
 	/**
 	Returns a pointer to the FIMULTIBITMAP data. Used for direct access from FREEIMAGE functions 
@@ -1433,7 +1433,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_OpenMultiBitmap
 	*/
-	BOOL open(const char* lpszPathName, BOOL create_new, BOOL read_only, int flags = 0);
+	FIBOOL open(const char* lpszPathName, FIBOOL create_new, FIBOOL read_only, int flags = 0);
 
 	/**
 	Open a multi-page memory stream as read/write. 
@@ -1442,7 +1442,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_LoadMultiBitmapFromMemory
 	*/
-	BOOL open(fipMemoryIO& memIO, int flags = 0);
+	FIBOOL open(fipMemoryIO& memIO, int flags = 0);
 
 	/**
 	Open a multi-page image as read/write, using the specified FreeImageIO struct and fi_handle, and an optional flag.
@@ -1452,7 +1452,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_OpenMultiBitmapFromHandle
 	*/
-	BOOL open(FreeImageIO *io, fi_handle handle, int flags = 0);
+	FIBOOL open(FreeImageIO *io, fi_handle handle, int flags = 0);
 
 	/**
 	Close a file stream
@@ -1460,7 +1460,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_CloseMultiBitmap
 	*/
-	BOOL close(int flags = 0);
+	FIBOOL close(int flags = 0);
 
 	/**
 	Saves a multi-page image using the specified FreeImageIO struct and fi_handle, and an optional flag.
@@ -1471,7 +1471,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_SaveMultiBitmapToHandle, FreeImage documentation
 	*/
-	BOOL saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flags = 0) const;
+	FIBOOL saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flags = 0) const;
 
 	/**
 	Saves a multi-page image using the specified memory stream and an optional flag.
@@ -1481,7 +1481,7 @@ public:
 	@return Returns TRUE if successful, FALSE otherwise.
 	@see FreeImage_SaveMultiBitmapToMemory, FreeImage documentation
 	*/
-	BOOL saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flags = 0) const;
+	FIBOOL saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flags = 0) const;
 
 	/**
 	Returns the number of pages currently available in the multi-paged bitmap
@@ -1518,7 +1518,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_MovePage
 	*/
-	BOOL movePage(int target, int source);
+	FIBOOL movePage(int target, int source);
 
 	/**
 	Locks a page in memory for editing. You must call unlockPage to free the page<br>
@@ -1545,7 +1545,7 @@ public:
 	@param changed When TRUE, the page is marked changed and the new page data is applied in the multi-page bitmap.
 	@see FreeImage_UnlockPage
 	*/
-	void unlockPage(fipImage& image, BOOL changed);
+	void unlockPage(fipImage& image, FIBOOL changed);
 
 	/**
 	Returns an array of page-numbers that are currently locked in memory. 
@@ -1555,7 +1555,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_GetLockedPageNumbers
 	*/
-	BOOL getLockedPageNumbers(int *pages, int *count) const;
+	FIBOOL getLockedPageNumbers(int *pages, int *count) const;
 };
 
 // ----------------------------------------------------------
@@ -1592,7 +1592,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_CreateTag
 	*/
-	BOOL setKeyValue(const char *key, const char *value);
+	FIBOOL setKeyValue(const char *key, const char *value);
 
 	//@}
 
@@ -1626,7 +1626,7 @@ public:
 	}
 
 	/// Returns TRUE if the tag is allocated, FALSE otherwise
-	BOOL isValid() const;
+	FIBOOL isValid() const;
 
 	/**@name Tag accessors */
 	//@{	
@@ -1644,7 +1644,7 @@ public:
 	Returns the tag ID if available, returns 0 otherwise
 	@see FreeImage_GetTagID
 	*/
-	WORD getID() const;
+	uint16_t getID() const;
 	/**
 	Returns the tag data type 
 	@see FreeImage_GetTagType
@@ -1654,12 +1654,12 @@ public:
 	Returns the number of components in the tag (in tag type units)
 	@see FreeImage_GetTagCount
 	*/
-	DWORD getCount() const;
+	uint32_t getCount() const;
 	/**
 	Returns the length of the tag value in bytes
 	@see FreeImage_GetTagLength
 	*/
-	DWORD getLength() const;
+	uint32_t getLength() const;
 	/**
 	Returns the tag value
 	@see FreeImage_GetTagValue
@@ -1670,43 +1670,43 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SetTagKey
 	*/
-	BOOL setKey(const char *key);
+	FIBOOL setKey(const char *key);
 	/**
 	Set the (usually optional) tag description
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SetTagDescription
 	*/
-	BOOL setDescription(const char *description);
+	FIBOOL setDescription(const char *description);
 	/**
 	Set the (usually optional) tad ID
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SetTagID
 	*/
-	BOOL setID(WORD id);
+	FIBOOL setID(uint16_t id);
 	/**
 	Set the tag data type 
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SetTagType
 	*/
-	BOOL setType(FREE_IMAGE_MDTYPE type);
+	FIBOOL setType(FREE_IMAGE_MDTYPE type);
 	/**
 	Set the number of data in the tag 
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SetTagCount
 	*/
-	BOOL setCount(DWORD count);
+	FIBOOL setCount(uint32_t count);
 	/**
 	Set the length of the tag value, in bytes 
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SetTagLength
 	*/
-	BOOL setLength(DWORD length);
+	FIBOOL setLength(uint32_t length);
 	/**
 	Set the tag value 
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_SetTagValue
 	*/
-	BOOL setValue(const void *value);
+	FIBOOL setValue(const void *value);
 
 	//@}
 
@@ -1753,7 +1753,7 @@ protected:
 
 public:
 	/// Returns TRUE if the search handle is allocated, FALSE otherwise
-	BOOL isValid() const;
+	FIBOOL isValid() const;
 
 	/// Constructor
 	fipMetadataFind();
@@ -1771,7 +1771,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise
 	@see FreeImage_FindFirstMetadata
 	*/
-	BOOL findFirstMetadata(FREE_IMAGE_MDMODEL model, fipImage& image, fipTag& tag);
+	FIBOOL findFirstMetadata(FREE_IMAGE_MDMODEL model, fipImage& image, fipTag& tag);
 	/**
 	Find the next tag, if any, that matches the metadata model argument 
 	in a previous call to findFirstMetadata
@@ -1779,7 +1779,7 @@ public:
 	@return Returns TRUE if successful, returns FALSE otherwise, indicating that no more matching tags could be found
 	@see FreeImage_FindNextMetadata
 	*/
-	BOOL findNextMetadata(fipTag& tag);
+	FIBOOL findNextMetadata(fipTag& tag);
 
 };
 

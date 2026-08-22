@@ -25,7 +25,7 @@
 /**
 Test thumbnail loading
 */
-static BOOL testLoadThumbnail(const char *lpszPathName, int flags) {
+static FIBOOL testLoadThumbnail(const char *lpszPathName, int flags) {
 	FIBITMAP *dib = NULL;
 
 	try {
@@ -55,8 +55,8 @@ static BOOL testLoadThumbnail(const char *lpszPathName, int flags) {
 /**
 Test thumbnail saving
 */
-static BOOL testSaveThumbnail(const char *lpszPathName, int flags) {
-	BOOL bResult = FALSE;
+static FIBOOL testSaveThumbnail(const char *lpszPathName, int flags) {
+	FIBOOL bResult = FALSE;
 	FIBITMAP *dib = NULL;
 	FIBITMAP *t_clone = NULL;
 	const char *lpszImagePathName = "exif_new_thumb.jpg";
@@ -123,7 +123,7 @@ static BOOL testSaveThumbnail(const char *lpszPathName, int flags) {
 Test thumbnail functions
 */
 void testThumbnail(const char *lpszPathName, int flags) {
-	BOOL bResult = FALSE;
+	FIBOOL bResult = FALSE;
 
 	printf("testThumbnail ...\n");
 
@@ -131,9 +131,10 @@ void testThumbnail(const char *lpszPathName, int flags) {
 	bResult = testLoadThumbnail(lpszPathName, flags);
 	assert(bResult);
 
+#if FREEIMAGE_WITH_LIBTIFF
 	// Thumbnail saving
 	bResult = testSaveThumbnail(lpszPathName, flags);
 	assert(bResult);
-
+#endif
 }
 

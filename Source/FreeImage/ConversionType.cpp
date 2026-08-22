@@ -2,7 +2,7 @@
 // Bitmap conversion routines
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 // - Tanner Helland (tannerhelland@users.sf.net)
 //
 // This file is part of FreeImage 3
@@ -38,25 +38,25 @@ public:
 template<class Tdst, class Tsrc> FIBITMAP* 
 CONVERT_TYPE<Tdst, Tsrc>::convert(FIBITMAP *src, FREE_IMAGE_TYPE dst_type) {
 
-	FIBITMAP *dst = NULL;
+	FIBITMAP *dst{};
 
-	unsigned width	= FreeImage_GetWidth(src);
-	unsigned height = FreeImage_GetHeight(src);
-	unsigned bpp	= FreeImage_GetBPP(src);
+	const unsigned width	= FreeImage_GetWidth(src);
+	const unsigned height = FreeImage_GetHeight(src);
+	const unsigned bpp	= FreeImage_GetBPP(src);
 
 	// allocate dst image
 
 	dst = FreeImage_AllocateT(dst_type, width, height, bpp, 
 			FreeImage_GetRedMask(src), FreeImage_GetGreenMask(src), FreeImage_GetBlueMask(src));
-	if(!dst) return NULL;
+	if (!dst) return nullptr;
 
 	// convert from src_type to dst_type
 	
-	for(unsigned y = 0; y < height; y++) {
+	for (unsigned y = 0; y < height; y++) {
 		const Tsrc *src_bits = reinterpret_cast<Tsrc*>(FreeImage_GetScanLine(src, y));
 		Tdst *dst_bits = reinterpret_cast<Tdst*>(FreeImage_GetScanLine(dst, y));
 
-		for(unsigned x = 0; x < width; x++) {
+		for (unsigned x = 0; x < width; x++) {
 			*dst_bits++ = static_cast<Tdst>(*src_bits++);
 		}
 	}
@@ -67,52 +67,52 @@ CONVERT_TYPE<Tdst, Tsrc>::convert(FIBITMAP *src, FREE_IMAGE_TYPE dst_type) {
 
 /** Convert a greyscale image of type Tsrc to a 8-bit grayscale dib.
 	Conversion is done using either a linear scaling from [min, max] to [0, 255]
-	or a rounding from src_pixel to (BYTE) MIN(255, MAX(0, q)) where int q = int(src_pixel + 0.5); 
+	or a rounding from src_pixel to (uint8_t) clamp(q, 0, 255) where int q = int(src_pixel + 0.5); 
 */
 template<class Tsrc>
 class CONVERT_TO_BYTE
 {
 public:
-	FIBITMAP* convert(FIBITMAP *src, BOOL scale_linear);
+	FIBITMAP* convert(FIBITMAP *src, FIBOOL scale_linear);
 };
 
 template<class Tsrc> FIBITMAP* 
-CONVERT_TO_BYTE<Tsrc>::convert(FIBITMAP *src, BOOL scale_linear) {
-	FIBITMAP *dst = NULL;
+CONVERT_TO_BYTE<Tsrc>::convert(FIBITMAP *src, FIBOOL scale_linear) {
+	FIBITMAP *dst{};
 	unsigned x, y;
 
-	unsigned width	= FreeImage_GetWidth(src);
-	unsigned height = FreeImage_GetHeight(src);
+	const unsigned width	= FreeImage_GetWidth(src);
+	const unsigned height = FreeImage_GetHeight(src);
 
 	// allocate a 8-bit dib
 
 	dst = FreeImage_AllocateT(FIT_BITMAP, width, height, 8, 0, 0, 0);
-	if(!dst) return NULL;
+	if (!dst) return nullptr;
 
 	// build a greyscale palette
-	RGBQUAD *pal = FreeImage_GetPalette(dst);
-	for(int i = 0; i < 256; i++) {
-		pal[i].rgbRed = (BYTE)i;
-		pal[i].rgbGreen = (BYTE)i;
-		pal[i].rgbBlue = (BYTE)i;
+	FIRGBA8 *pal = FreeImage_GetPalette(dst);
+	for (int i = 0; i < 256; i++) {
+		pal[i].red = (uint8_t)i;
+		pal[i].green = (uint8_t)i;
+		pal[i].blue = (uint8_t)i;
 	}
 
 	// convert the src image to dst
 	// (FIBITMAP are stored upside down)
-	if(scale_linear) {
+	if (scale_linear) {
 		Tsrc max, min;
 		double scale;
 
 		// find the min and max value of the image
 		Tsrc l_min, l_max;
 		min = 255, max = 0;
-		for(y = 0; y < height; y++) {
+		for (y = 0; y < height; y++) {
 			Tsrc *bits = reinterpret_cast<Tsrc*>(FreeImage_GetScanLine(src, y));
 			MAXMIN(bits, width, l_max, l_min);
-			if(l_max > max) max = l_max;
-			if(l_min < min) min = l_min;
+			if (l_max > max) max = l_max;
+			if (l_min < min) min = l_min;
 		}
-		if(max == min) {
+		if (max == min) {
 			max = 255; min = 0;
 		}
 
@@ -120,21 +120,21 @@ CONVERT_TO_BYTE<Tsrc>::convert(FIBITMAP *src, BOOL scale_linear) {
 		scale = 255 / (double)(max - min);
 
 		// scale to 8-bit
-		for(y = 0; y < height; y++) {
+		for (y = 0; y < height; y++) {
 			Tsrc *src_bits = reinterpret_cast<Tsrc*>(FreeImage_GetScanLine(src, y));
-			BYTE *dst_bits = FreeImage_GetScanLine(dst, y);
-			for(x = 0; x < width; x++) {
-				dst_bits[x] = (BYTE)( scale * (src_bits[x] - min) + 0.5);
+			uint8_t *dst_bits = FreeImage_GetScanLine(dst, y);
+			for (x = 0; x < width; x++) {
+				dst_bits[x] = (uint8_t)( scale * (src_bits[x] - min) + 0.5);
 			}
 		}
 	} else {
-		for(y = 0; y < height; y++) {
+		for (y = 0; y < height; y++) {
 			Tsrc *src_bits = reinterpret_cast<Tsrc*>(FreeImage_GetScanLine(src, y));
-			BYTE *dst_bits = FreeImage_GetScanLine(dst, y);
-			for(x = 0; x < width; x++) {
+			uint8_t *dst_bits = FreeImage_GetScanLine(dst, y);
+			for (x = 0; x < width; x++) {
 				// rounding
 				int q = int(src_bits[x] + 0.5);
-				dst_bits[x] = (BYTE) MIN(255, MAX(0, q));
+				dst_bits[x] = (uint8_t) std::clamp(q, 0, 255);
 			}
 		}
 	}
@@ -153,23 +153,23 @@ public:
 
 template<class Tsrc> FIBITMAP* 
 CONVERT_TO_COMPLEX<Tsrc>::convert(FIBITMAP *src) {
-	FIBITMAP *dst = NULL;
+	FIBITMAP *dst{};
 
-	unsigned width	= FreeImage_GetWidth(src);
-	unsigned height = FreeImage_GetHeight(src);
+	const unsigned width	= FreeImage_GetWidth(src);
+	const unsigned height = FreeImage_GetHeight(src);
 
 	// allocate dst image
 
 	dst = FreeImage_AllocateT(FIT_COMPLEX, width, height);
-	if(!dst) return NULL;
+	if (!dst) return nullptr;
 
 	// convert from src_type to FIT_COMPLEX
 	
-	for(unsigned y = 0; y < height; y++) {
+	for (unsigned y = 0; y < height; y++) {
 		const Tsrc *src_bits = reinterpret_cast<Tsrc*>(FreeImage_GetScanLine(src, y));
 		FICOMPLEX *dst_bits = (FICOMPLEX *)FreeImage_GetScanLine(dst, y);
 
-		for(unsigned x = 0; x < width; x++) {
+		for (unsigned x = 0; x < width; x++) {
 			dst_bits[x].r = (double)src_bits[x];
 			dst_bits[x].i = 0;
 		}
@@ -180,41 +180,41 @@ CONVERT_TO_COMPLEX<Tsrc>::convert(FIBITMAP *src) {
 
 // ----------------------------------------------------------
 
-// Convert from type BYTE to type X
-CONVERT_TYPE<unsigned short, BYTE>	convertByteToUShort;
-CONVERT_TYPE<short, BYTE>			convertByteToShort;
-CONVERT_TYPE<DWORD, BYTE>			convertByteToULong;
-CONVERT_TYPE<LONG, BYTE>			convertByteToLong;
-CONVERT_TYPE<float, BYTE>			convertByteToFloat;
-CONVERT_TYPE<double, BYTE>			convertByteToDouble;
+// Convert from type uint8_t to type X
+CONVERT_TYPE<unsigned short, uint8_t>	convertByteToUShort;
+CONVERT_TYPE<short, uint8_t>			convertByteToShort;
+CONVERT_TYPE<uint32_t, uint8_t>			convertByteToULong;
+CONVERT_TYPE<int32_t, uint8_t>			convertByteToLong;
+CONVERT_TYPE<float, uint8_t>			convertByteToFloat;
+CONVERT_TYPE<double, uint8_t>			convertByteToDouble;
 
-// Convert from type X to type BYTE
+// Convert from type X to type uint8_t
 CONVERT_TO_BYTE<unsigned short>	convertUShortToByte;
 CONVERT_TO_BYTE<short>			convertShortToByte;
-CONVERT_TO_BYTE<DWORD>			convertULongToByte;
-CONVERT_TO_BYTE<LONG>			convertLongToByte;
+CONVERT_TO_BYTE<uint32_t>			convertULongToByte;
+CONVERT_TO_BYTE<int32_t>			convertLongToByte;
 CONVERT_TO_BYTE<float>			convertFloatToByte;
 CONVERT_TO_BYTE<double>			convertDoubleToByte;
 
 // Convert from type X to type float
 CONVERT_TYPE<float, unsigned short>	convertUShortToFloat;
 CONVERT_TYPE<float, short>			convertShortToFloat;
-CONVERT_TYPE<float, DWORD>			convertULongToFloat;
-CONVERT_TYPE<float, LONG>			convertLongToFloat;
+CONVERT_TYPE<float, uint32_t>			convertULongToFloat;
+CONVERT_TYPE<float, int32_t>			convertLongToFloat;
 
 // Convert from type X to type double
 CONVERT_TYPE<double, unsigned short>	convertUShortToDouble;
 CONVERT_TYPE<double, short>				convertShortToDouble;
-CONVERT_TYPE<double, DWORD>				convertULongToDouble;
-CONVERT_TYPE<double, LONG>				convertLongToDouble;
+CONVERT_TYPE<double, uint32_t>				convertULongToDouble;
+CONVERT_TYPE<double, int32_t>				convertLongToDouble;
 CONVERT_TYPE<double, float>				convertFloatToDouble;
 
 // Convert from type X to type FICOMPLEX
-CONVERT_TO_COMPLEX<BYTE>			convertByteToComplex;
+CONVERT_TO_COMPLEX<uint8_t>			convertByteToComplex;
 CONVERT_TO_COMPLEX<unsigned short>	convertUShortToComplex;
 CONVERT_TO_COMPLEX<short>			convertShortToComplex;
-CONVERT_TO_COMPLEX<DWORD>			convertULongToComplex;
-CONVERT_TO_COMPLEX<LONG>			convertLongToComplex;
+CONVERT_TO_COMPLEX<uint32_t>			convertULongToComplex;
+CONVERT_TO_COMPLEX<int32_t>			convertLongToComplex;
 CONVERT_TO_COMPLEX<float>			convertFloatToComplex;
 CONVERT_TO_COMPLEX<double>			convertDoubleToComplex;
 
@@ -234,16 +234,16 @@ For complex images, the magnitude is extracted as a double image, then converted
 @param scale_linear Linear scaling / rounding switch
 */
 FIBITMAP* DLL_CALLCONV
-FreeImage_ConvertToStandardType(FIBITMAP *src, BOOL scale_linear) {
-	FIBITMAP *dst = NULL;
+FreeImage_ConvertToStandardType(FIBITMAP *src, FIBOOL scale_linear) {
+	FIBITMAP *dst{};
 
-	if(!src) return NULL;
+	if (!src) return nullptr;
 
 	// convert from src_type to FIT_BITMAP
 
 	const FREE_IMAGE_TYPE src_type = FreeImage_GetImageType(src);
 
-	switch(src_type) {
+	switch (src_type) {
 		case FIT_BITMAP:	// standard image: 1-, 4-, 8-, 16-, 24-, 32-bit
 			dst = FreeImage_Clone(src);
 			break;
@@ -269,7 +269,7 @@ FreeImage_ConvertToStandardType(FIBITMAP *src, BOOL scale_linear) {
 			{
 				// Convert to type FIT_DOUBLE
 				FIBITMAP *dib_double = FreeImage_GetComplexChannel(src, FICC_MAG);
-				if(dib_double) {
+				if (dib_double) {
 					// Convert to a standard bitmap (linear scaling)
 					dst = convertDoubleToByte.convert(dib_double, scale_linear);
 					// Free image of type FIT_DOUBLE
@@ -287,7 +287,7 @@ FreeImage_ConvertToStandardType(FIBITMAP *src, BOOL scale_linear) {
 			break;
 	}
 
-	if(NULL == dst) {
+	if (!dst) {
 		FreeImage_OutputMessageProc(FIF_UNKNOWN, "FREE_IMAGE_TYPE: Unable to convert from type %d to type %d.\n No such conversion exists.", src_type, FIT_BITMAP);
 	} else {
 		// copy metadata from src to dst
@@ -304,44 +304,44 @@ FreeImage_ConvertToStandardType(FIBITMAP *src, BOOL scale_linear) {
 // ----------------------------------------------------------
 
 FIBITMAP* DLL_CALLCONV
-FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_linear) {
-	FIBITMAP *dst = NULL;
+FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, FIBOOL scale_linear) {
+	FIBITMAP *dst{};
 
-	if(!FreeImage_HasPixels(src)) return NULL;
+	if (!FreeImage_HasPixels(src)) return nullptr;
 
 	// convert from src_type to dst_type
 
 	const FREE_IMAGE_TYPE src_type = FreeImage_GetImageType(src);
 
-	if(src_type == dst_type) {
+	if (src_type == dst_type) {
 		return FreeImage_Clone(src);
 	}
 
 	const unsigned src_bpp = FreeImage_GetBPP(src);
 
-	switch(src_type) {
+	switch (src_type) {
 		case FIT_BITMAP:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_UINT16:
 					dst = FreeImage_ConvertToUINT16(src);
 					break;
 				case FIT_INT16:
-					dst = (src_bpp == 8) ? convertByteToShort.convert(src, dst_type) : NULL;
+					dst = (src_bpp == 8) ? convertByteToShort.convert(src, dst_type) : nullptr;
 					break;
 				case FIT_UINT32:
-					dst = (src_bpp == 8) ? convertByteToULong.convert(src, dst_type) : NULL;
+					dst = (src_bpp == 8) ? convertByteToULong.convert(src, dst_type) : nullptr;
 					break;
 				case FIT_INT32:
-					dst = (src_bpp == 8) ? convertByteToLong.convert(src, dst_type) : NULL;
+					dst = (src_bpp == 8) ? convertByteToLong.convert(src, dst_type) : nullptr;
 					break;
 				case FIT_FLOAT:
 					dst = FreeImage_ConvertToFloat(src);
 					break;
 				case FIT_DOUBLE:
-					dst = (src_bpp == 8) ? convertByteToDouble.convert(src, dst_type) : NULL;
+					dst = (src_bpp == 8) ? convertByteToDouble.convert(src, dst_type) : nullptr;
 					break;
 				case FIT_COMPLEX:
-					dst = (src_bpp == 8) ? convertByteToComplex.convert(src) : NULL;
+					dst = (src_bpp == 8) ? convertByteToComplex.convert(src) : nullptr;
 					break;
 				case FIT_RGB16:
 					dst = FreeImage_ConvertToRGB16(src);
@@ -358,7 +358,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_UINT16:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertToStandardType(src, scale_linear);
 					break;
@@ -392,7 +392,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_INT16:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertToStandardType(src, scale_linear);
 					break;
@@ -422,7 +422,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_UINT32:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertToStandardType(src, scale_linear);
 					break;
@@ -452,7 +452,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_INT32:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertToStandardType(src, scale_linear);
 					break;
@@ -482,7 +482,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_FLOAT:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertToStandardType(src, scale_linear);
 					break;
@@ -513,7 +513,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_DOUBLE:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertToStandardType(src, scale_linear);
 					break;
@@ -541,7 +541,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_COMPLEX:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					break;
 				case FIT_UINT16:
@@ -567,7 +567,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_RGB16:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertTo24Bits(src);
 					break;
@@ -599,7 +599,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_RGBA16:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					dst = FreeImage_ConvertTo32Bits(src);
 					break;
@@ -631,7 +631,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_RGBF:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					break;
 				case FIT_UINT16:
@@ -659,7 +659,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			}
 			break;
 		case FIT_RGBAF:
-			switch(dst_type) {
+			switch (dst_type) {
 				case FIT_BITMAP:
 					break;
 				case FIT_UINT16:
@@ -688,7 +688,7 @@ FreeImage_ConvertToType(FIBITMAP *src, FREE_IMAGE_TYPE dst_type, BOOL scale_line
 			break;
 	}
 
-	if(NULL == dst) {
+	if (!dst) {
 		FreeImage_OutputMessageProc(FIF_UNKNOWN, "FREE_IMAGE_TYPE: Unable to convert from type %d to type %d.\n No such conversion exists.", src_type, dst_type);
 	} else {
 		// copy metadata from src to dst
