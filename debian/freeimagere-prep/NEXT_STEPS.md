@@ -303,11 +303,22 @@ Debian ships a local patch meanwhile.
    `debian/copyright` (Apache-2.0, no issue); or (b) pester upstream to
    tag proper Yato releases and get it packaged separately in Debian
    first. (a) is the pragmatic short-term choice.
-7. **Full CVE audit against the security tracker** — cross-check
-   https://security-tracker.debian.org/tracker/source-package/freeimage's
-   current CVE list against FreeImageRe's actual fix commits (not just
-   its changelog's self-reported claims) before writing the changelog
-   entry that closes this bug.
+7. **CVE audit — DONE, see `CVE-AUDIT.md`.** Short version: the tracker
+   lists 46 open CVEs (not 39 — the tracker's own summary page undercounts;
+   confirmed against its raw JSON). Cross-checked each one's exact affected
+   function against FreeImageRe's commit history (via GitHub's commit
+   search API, not just changelog claims) and against what Debian already
+   unbundles: **14 confirmed fixed** by FreeImageRe (traceable commits),
+   **1 more claimed** in its changelog but not commit-traceable
+   (CVE-2021-33367), **8 are moot for Debian either way** (they're in
+   FreeImage's *bundled* OpenEXR-2.2/OpenJPEG snapshots, which Debian's
+   packaging — old and new — never ships, always linking system libs
+   instead; worth flagging to the security team as not-affected
+   regardless of this transition), and **23 remain genuinely open even in
+   the actively-maintained fork** (own-code bugs across the TIFF, JPEG,
+   RAS, TARGA, XPM, PSD, IPTC/Exif plugins and the EXR wrapper). The
+   transition measurably helps but does not "close" this bug by itself —
+   say so plainly in the upload changelog rather than implying otherwise.
 8. **debian/copyright needs a full re-audit**, not just a header-note
    update: the fork reorganized `Source/FreeImage/*.cpp` into
    `Source/Plugins/*.cpp`, added new files (HEIF plugin, JXR 3rdParty
