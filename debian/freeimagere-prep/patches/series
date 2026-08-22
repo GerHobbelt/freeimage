@@ -6,3 +6,4 @@ build-freeimageplus.patch
 vendor-yato.patch
 use-system-libopenjpeg.patch
 set-soname.patch
+disable-testing-of-jpeg-transform.patch

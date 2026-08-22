@@ -1,0 +1,41 @@
+Description: Disable testing of JPEG lossless transform
+ FreeImage_JPEGTransform and friends are disabled by
+ disable-private-tiff-api-usage.patch (they need libjpeg-turbo's private
+ transupp.h, not shipped by libjpeg-dev), so TestAPI can't call them
+ either. Same fix as the historical Debian freeimage package's
+ Disable-testing-of-JPEG-transform.patch.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-22
+Index: freeimage/TestAPI/testJPEG.cpp
+===================================================================
+--- freeimage.orig/TestAPI/testJPEG.cpp
++++ freeimage/TestAPI/testJPEG.cpp
+@@ -25,6 +25,7 @@
+ // Local test functions
+ // ----------------------------------------------------------
+ 
++#if 0
+ void testJPEGTransform(const char *src_file) {
+ 	FIBOOL bResult;
+ 	FIBOOL perfect;
+@@ -193,11 +194,13 @@ void testJPEGSameFile(const char *src_fi
+ 	bResult = FreeImage_JPEGTransform("test.jpg", "test.jpg", FIJPEG_OP_ROTATE_270, perfect);
+ 	assert(bResult);
+ }
++#endif
+ 
+ // Main test function
+ // ----------------------------------------------------------
+ 
+ void testJPEG() {
++#if 0
+ 	const char *src_file = "exif.jpg";
+ 
+ 	printf("testJPEG (should throw exceptions) ...\n");
+@@ -213,4 +216,5 @@ void testJPEG() {
+ 
+ 	// using the same file for src & dst is allowed
+ 	testJPEGSameFile(src_file);
++#endif
+ }
