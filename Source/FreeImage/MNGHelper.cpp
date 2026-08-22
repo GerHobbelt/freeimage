@@ -2,7 +2,7 @@
 // MNG / JNG helpers
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -54,12 +54,12 @@ http://libpng.org/pub/mng/spec/
 #define JNG_SUPPORTED
 
 /** Size of a JDAT chunk on writing */
-const DWORD JPEG_CHUNK_SIZE	= 8192;
+const uint32_t JPEG_CHUNK_SIZE	= 8192;
 
 /** PNG signature */
-static const BYTE g_png_signature[8] = { 137, 80, 78, 71, 13, 10, 26, 10 };
+static const uint8_t g_png_signature[8] = { 137, 80, 78, 71, 13, 10, 26, 10 };
 /** JNG signature */
-static const BYTE g_jng_signature[8] = { 139, 74, 78, 71, 13, 10, 26, 10 };
+static const uint8_t g_jng_signature[8] = { 139, 74, 78, 71, 13, 10, 26, 10 };
 
 // --------------------------------------------------------------------------
 
@@ -129,57 +129,57 @@ typedef std::map<std::string, std::string> tEXtMAP;
   portable, we use ASCII numbers like this, not characters.
 */
 
-static BYTE mng_MHDR[5]={ 77,  72,  68,  82, (BYTE) '\0'};
-static BYTE mng_BACK[5]={ 66,  65,  67,  75, (BYTE) '\0'};
-static BYTE mng_BASI[5]={ 66,  65,  83,  73, (BYTE) '\0'};
-static BYTE mng_CLIP[5]={ 67,  76,  73,  80, (BYTE) '\0'};
-static BYTE mng_CLON[5]={ 67,  76,  79,  78, (BYTE) '\0'};
-static BYTE mng_DEFI[5]={ 68,  69,  70,  73, (BYTE) '\0'};
-static BYTE mng_DHDR[5]={ 68,  72,  68,  82, (BYTE) '\0'};
-static BYTE mng_DISC[5]={ 68,  73,  83,  67, (BYTE) '\0'};
-static BYTE mng_ENDL[5]={ 69,  78,  68,  76, (BYTE) '\0'};
-static BYTE mng_FRAM[5]={ 70,  82,  65,  77, (BYTE) '\0'};
-static BYTE mng_IEND[5]={ 73,  69,  78,  68, (BYTE) '\0'};
-static BYTE mng_IHDR[5]={ 73,  72,  68,  82, (BYTE) '\0'};
-static BYTE mng_JHDR[5]={ 74,  72,  68,  82, (BYTE) '\0'};
-static BYTE mng_LOOP[5]={ 76,  79,  79,  80, (BYTE) '\0'};
-static BYTE mng_MAGN[5]={ 77,  65,  71,  78, (BYTE) '\0'};
-static BYTE mng_MEND[5]={ 77,  69,  78,  68, (BYTE) '\0'};
-static BYTE mng_MOVE[5]={ 77,  79,  86,  69, (BYTE) '\0'};
-static BYTE mng_PAST[5]={ 80,  65,  83,  84, (BYTE) '\0'};
-static BYTE mng_PLTE[5]={ 80,  76,  84,  69, (BYTE) '\0'};
-static BYTE mng_SAVE[5]={ 83,  65,  86,  69, (BYTE) '\0'};
-static BYTE mng_SEEK[5]={ 83,  69,  69,  75, (BYTE) '\0'};
-static BYTE mng_SHOW[5]={ 83,  72,  79,  87, (BYTE) '\0'};
-static BYTE mng_TERM[5]={ 84,  69,  82,  77, (BYTE) '\0'};
-static BYTE mng_bKGD[5]={ 98,  75,  71,  68, (BYTE) '\0'};
-static BYTE mng_cHRM[5]={ 99,  72,  82,  77, (BYTE) '\0'};
-static BYTE mng_gAMA[5]={103,  65,  77,  65, (BYTE) '\0'};
-static BYTE mng_iCCP[5]={105,  67,  67,  80, (BYTE) '\0'};
-static BYTE mng_nEED[5]={110,  69,  69,  68, (BYTE) '\0'};
-static BYTE mng_pHYg[5]={112,  72,  89, 103, (BYTE) '\0'};
-static BYTE mng_vpAg[5]={118, 112,  65, 103, (BYTE) '\0'};
-static BYTE mng_pHYs[5]={112,  72,  89, 115, (BYTE) '\0'};
-static BYTE mng_sBIT[5]={115,  66,  73,  84, (BYTE) '\0'};
-static BYTE mng_sRGB[5]={115,  82,  71,  66, (BYTE) '\0'};
-static BYTE mng_tRNS[5]={116,  82,  78,  83, (BYTE) '\0'};
+static uint8_t mng_MHDR[5]={ 77,  72,  68,  82, (uint8_t) '\0'};
+static uint8_t mng_BACK[5]={ 66,  65,  67,  75, (uint8_t) '\0'};
+static uint8_t mng_BASI[5]={ 66,  65,  83,  73, (uint8_t) '\0'};
+static uint8_t mng_CLIP[5]={ 67,  76,  73,  80, (uint8_t) '\0'};
+static uint8_t mng_CLON[5]={ 67,  76,  79,  78, (uint8_t) '\0'};
+static uint8_t mng_DEFI[5]={ 68,  69,  70,  73, (uint8_t) '\0'};
+static uint8_t mng_DHDR[5]={ 68,  72,  68,  82, (uint8_t) '\0'};
+static uint8_t mng_DISC[5]={ 68,  73,  83,  67, (uint8_t) '\0'};
+static uint8_t mng_ENDL[5]={ 69,  78,  68,  76, (uint8_t) '\0'};
+static uint8_t mng_FRAM[5]={ 70,  82,  65,  77, (uint8_t) '\0'};
+static uint8_t mng_IEND[5]={ 73,  69,  78,  68, (uint8_t) '\0'};
+static uint8_t mng_IHDR[5]={ 73,  72,  68,  82, (uint8_t) '\0'};
+static uint8_t mng_JHDR[5]={ 74,  72,  68,  82, (uint8_t) '\0'};
+static uint8_t mng_LOOP[5]={ 76,  79,  79,  80, (uint8_t) '\0'};
+static uint8_t mng_MAGN[5]={ 77,  65,  71,  78, (uint8_t) '\0'};
+static uint8_t mng_MEND[5]={ 77,  69,  78,  68, (uint8_t) '\0'};
+static uint8_t mng_MOVE[5]={ 77,  79,  86,  69, (uint8_t) '\0'};
+static uint8_t mng_PAST[5]={ 80,  65,  83,  84, (uint8_t) '\0'};
+static uint8_t mng_PLTE[5]={ 80,  76,  84,  69, (uint8_t) '\0'};
+static uint8_t mng_SAVE[5]={ 83,  65,  86,  69, (uint8_t) '\0'};
+static uint8_t mng_SEEK[5]={ 83,  69,  69,  75, (uint8_t) '\0'};
+static uint8_t mng_SHOW[5]={ 83,  72,  79,  87, (uint8_t) '\0'};
+static uint8_t mng_TERM[5]={ 84,  69,  82,  77, (uint8_t) '\0'};
+static uint8_t mng_bKGD[5]={ 98,  75,  71,  68, (uint8_t) '\0'};
+static uint8_t mng_cHRM[5]={ 99,  72,  82,  77, (uint8_t) '\0'};
+static uint8_t mng_gAMA[5]={103,  65,  77,  65, (uint8_t) '\0'};
+static uint8_t mng_iCCP[5]={105,  67,  67,  80, (uint8_t) '\0'};
+static uint8_t mng_nEED[5]={110,  69,  69,  68, (uint8_t) '\0'};
+static uint8_t mng_pHYg[5]={112,  72,  89, 103, (uint8_t) '\0'};
+static uint8_t mng_vpAg[5]={118, 112,  65, 103, (uint8_t) '\0'};
+static uint8_t mng_pHYs[5]={112,  72,  89, 115, (uint8_t) '\0'};
+static uint8_t mng_sBIT[5]={115,  66,  73,  84, (uint8_t) '\0'};
+static uint8_t mng_sRGB[5]={115,  82,  71,  66, (uint8_t) '\0'};
+static uint8_t mng_tRNS[5]={116,  82,  78,  83, (uint8_t) '\0'};
 
 #if defined(JNG_SUPPORTED)
-static BYTE mng_IDAT[5]={ 73,  68,  65,  84, (BYTE) '\0'};
-static BYTE mng_JDAT[5]={ 74,  68,  65,  84, (BYTE) '\0'};
-static BYTE mng_JDAA[5]={ 74,  68,  65,  65, (BYTE) '\0'};
-static BYTE mng_JdAA[5]={ 74, 100,  65,  65, (BYTE) '\0'};
-static BYTE mng_JSEP[5]={ 74,  83,  69,  80, (BYTE) '\0'};
-static BYTE mng_oFFs[5]={111,  70,  70, 115, (BYTE) '\0'};
+static uint8_t mng_IDAT[5]={ 73,  68,  65,  84, (uint8_t) '\0'};
+static uint8_t mng_JDAT[5]={ 74,  68,  65,  84, (uint8_t) '\0'};
+static uint8_t mng_JDAA[5]={ 74,  68,  65,  65, (uint8_t) '\0'};
+static uint8_t mng_JdAA[5]={ 74, 100,  65,  65, (uint8_t) '\0'};
+static uint8_t mng_JSEP[5]={ 74,  83,  69,  80, (uint8_t) '\0'};
+static uint8_t mng_oFFs[5]={111,  70,  70, 115, (uint8_t) '\0'};
 #endif
 
-static BYTE mng_hIST[5]={104,  73,  83,  84, (BYTE) '\0'};
-static BYTE mng_iTXt[5]={105,  84,  88, 116, (BYTE) '\0'};
-static BYTE mng_sPLT[5]={115,  80,  76,  84, (BYTE) '\0'};
-static BYTE mng_sTER[5]={115,  84,  69,  82, (BYTE) '\0'};
-static BYTE mng_tEXt[5]={116,  69,  88, 116, (BYTE) '\0'};
-static BYTE mng_tIME[5]={116,  73,  77,  69, (BYTE) '\0'};
-static BYTE mng_zTXt[5]={122,  84,  88, 116, (BYTE) '\0'};
+static uint8_t mng_hIST[5]={104,  73,  83,  84, (uint8_t) '\0'};
+static uint8_t mng_iTXt[5]={105,  84,  88, 116, (uint8_t) '\0'};
+static uint8_t mng_sPLT[5]={115,  80,  76,  84, (uint8_t) '\0'};
+static uint8_t mng_sTER[5]={115,  84,  69,  82, (uint8_t) '\0'};
+static uint8_t mng_tEXt[5]={116,  69,  88, 116, (uint8_t) '\0'};
+static uint8_t mng_tIME[5]={116,  73,  77,  69, (uint8_t) '\0'};
+static uint8_t mng_zTXt[5]={122,  84,  88, 116, (uint8_t) '\0'};
 
 
 // --------------------------------------------------------------------------
@@ -188,53 +188,53 @@ static BYTE mng_zTXt[5]={122,  84,  88, 116, (BYTE) '\0'};
 Convert a chunk name to a unique ID
 */
 static eChunckType 
-mng_GetChunckType(const BYTE *mChunkName) {
-	if(memcmp(mChunkName, mng_MHDR, 4) == 0) {
+mng_GetChunckType(const uint8_t *mChunkName) {
+	if (memcmp(mChunkName, mng_MHDR, 4) == 0) {
 		return MHDR;
 	}
-	if(memcmp(mChunkName, mng_LOOP, 4) == 0) {
+	if (memcmp(mChunkName, mng_LOOP, 4) == 0) {
 		return LOOP;
 	}
-	if(memcmp(mChunkName, mng_DEFI, 4) == 0) {
+	if (memcmp(mChunkName, mng_DEFI, 4) == 0) {
 		return DEFI;
 	}
-	if(memcmp(mChunkName, mng_PLTE, 4) == 0) {
+	if (memcmp(mChunkName, mng_PLTE, 4) == 0) {
 		return PLTE;
 	}
-	if(memcmp(mChunkName, mng_tRNS, 4) == 0) {
+	if (memcmp(mChunkName, mng_tRNS, 4) == 0) {
 		return tRNS;
 	}
-	if(memcmp(mChunkName, mng_IHDR, 4) == 0) {
+	if (memcmp(mChunkName, mng_IHDR, 4) == 0) {
 		return IHDR;
 	}
-	if(memcmp(mChunkName, mng_JHDR, 4) == 0) {
+	if (memcmp(mChunkName, mng_JHDR, 4) == 0) {
 		return JHDR;
 	}
-	if(memcmp(mChunkName, mng_MEND, 4) == 0) {
+	if (memcmp(mChunkName, mng_MEND, 4) == 0) {
 		return MEND;
 	}
-	if(memcmp(mChunkName, mng_IEND, 4) == 0) {
+	if (memcmp(mChunkName, mng_IEND, 4) == 0) {
 		return IEND;
 	}
-	if(memcmp(mChunkName, mng_JDAT, 4) == 0) {
+	if (memcmp(mChunkName, mng_JDAT, 4) == 0) {
 		return JDAT;
 	}
-	if(memcmp(mChunkName, mng_IDAT, 4) == 0) {
+	if (memcmp(mChunkName, mng_IDAT, 4) == 0) {
 		return IDAT;
 	}
-	if(memcmp(mChunkName, mng_JDAA, 4) == 0) {
+	if (memcmp(mChunkName, mng_JDAA, 4) == 0) {
 		return JDAA;
 	}
-	if(memcmp(mChunkName, mng_gAMA, 4) == 0) {
+	if (memcmp(mChunkName, mng_gAMA, 4) == 0) {
 		return gAMA;
 	}
-	if(memcmp(mChunkName, mng_pHYs, 4) == 0) {
+	if (memcmp(mChunkName, mng_pHYs, 4) == 0) {
 		return pHYs;
 	}
-	if(memcmp(mChunkName, mng_bKGD, 4) == 0) {
+	if (memcmp(mChunkName, mng_bKGD, 4) == 0) {
 		return bKGD;
 	}
-	if(memcmp(mChunkName, mng_tEXt, 4) == 0) {
+	if (memcmp(mChunkName, mng_tEXt, 4) == 0) {
 		return tEXt;
 	}
 
@@ -242,14 +242,14 @@ mng_GetChunckType(const BYTE *mChunkName) {
 }
 
 inline void
-mng_SwapShort(WORD *sp) {
+mng_SwapShort(uint16_t *sp) {
 #ifndef FREEIMAGE_BIGENDIAN
 	SwapShort(sp);
 #endif
 }
 
 inline void
-mng_SwapLong(DWORD *lp) {
+mng_SwapLong(uint32_t *lp) {
 #ifndef FREEIMAGE_BIGENDIAN
 	SwapLong(lp);
 #endif
@@ -277,13 +277,13 @@ should be the end of the PNG stream at the return of the function.
 @param m_TotalBytesOfChunks
 @return Returns TRUE if successful, returns FALSE otherwise
 */
-static BOOL 
+static FIBOOL 
 mng_CountPNGChunks(FreeImageIO *io, fi_handle handle, long inPos, unsigned *m_TotalBytesOfChunks) {
 	long mLOF;
 	long mPos;
-	BOOL mEnd = FALSE;
-	DWORD mLength = 0;
-	BYTE mChunkName[5];
+	FIBOOL mEnd = FALSE;
+	uint32_t mLength = 0;
+	uint8_t mChunkName[5];
 
 	*m_TotalBytesOfChunks = 0;
 
@@ -295,17 +295,17 @@ mng_CountPNGChunks(FreeImageIO *io, fi_handle handle, long inPos, unsigned *m_To
 
 	try {
 		// parse chunks
-		while(mEnd == FALSE) {
+		while (!mEnd) {
 			// chunk length
 			mPos = io->tell_proc(handle);
-			if(mPos + 4 > mLOF) {
+			if (mPos + 4 > mLOF) {
 				throw(1);
 			}
 			io->read_proc(&mLength, 1, 4, handle);
 			mng_SwapLong(&mLength);
 			// chunk name
 			mPos = io->tell_proc(handle);
-			if(mPos + 4 > mLOF) {
+			if (mPos + 4 > mLOF) {
 				throw(1);
 			}
 			io->read_proc(&mChunkName[0], 1, 4, handle);
@@ -314,14 +314,14 @@ mng_CountPNGChunks(FreeImageIO *io, fi_handle handle, long inPos, unsigned *m_To
 			// go to next chunk
 			mPos = io->tell_proc(handle);
 			// 4 = size of the CRC
-			if(mPos + (long)mLength + 4 > mLOF) {
+			if (mPos + (long)mLength + 4 > mLOF) {
 				throw(1);
 			}
 			io->seek_proc(handle, mLength + 4, SEEK_CUR);
 
-			switch( mng_GetChunckType(mChunkName) ) {
+			switch (mng_GetChunckType(mChunkName)) {
 				case IHDR:
-					if(mLength != 13) {
+					if (mLength != 13) {
 						throw(1);
 					}
 					break;
@@ -337,7 +337,7 @@ mng_CountPNGChunks(FreeImageIO *io, fi_handle handle, long inPos, unsigned *m_To
 					break;
 			}
 
-		} // while(!mEnd)
+		} // while (!mEnd)
 
 		return TRUE;
 		
@@ -355,19 +355,19 @@ Retrieve the position of a chunk in a PNG stream
 @param next_pos [returned value] Start position of the next chunk
 @return Returns TRUE if successful, returns FALSE otherwise
 */
-static BOOL 
-mng_FindChunk(FIMEMORY *hPngMemory, BYTE *chunk_name, long offset, DWORD *start_pos, DWORD *next_pos) {
-	DWORD mLength = 0;
+static FIBOOL 
+mng_FindChunk(FIMEMORY *hPngMemory, uint8_t *chunk_name, long offset, uint32_t *start_pos, uint32_t *next_pos) {
+	uint32_t mLength = 0;
 
-	BYTE *data = NULL;
-	DWORD size_in_bytes = 0;
+	uint8_t *data{};
+	uint32_t size_in_bytes = 0;
 
 	*start_pos = 0;
 	*next_pos = 0;
 
 	// get a pointer to the stream buffer
 	FreeImage_AcquireMemory(hPngMemory, &data, &size_in_bytes);
-	if(!(data && size_in_bytes) || (size_in_bytes < 20) || (size_in_bytes - offset < 20)) {
+	if (!(data && size_in_bytes) || (size_in_bytes < 20) || (size_in_bytes - offset < 20)) {
 		// not enough space to read a signature(8 bytes) + a chunk(at least 12 bytes)
 		return FALSE;
 	}
@@ -375,11 +375,11 @@ mng_FindChunk(FIMEMORY *hPngMemory, BYTE *chunk_name, long offset, DWORD *start_
 	try {
 	
 		// skip the signature and/or any following chunk(s)
-		DWORD chunk_pos = offset;
+		uint32_t chunk_pos = offset;
 
-		while(1) {
+		while (1) {
 			// get chunk length
-			if(chunk_pos + 4 > size_in_bytes) {
+			if (chunk_pos + 4 > size_in_bytes) {
 				break;
 			}
 
@@ -387,13 +387,13 @@ mng_FindChunk(FIMEMORY *hPngMemory, BYTE *chunk_name, long offset, DWORD *start_
 			mng_SwapLong(&mLength);
 			chunk_pos += 4;
 
-			const DWORD next_chunk_pos = chunk_pos + 4 + mLength + 4;
-			if(next_chunk_pos > size_in_bytes) {
+			const uint32_t next_chunk_pos = chunk_pos + 4 + mLength + 4;
+			if (next_chunk_pos > size_in_bytes) {
 				break;
 			}
 
 			// get chunk name
-			if(memcmp(&data[chunk_pos], chunk_name, 4) == 0) {
+			if (memcmp(&data[chunk_pos], chunk_name, 4) == 0) {
 				chunk_pos -= 4;	// found chunk
 				*start_pos = chunk_pos;
 				*next_pos = next_chunk_pos;
@@ -417,20 +417,20 @@ Remove a chunk located at (start_pos, next_pos) in the PNG stream
 @param next_pos Start position of the next chunk
 @return Returns TRUE if successfull, returns FALSE otherwise
 */
-static BOOL 
-mng_CopyRemoveChunks(FIMEMORY *hPngMemory, DWORD start_pos, DWORD next_pos) {
-	BYTE *data = NULL;
-	DWORD size_in_bytes = 0;
+static FIBOOL 
+mng_CopyRemoveChunks(FIMEMORY *hPngMemory, uint32_t start_pos, uint32_t next_pos) {
+	uint8_t *data{};
+	uint32_t size_in_bytes = 0;
 
 	// length of the chunk to remove
-	DWORD chunk_length = next_pos - start_pos;
-	if(chunk_length == 0) {
+	uint32_t chunk_length = next_pos - start_pos;
+	if (chunk_length == 0) {
 		return TRUE;
 	}
 
 	// get a pointer to the stream buffer
 	FreeImage_AcquireMemory(hPngMemory, &data, &size_in_bytes);
-	if(!(data && size_in_bytes) || (size_in_bytes < 20) || (chunk_length >= size_in_bytes)) {
+	if (!(data && size_in_bytes) || (size_in_bytes < 20) || (chunk_length >= size_in_bytes)) {
 		// not enough space to read a signature(8 bytes) + a chunk(at least 12 bytes)
 		return FALSE;
 	}
@@ -438,8 +438,8 @@ mng_CopyRemoveChunks(FIMEMORY *hPngMemory, DWORD start_pos, DWORD next_pos) {
 	// new file length
 	unsigned buffer_size = size_in_bytes + chunk_length;
 
-	BYTE *buffer = (BYTE*)malloc(buffer_size * sizeof(BYTE));
-	if(!buffer) {
+	auto *buffer = (uint8_t*)malloc(buffer_size * sizeof(uint8_t));
+	if (!buffer) {
 		return FALSE;
 	}
 	memcpy(&buffer[0], &data[0], start_pos);
@@ -462,29 +462,29 @@ Insert a chunk just before the inNextChunkName chunk
 @param next_pos Start position of the next chunk
 @return Returns TRUE if successfull, returns FALSE otherwise
 */
-static BOOL 
-mng_CopyInsertChunks(FIMEMORY *hPngMemory, BYTE *inNextChunkName, BYTE *inInsertChunk, DWORD inChunkLength, DWORD start_pos, DWORD next_pos) {
-	BYTE *data = NULL;
-	DWORD size_in_bytes = 0;
+static FIBOOL 
+mng_CopyInsertChunks(FIMEMORY *hPngMemory, uint8_t *inNextChunkName, uint8_t *inInsertChunk, uint32_t inChunkLength, uint32_t start_pos, uint32_t next_pos) {
+	uint8_t *data{};
+	uint32_t size_in_bytes = 0;
 
 	// length of the chunk to check
-	DWORD chunk_length = next_pos - start_pos;
-	if(chunk_length == 0) {
+	uint32_t chunk_length = next_pos - start_pos;
+	if (chunk_length == 0) {
 		return TRUE;
 	}
 
 	// get a pointer to the stream buffer
 	FreeImage_AcquireMemory(hPngMemory, &data, &size_in_bytes);
-	if(!(data && size_in_bytes) || (size_in_bytes < 20) || (chunk_length >= size_in_bytes)) {
+	if (!(data && size_in_bytes) || (size_in_bytes < 20) || (chunk_length >= size_in_bytes)) {
 		// not enough space to read a signature(8 bytes) + a chunk(at least 12 bytes)
 		return FALSE;
 	}
 	
 	// new file length
-	unsigned buffer_size = inChunkLength + size_in_bytes;
+	const unsigned buffer_size = inChunkLength + size_in_bytes;
 
-	BYTE *buffer = (BYTE*)malloc(buffer_size * sizeof(BYTE));
-	if(!buffer) {
+	auto *buffer = (uint8_t*)malloc(buffer_size * sizeof(uint8_t));
+	if (!buffer) {
 		return FALSE;
 	}
 	unsigned p = 0;
@@ -504,40 +504,40 @@ mng_CopyInsertChunks(FIMEMORY *hPngMemory, BYTE *inNextChunkName, BYTE *inInsert
 	return TRUE;
 }
 
-static BOOL 
-mng_RemoveChunk(FIMEMORY *hPngMemory, BYTE *chunk_name) {
-	BOOL bResult = FALSE;
+static FIBOOL 
+mng_RemoveChunk(FIMEMORY *hPngMemory, uint8_t *chunk_name) {
+	FIBOOL bResult = FALSE;
 
-	DWORD start_pos = 0;
-	DWORD next_pos = 0;
+	uint32_t start_pos = 0;
+	uint32_t next_pos = 0;
 	
 	bResult = mng_FindChunk(hPngMemory, chunk_name, 8, &start_pos, &next_pos);
-	if(!bResult) {
+	if (!bResult) {
 		return FALSE;
 	}
 
 	bResult = mng_CopyRemoveChunks(hPngMemory, start_pos, next_pos);
-	if(!bResult) {
+	if (!bResult) {
 		return FALSE;
 	}
 
 	return TRUE;
 }
 
-static BOOL 
-mng_InsertChunk(FIMEMORY *hPngMemory, BYTE *inNextChunkName, BYTE *inInsertChunk, unsigned chunk_length) {
-	BOOL bResult = FALSE;
+static FIBOOL 
+mng_InsertChunk(FIMEMORY *hPngMemory, uint8_t *inNextChunkName, uint8_t *inInsertChunk, unsigned chunk_length) {
+	FIBOOL bResult = FALSE;
 
-	DWORD start_pos = 0;
-	DWORD next_pos = 0;
+	uint32_t start_pos = 0;
+	uint32_t next_pos = 0;
 	
 	bResult = mng_FindChunk(hPngMemory, inNextChunkName, 8, &start_pos, &next_pos);
-	if(!bResult) {
+	if (!bResult) {
 		return FALSE;
 	}
 
 	bResult = mng_CopyInsertChunks(hPngMemory, inNextChunkName, inInsertChunk, chunk_length, start_pos, next_pos);
-	if(!bResult) {
+	if (!bResult) {
 		return FALSE;
 	}
 
@@ -547,16 +547,16 @@ mng_InsertChunk(FIMEMORY *hPngMemory, BYTE *inNextChunkName, BYTE *inInsertChunk
 static FIBITMAP* 
 mng_LoadFromMemoryHandle(FIMEMORY *hmem, int flags = 0) {
 	long offset = 0;
-	FIBITMAP *dib = NULL;
+	FIBITMAP *dib{};
 
-	if(hmem) {
+	if (hmem) {
 		// seek to the start of the stream
 		FreeImage_SeekMemory(hmem, offset, SEEK_SET);
 
 		// check the file signature and deduce its format
 		// (the second argument is currently not used by FreeImage)
 		FREE_IMAGE_FORMAT fif = FreeImage_GetFileTypeFromMemory(hmem, 0);
-		if(fif != FIF_UNKNOWN) {
+		if (fif != FIF_UNKNOWN) {
 			dib = FreeImage_LoadFromMemory(fif, hmem, flags);
 		}
 	}
@@ -572,8 +572,8 @@ Write a chunk in a PNG stream from the current position.
 @param hPngMemory PNG stream handle
 */
 static void
-mng_WriteChunk(BYTE *chunk_name, BYTE *chunk_data, DWORD length, FIMEMORY *hPngMemory) {
-	DWORD crc_file = 0;
+mng_WriteChunk(uint8_t *chunk_name, uint8_t *chunk_data, uint32_t length, FIMEMORY *hPngMemory) {
+	uint32_t crc_file = 0;
 	// write a PNG chunk ...
 	// - length
 	mng_SwapLong(&length);
@@ -581,7 +581,7 @@ mng_WriteChunk(BYTE *chunk_name, BYTE *chunk_data, DWORD length, FIMEMORY *hPngM
 	mng_SwapLong(&length);
 	// - chunk name
 	FreeImage_WriteMemory(chunk_name, 1, 4, hPngMemory);
-	if(chunk_data && length) {
+	if (chunk_data && length) {
 		// - chunk data
 		FreeImage_WriteMemory(chunk_data, 1, length, hPngMemory);
 		// - crc
@@ -611,10 +611,10 @@ The image is assumed to be a greyscale image.
 @param hPngMemory Output memory stream
 */
 static void 
-mng_WritePNGStream(DWORD jng_width, DWORD jng_height, BYTE jng_alpha_sample_depth, BYTE *mChunk, DWORD mLength, FIMEMORY *hPngMemory) {
+mng_WritePNGStream(uint32_t jng_width, uint32_t jng_height, uint8_t jng_alpha_sample_depth, uint8_t *mChunk, uint32_t mLength, FIMEMORY *hPngMemory) {
 	// PNG grayscale IDAT format
 
-	BYTE data[14];
+	uint8_t data[14];
 
 	// wrap the IDAT chunk as a PNG stream
 
@@ -651,47 +651,11 @@ mng_WritePNGStream(DWORD jng_width, DWORD jng_height, BYTE jng_alpha_sample_dept
 	mng_WriteChunk(mng_IDAT, mChunk, mLength, hPngMemory);
 
 	// write a IEND chunk ...
-	mng_WriteChunk(mng_IEND, NULL, 0, hPngMemory);
+	mng_WriteChunk(mng_IEND, nullptr, 0, hPngMemory);
 
 }
 
 // --------------------------------------------------------------------------
-
-/**
-Build and set a FITAG whose type is FIDT_ASCII. 
-The tag must be destroyed by the caller using FreeImage_DeleteTag.
-@param model Metadata model to be filled
-@param dib Image to be filled
-@param key Tag key
-@param value Tag value
-@return Returns TRUE if successful, returns FALSE otherwise
-*/
-static BOOL 
-mng_SetKeyValue(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const char *key, const char *value) {
-	if(!dib || !key || !value) {
-		return FALSE;
-	}
-	// create a tag
-	FITAG *tag = FreeImage_CreateTag();
-	if(tag) {
-		BOOL bSuccess = TRUE;
-		// fill the tag
-		DWORD tag_length = (DWORD)(strlen(value) + 1);
-		bSuccess &= FreeImage_SetTagKey(tag, key);
-		bSuccess &= FreeImage_SetTagLength(tag, tag_length);
-		bSuccess &= FreeImage_SetTagCount(tag, tag_length);
-		bSuccess &= FreeImage_SetTagType(tag, FIDT_ASCII);
-		bSuccess &= FreeImage_SetTagValue(tag, value);
-		if(bSuccess) {
-			// set the tag
-			FreeImage_SetMetadata(model, dib, FreeImage_GetTagKey(tag), tag);
-		}
-		FreeImage_DeleteTag(tag);
-		return bSuccess;
-	}
-
-	return FALSE;
-}
 
 /**
 Read a tEXt chunk and extract the key/value pair. 
@@ -700,25 +664,25 @@ Read a tEXt chunk and extract the key/value pair.
 @param mLength Chunk length
 @return Returns TRUE if successful, returns FALSE otherwise
 */
-static BOOL 
-mng_SetMetadata_tEXt(tEXtMAP &key_value_pair, const BYTE *mChunk, DWORD mLength) {
+static FIBOOL 
+mng_SetMetadata_tEXt(tEXtMAP &key_value_pair, const uint8_t *mChunk, uint32_t mLength) {
 	std::string key;
 	std::string value;
-	BYTE *buffer = (BYTE*)malloc(mLength * sizeof(BYTE));
-	if(!buffer) {
+	uint8_t *buffer = (uint8_t*)malloc(mLength * sizeof(uint8_t));
+	if (!buffer) {
 		return FALSE;
 	}
-	DWORD pos = 0;
+	uint32_t pos = 0;
 
-	memset(buffer, 0, mLength * sizeof(BYTE));
+	memset(buffer, 0, mLength * sizeof(uint8_t));
 
-	for(DWORD i = 0; i < mLength; i++) {
+	for (uint32_t i = 0; i < mLength; i++) {
 		buffer[pos++] = mChunk[i];
-		if(mChunk[i] == '\0') {
-			if(key.size() == 0) {
+		if (mChunk[i] == '\0') {
+			if (key.size() == 0) {
 				key = (char*)buffer;
 				pos = 0;
-				memset(buffer, 0, mLength * sizeof(BYTE));
+				memset(buffer, 0, mLength * sizeof(uint8_t));
 			} else {
 				break;
 			}
@@ -745,57 +709,57 @@ Load a FIBITMAP from a MNG or a JNG stream
 */
 FIBITMAP* 
 mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, int flags = 0) {
-	DWORD mLength = 0;
-	BYTE mChunkName[5];
-	BYTE *mChunk = NULL;
-	DWORD crc_file;
+	uint32_t mLength = 0;
+	uint8_t mChunkName[5];
+	uint8_t *mChunk{}, *ptrTmp{};
+	uint32_t crc_file;
 	long LastOffset;
 	long mOrigPos;
-	BYTE *PLTE_file_chunk = NULL;	// whole PLTE chunk (lentgh, name, array, crc)
-	DWORD PLTE_file_size = 0;		// size of PLTE chunk
+	uint8_t *PLTE_file_chunk{};	// whole PLTE chunk (lentgh, name, array, crc)
+	uint32_t PLTE_file_size = 0;		// size of PLTE chunk
 
-	BOOL m_HasGlobalPalette = FALSE; // may turn to TRUE in PLTE chunk
+	FIBOOL m_HasGlobalPalette = FALSE; // may turn to TRUE in PLTE chunk
 	unsigned m_TotalBytesOfChunks = 0;
-	FIBITMAP *dib = NULL;
-	FIBITMAP *dib_alpha = NULL;
+	FIBITMAP *dib{};
+	FIBITMAP *dib_alpha{};
 
-	FIMEMORY *hJpegMemory = NULL;
-	FIMEMORY *hPngMemory = NULL;
-	FIMEMORY *hIDATMemory = NULL;
+	FIMEMORY *hJpegMemory{};
+	FIMEMORY *hPngMemory{};
+	FIMEMORY *hIDATMemory{};
 
 	// ---
-	DWORD jng_width = 0;
-	DWORD jng_height = 0;
-	BYTE jng_color_type = 0;
-	BYTE jng_image_sample_depth = 0;
-	BYTE jng_image_compression_method = 0;
+	uint32_t jng_width = 0;
+	uint32_t jng_height = 0;
+	uint8_t jng_color_type = 0;
+	uint8_t jng_image_sample_depth = 0;
+	uint8_t jng_image_compression_method = 0;
 
-	BYTE jng_alpha_sample_depth = 0;
-	BYTE jng_alpha_compression_method = 0;
-	BYTE jng_alpha_filter_method = 0;
-	BYTE jng_alpha_interlace_method = 0;
+	uint8_t jng_alpha_sample_depth = 0;
+	uint8_t jng_alpha_compression_method = 0;
+	uint8_t jng_alpha_filter_method = 0;
+	uint8_t jng_alpha_interlace_method = 0;
 
-	DWORD mng_frame_width = 0;
-	DWORD mng_frame_height = 0;
-	DWORD mng_ticks_per_second = 0;
-	DWORD mng_nominal_layer_count = 0;
-	DWORD mng_nominal_frame_count = 0;
-	DWORD mng_nominal_play_time = 0;
-	DWORD mng_simplicity_profile = 0;
+	uint32_t mng_frame_width = 0;
+	uint32_t mng_frame_height = 0;
+	uint32_t mng_ticks_per_second = 0;
+	uint32_t mng_nominal_layer_count = 0;
+	uint32_t mng_nominal_frame_count = 0;
+	uint32_t mng_nominal_play_time = 0;
+	uint32_t mng_simplicity_profile = 0;
 
 
-	DWORD res_x = 2835;	// 72 dpi
-	DWORD res_y = 2835;	// 72 dpi
-	RGBQUAD rgbBkColor = {0, 0, 0, 0};
-	WORD bk_red, bk_green, bk_blue;
-	BOOL hasBkColor = FALSE;
-	BOOL mHasIDAT = FALSE;
+	uint32_t res_x = 2835;	// 72 dpi
+	uint32_t res_y = 2835;	// 72 dpi
+	FIRGBA8 rgbBkColor = {0, 0, 0, 0};
+	uint16_t bk_red, bk_green, bk_blue;
+	FIBOOL hasBkColor = FALSE;
+	FIBOOL mHasIDAT = FALSE;
 
 	tEXtMAP key_value_pair;
 
 	// ---
 
-	BOOL header_only = (flags & FIF_LOAD_NOPIXELS) == FIF_LOAD_NOPIXELS;
+	FIBOOL header_only = (flags & FIF_LOAD_NOPIXELS) == FIF_LOAD_NOPIXELS;
 	
 	// get the file size
 	const long mLOF = mng_LOF(io, handle);
@@ -803,9 +767,9 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 	io->seek_proc(handle, Offset, SEEK_SET);
 
 	try {
-		BOOL mEnd = FALSE;
+		FIBOOL mEnd = FALSE;
 
-		while(mEnd == FALSE) {
+		while (!mEnd) {
 			// start of the chunk
 			LastOffset = io->tell_proc(handle);
 			// read length
@@ -816,16 +780,17 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 			io->read_proc(&mChunkName[0], 1, 4, handle);
 			mChunkName[4] = '\0';
 
-			if(mLength > 0) {
-				mChunk = (BYTE*)realloc(mChunk, mLength);
-				if(!mChunk) {
+			if (mLength > 0) {
+				ptrTmp = (uint8_t*)realloc(mChunk, mLength);
+				if (!ptrTmp) {
 					FreeImage_OutputMessageProc(format_id, "Error while parsing %s chunk: out of memory", mChunkName);
-					throw (const char*)NULL;
-				}				
+					throw (const char*)nullptr;
+				}
+				mChunk = ptrTmp;
 				Offset = io->tell_proc(handle);
-				if(Offset + (long)mLength > mLOF) {
+				if (Offset + (long)mLength > mLOF) {
 					FreeImage_OutputMessageProc(format_id, "Error while parsing %s chunk: unexpected end of file", mChunkName);
-					throw (const char*)NULL;
+					throw (const char*)nullptr;
 				}
 				// read chunk
 				io->read_proc(mChunk, 1, mLength, handle);
@@ -834,18 +799,18 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 			io->read_proc(&crc_file, 1, sizeof(crc_file), handle);
 			mng_SwapLong(&crc_file);
 			// check crc
-			DWORD crc_check = FreeImage_ZLibCRC32(0, &mChunkName[0], 4);
+			uint32_t crc_check = FreeImage_ZLibCRC32(0, &mChunkName[0], 4);
 			crc_check = FreeImage_ZLibCRC32(crc_check, mChunk, mLength);
-			if(crc_check != crc_file) {
+			if (crc_check != crc_file) {
 				FreeImage_OutputMessageProc(format_id, "Error while parsing %s chunk: bad CRC", mChunkName);
-				throw (const char*)NULL;
-			}		
+				throw (const char*)nullptr;
+			}
 
-			switch( mng_GetChunckType(mChunkName) ) {
+			switch (mng_GetChunckType(mChunkName)) {
 				case MHDR:
 					// The MHDR chunk is always first in all MNG datastreams except for those 
 					// that consist of a single PNG or JNG datastream with a PNG or JNG signature. 
-					if(mLength == 28) {
+					if (mLength == 28) {
 						memcpy(&mng_frame_width, &mChunk[0], 4);
 						memcpy(&mng_frame_height, &mChunk[4], 4);
 						memcpy(&mng_ticks_per_second, &mChunk[8], 4);
@@ -887,19 +852,19 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 				case PLTE:	// Global
 					m_HasGlobalPalette = TRUE;
 					PLTE_file_size = mLength + 12; // (lentgh, name, array, crc) = (4, 4, mLength, 4)
-					PLTE_file_chunk = (BYTE*)realloc(PLTE_file_chunk, PLTE_file_size);
-					if(!PLTE_file_chunk) {
+					ptrTmp = (uint8_t*)realloc(PLTE_file_chunk, PLTE_file_size);
+					if (!ptrTmp) {
 						FreeImage_OutputMessageProc(format_id, "Error while parsing %s chunk: out of memory", mChunkName);
-						throw (const char*)NULL;
-					} else {
-						mOrigPos = io->tell_proc(handle);
-						// seek to the start of the chunk
-						io->seek_proc(handle, LastOffset, SEEK_SET);
-						// load the whole chunk
-						io->read_proc(PLTE_file_chunk, 1, PLTE_file_size, handle);
-						// go to the start of the next chunk
-						io->seek_proc(handle, mOrigPos, SEEK_SET);
+						throw (const char*)nullptr;
 					}
+					PLTE_file_chunk = ptrTmp;
+					mOrigPos = io->tell_proc(handle);
+					// seek to the start of the chunk
+					io->seek_proc(handle, LastOffset, SEEK_SET);
+					// load the whole chunk
+					io->read_proc(PLTE_file_chunk, 1, PLTE_file_size, handle);
+					// go to the start of the next chunk
+					io->seek_proc(handle, mOrigPos, SEEK_SET);
 					break;
 
 				case tRNS:	// Global
@@ -908,7 +873,7 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 				case IHDR:
 					Offset = LastOffset;
 					// parse the PNG file and get its file size
-					if(mng_CountPNGChunks(io, handle, Offset, &m_TotalBytesOfChunks) == FALSE) {
+					if (!mng_CountPNGChunks(io, handle, Offset, &m_TotalBytesOfChunks)) {
 						// reach an unexpected end of file
 						mEnd = TRUE;
 						FreeImage_OutputMessageProc(format_id, "Error while parsing %s chunk: unexpected end of PNG file", mChunkName);
@@ -916,7 +881,7 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 					}
 					
 					// wrap the { IHDR, ..., IEND } chunks as a PNG stream
-					if(hPngMemory == NULL) {
+					if (!hPngMemory) {
 						hPngMemory = FreeImage_OpenMemory();
 					}
 
@@ -926,11 +891,12 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 					FreeImage_SeekMemory(hPngMemory, 0, SEEK_SET);
 					FreeImage_WriteMemory(g_png_signature, 1, 8, hPngMemory);
 
-					mChunk = (BYTE*)realloc(mChunk, m_TotalBytesOfChunks);
-					if(!mChunk) {
+					ptrTmp = (uint8_t*)realloc(mChunk, m_TotalBytesOfChunks);
+					if (!ptrTmp) {
 						FreeImage_OutputMessageProc(format_id, "Error while parsing %s chunk: out of memory", mChunkName);
-						throw (const char*)NULL;
+						throw (const char*)nullptr;
 					}
+					mChunk = ptrTmp;
 					
 					// on calling CountPNGChunks earlier, we were in Offset pos,
 					// go back there
@@ -942,7 +908,7 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 					FreeImage_WriteMemory(mChunk, 1, m_TotalBytesOfChunks, hPngMemory);
 
 					// plug in global PLTE if local PLTE exists
-					if(m_HasGlobalPalette) {
+					if (m_HasGlobalPalette) {
 						// ensure we remove some local chunks, so that global
 						// "PLTE" can be inserted right before "IDAT".
 						mng_RemoveChunk(hPngMemory, mng_PLTE);
@@ -952,7 +918,7 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 						mng_InsertChunk(hPngMemory, mng_IDAT, PLTE_file_chunk, PLTE_file_size);
 					}
 
-					if(dib) FreeImage_Unload(dib);
+					if (dib) FreeImage_Unload(dib);
 					dib = mng_LoadFromMemoryHandle(hPngMemory, flags);
 
 					// stop after the first image
@@ -960,7 +926,7 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 					break;
 
 				case JHDR:
-					if(mLength == 16) {
+					if (mLength == 16) {
 						memcpy(&jng_width, &mChunk[0], 4);
 						memcpy(&jng_height, &mChunk[4], 4);
 						mng_SwapLong(&jng_width);
@@ -969,7 +935,7 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 						jng_color_type = mChunk[8];
 						jng_image_sample_depth = mChunk[9];
 						jng_image_compression_method = mChunk[10];
-						//BYTE jng_image_interlace_method = mChunk[11];	// for debug only
+						//uint8_t jng_image_interlace_method = mChunk[11];	// for debug only
 
 						jng_alpha_sample_depth = mChunk[12];
 						jng_alpha_compression_method = mChunk[13];
@@ -977,12 +943,12 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 						jng_alpha_interlace_method = mChunk[15];
 					} else {
 						FreeImage_OutputMessageProc(format_id, "Error while parsing %s chunk: invalid chunk length", mChunkName);
-						throw (const char*)NULL;
+						throw (const char*)nullptr;
 					}
 					break;
 
 				case JDAT:
-					if(hJpegMemory == NULL) {
+					if (!hJpegMemory) {
 						hJpegMemory = FreeImage_OpenMemory();
 					}
 					// as there may be several JDAT chunks, concatenate them
@@ -990,9 +956,9 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 					break;
 
 				case IDAT:
-					if(!header_only && (jng_alpha_compression_method == 0)) {
+					if (!header_only && (jng_alpha_compression_method == 0)) {
 						// PNG grayscale IDAT format
-						if(hIDATMemory == NULL) {
+						if (!hIDATMemory) {
 							hIDATMemory = FreeImage_OpenMemory();
 							mHasIDAT = TRUE;
 						}
@@ -1002,31 +968,31 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 					break;
 
 				case IEND:
-					if(!hJpegMemory) {
+					if (!hJpegMemory) {
 						mEnd = TRUE;
 						break;
 					}
 					// load the JPEG
-					if(dib) {
+					if (dib) {
 						FreeImage_Unload(dib);
 					}
 					dib = mng_LoadFromMemoryHandle(hJpegMemory, flags);
 
 					// load the PNG alpha layer
-					if(mHasIDAT) {
-						BYTE *data = NULL;
-						DWORD size_in_bytes = 0;
+					if (mHasIDAT) {
+						uint8_t *data{};
+						uint32_t size_in_bytes = 0;
 
 						// get a pointer to the IDAT buffer
 						FreeImage_AcquireMemory(hIDATMemory, &data, &size_in_bytes);
-						if(data && size_in_bytes) {
+						if (data && size_in_bytes) {
 							// wrap the IDAT chunk as a PNG stream
-							if(hPngMemory == NULL) {
+							if (!hPngMemory) {
 								hPngMemory = FreeImage_OpenMemory();
 							}
 							mng_WritePNGStream(jng_width, jng_height, jng_alpha_sample_depth, data, size_in_bytes, hPngMemory);
 							// load the PNG
-							if(dib_alpha) {
+							if (dib_alpha) {
 								FreeImage_Unload(dib_alpha);
 							}
 							dib_alpha = mng_LoadFromMemoryHandle(hPngMemory, flags);
@@ -1053,13 +1019,13 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 				case bKGD:
 					memcpy(&bk_red, &mChunk[0], 2);
 					mng_SwapShort(&bk_red);
-					rgbBkColor.rgbRed = (BYTE)bk_red;
+					rgbBkColor.red = (uint8_t)bk_red;
 					memcpy(&bk_green, &mChunk[2], 2);
 					mng_SwapShort(&bk_green);
-					rgbBkColor.rgbGreen = (BYTE)bk_green;
+					rgbBkColor.green = (uint8_t)bk_green;
 					memcpy(&bk_blue, &mChunk[4], 2);
 					mng_SwapShort(&bk_blue);
-					rgbBkColor.rgbBlue = (BYTE)bk_blue;
+					rgbBkColor.blue = (uint8_t)bk_blue;
 					hasBkColor = TRUE;
 					break;
 				
@@ -1072,8 +1038,8 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 					break;
 
 
-			} // switch( GetChunckType )
-		} // while(!mEnd)
+			} // switch (GetChunckType)
+		} // while (!mEnd)
 
 		FreeImage_CloseMemory(hJpegMemory);
 		FreeImage_CloseMemory(hPngMemory);
@@ -1082,9 +1048,9 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 		free(PLTE_file_chunk);
 
 		// convert to 32-bit if a transparent layer is available
-		if(!header_only && dib_alpha) {
+		if (!header_only && dib_alpha) {
 			FIBITMAP *dst = FreeImage_ConvertTo32Bits(dib);
-			if((FreeImage_GetBPP(dib_alpha) == 8) && (FreeImage_GetImageType(dib_alpha) == FIT_BITMAP)) {
+			if ((FreeImage_GetBPP(dib_alpha) == 8) && (FreeImage_GetImageType(dib_alpha) == FIT_BITMAP)) {
 				FreeImage_SetChannel(dst, dib_alpha, FICC_ALPHA);
 			} else {
 				FIBITMAP *dst_alpha = FreeImage_ConvertTo8Bits(dib_alpha);
@@ -1096,18 +1062,18 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 		}
 		FreeImage_Unload(dib_alpha);
 
-		if(dib) {
+		if (dib) {
 			// set metadata
 			FreeImage_SetDotsPerMeterX(dib, res_x);
 			FreeImage_SetDotsPerMeterY(dib, res_y);
-			if(hasBkColor) {
+			if (hasBkColor) {
 				FreeImage_SetBackgroundColor(dib, &rgbBkColor);
 			}
-			if(key_value_pair.size()) {
-				for(tEXtMAP::iterator j = key_value_pair.begin(); j != key_value_pair.end(); j++) {
-					std::string key = (*j).first;
-					std::string value = (*j).second;
-					mng_SetKeyValue(FIMD_COMMENTS, dib, key.c_str(), value.c_str());
+			if (key_value_pair.size()) {
+				for (tEXtMAP::iterator j = key_value_pair.begin(); j != key_value_pair.end(); j++) {
+					std::string key = j->first;
+					std::string value = j->second;
+					FreeImage_SetMetadataKeyValue(FIMD_COMMENTS, dib, key.c_str(), value.c_str());
 				}
 			}
 		}
@@ -1122,10 +1088,10 @@ mng_ReadChunks(int format_id, FreeImageIO *io, fi_handle handle, long Offset, in
 		free(PLTE_file_chunk);
 		FreeImage_Unload(dib);
 		FreeImage_Unload(dib_alpha);
-		if(text) {
+		if (text) {
 			FreeImage_OutputMessageProc(format_id, text);
 		}
-		return NULL;
+		return nullptr;
 	}
 }
 
@@ -1140,38 +1106,38 @@ Write a FIBITMAP to a JNG stream
 @param flags Saving flags
 @return Returns TRUE if successful, returns FALSE otherwise
 */
-BOOL 
+FIBOOL 
 mng_WriteJNG(int format_id, FreeImageIO *io, FIBITMAP *dib, fi_handle handle, int flags) {
-	DWORD jng_width = 0;
-	DWORD jng_height = 0;
-	BYTE jng_color_type = 0;
-	BYTE jng_image_sample_depth = 8;
-	BYTE jng_image_compression_method = 8;	//  8: ISO-10918-1 Huffman-coded baseline JPEG.
-	BYTE jng_image_interlace_method = 0;
+	uint32_t jng_width = 0;
+	uint32_t jng_height = 0;
+	uint8_t jng_color_type = 0;
+	uint8_t jng_image_sample_depth = 8;
+	uint8_t jng_image_compression_method = 8;	//  8: ISO-10918-1 Huffman-coded baseline JPEG.
+	uint8_t jng_image_interlace_method = 0;
 
-	BYTE jng_alpha_sample_depth = 0;
-	BYTE jng_alpha_compression_method = 0;
-	BYTE jng_alpha_filter_method = 0;
-	BYTE jng_alpha_interlace_method = 0;
+	uint8_t jng_alpha_sample_depth = 0;
+	uint8_t jng_alpha_compression_method = 0;
+	uint8_t jng_alpha_filter_method = 0;
+	uint8_t jng_alpha_interlace_method = 0;
 
-	BYTE buffer[16];
+	uint8_t buffer[16];
 
-	FIMEMORY *hJngMemory = NULL;
-	FIMEMORY *hJpegMemory = NULL;
-	FIMEMORY *hPngMemory = NULL;
+	FIMEMORY *hJngMemory{};
+	FIMEMORY *hJpegMemory{};
+	FIMEMORY *hPngMemory{};
 
-	FIBITMAP *dib_rgb = NULL;
-	FIBITMAP *dib_alpha = NULL;
+	FIBITMAP *dib_rgb{};
+	FIBITMAP *dib_alpha{};
 
-	if(!dib || (FreeImage_GetImageType(dib) != FIT_BITMAP)) {
+	if (!dib || (FreeImage_GetImageType(dib) != FIT_BITMAP)) {
 		return FALSE;
 	}
 
 	unsigned bpp = FreeImage_GetBPP(dib);
 
-	switch(bpp) {
+	switch (bpp) {
 		case 8:
-			if(FreeImage_GetColorType(dib) == FIC_MINISBLACK) {
+			if (FreeImage_GetColorType(dib) == FIC_MINISBLACK) {
 				dib_rgb = dib;
 				jng_color_type = MNG_COLORTYPE_JPEGGRAY;
 			} else {
@@ -1195,8 +1161,8 @@ mng_WriteJNG(int format_id, FreeImageIO *io, FIBITMAP *dib, fi_handle handle, in
 			return FALSE;
 	}
 
-	jng_width = (DWORD)FreeImage_GetWidth(dib);
-	jng_height = (DWORD)FreeImage_GetHeight(dib);
+	jng_width = (uint32_t)FreeImage_GetWidth(dib);
+	jng_height = (uint32_t)FreeImage_GetHeight(dib);
 
 	try {
 		hJngMemory = FreeImage_OpenMemory();
@@ -1224,54 +1190,54 @@ mng_WriteJNG(int format_id, FreeImageIO *io, FIBITMAP *dib, fi_handle handle, in
 		// --- write a sequence of JDAT chunks ---
 		hJpegMemory = FreeImage_OpenMemory();
 		flags |= JPEG_BASELINE;
-		if(!FreeImage_SaveToMemory(FIF_JPEG, dib_rgb, hJpegMemory, flags)) {
-			throw (const char*)NULL;
+		if (!FreeImage_SaveToMemory(FIF_JPEG, dib_rgb, hJpegMemory, flags)) {
+			throw (const char*)nullptr;
 		}
-		if(dib_rgb != dib) {
+		if (dib_rgb != dib) {
 			FreeImage_Unload(dib_rgb);
-			dib_rgb = NULL;
+			dib_rgb = nullptr;
 		}
 		{
-			BYTE *jpeg_data = NULL;
-			DWORD size_in_bytes = 0;
+			uint8_t *jpeg_data{};
+			uint32_t size_in_bytes = 0;
 			
 			// get a pointer to the stream buffer
 			FreeImage_AcquireMemory(hJpegMemory, &jpeg_data, &size_in_bytes);
 			// write chunks
-			for(DWORD k = 0; k < size_in_bytes;) {
-				DWORD bytes_left = size_in_bytes - k;
-				DWORD chunk_size = MIN(JPEG_CHUNK_SIZE, bytes_left);
+			for (uint32_t k = 0; k < size_in_bytes;) {
+				uint32_t bytes_left = size_in_bytes - k;
+				uint32_t chunk_size = std::min(JPEG_CHUNK_SIZE, bytes_left);
 				mng_WriteChunk(mng_JDAT, &jpeg_data[k], chunk_size, hJngMemory);
 				k += chunk_size;
 			}
 		}
 		FreeImage_CloseMemory(hJpegMemory);
-		hJpegMemory = NULL;
+		hJpegMemory = nullptr;
 
 		// --- write alpha layer as a sequence of IDAT chunk ---
-		if((bpp == 32) && (jng_color_type == MNG_COLORTYPE_JPEGCOLORA)) {
+		if ((bpp == 32) && (jng_color_type == MNG_COLORTYPE_JPEGCOLORA)) {
 			dib_alpha = FreeImage_GetChannel(dib, FICC_ALPHA);
 
 			hPngMemory = FreeImage_OpenMemory();
-			if(!FreeImage_SaveToMemory(FIF_PNG, dib_alpha, hPngMemory, PNG_DEFAULT)) {
-				throw (const char*)NULL;
+			if (!FreeImage_SaveToMemory(FIF_PNG, dib_alpha, hPngMemory, PNG_DEFAULT)) {
+				throw (const char*)nullptr;
 			}
 			FreeImage_Unload(dib_alpha);
-			dib_alpha = NULL;
+			dib_alpha = nullptr;
 			// get the IDAT chunk
 			{		
-				BOOL bResult = FALSE;
-				DWORD start_pos = 0;
-				DWORD next_pos = 0;
+				FIBOOL bResult = FALSE;
+				uint32_t start_pos = 0;
+				uint32_t next_pos = 0;
 				long offset = 8;
 				
 				do {
 					// find the next IDAT chunk from 'offset' position
 					bResult = mng_FindChunk(hPngMemory, mng_IDAT, offset, &start_pos, &next_pos);
-					if(!bResult) break;
+					if (!bResult) break;
 					
-					BYTE *png_data = NULL;
-					DWORD size_in_bytes = 0;
+					uint8_t *png_data{};
+					uint32_t size_in_bytes = 0;
 					
 					// get a pointer to the stream buffer
 					FreeImage_AcquireMemory(hPngMemory, &png_data, &size_in_bytes);
@@ -1280,20 +1246,20 @@ mng_WriteJNG(int format_id, FreeImageIO *io, FIBITMAP *dib, fi_handle handle, in
 
 					offset = next_pos;
 
-				} while(bResult);
+				} while (bResult);
 			}
 
 			FreeImage_CloseMemory(hPngMemory);
-			hPngMemory = NULL;
+			hPngMemory = nullptr;
 		}
 
 		// --- write a IEND chunk ---
-		mng_WriteChunk(mng_IEND, NULL, 0, hJngMemory);
+		mng_WriteChunk(mng_IEND, nullptr, 0, hJngMemory);
 
 		// write the JNG on output stream
 		{
-			BYTE *jng_data = NULL;
-			DWORD size_in_bytes = 0;
+			uint8_t *jng_data{};
+			uint32_t size_in_bytes = 0;
 			FreeImage_AcquireMemory(hJngMemory, &jng_data, &size_in_bytes);
 			io->write_proc(jng_data, 1, size_in_bytes, handle);			
 		}
@@ -1308,11 +1274,11 @@ mng_WriteJNG(int format_id, FreeImageIO *io, FIBITMAP *dib, fi_handle handle, in
 		FreeImage_CloseMemory(hJngMemory);
 		FreeImage_CloseMemory(hJpegMemory);
 		FreeImage_CloseMemory(hPngMemory);
-		if(dib_rgb && (dib_rgb != dib)) {
+		if (dib_rgb && (dib_rgb != dib)) {
 			FreeImage_Unload(dib_rgb);
 		}
 		FreeImage_Unload(dib_alpha);
-		if(text) {
+		if (text) {
 			FreeImage_OutputMessageProc(format_id, text);
 		}
 		return FALSE;

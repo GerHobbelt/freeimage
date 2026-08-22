@@ -21,6 +21,7 @@
 
 
 #include "TestSuite.h"
+#include "FreeImage.hpp"
 
 // ----------------------------------------------------------
 
@@ -52,6 +53,11 @@ int main(int argc, char *argv[]) {
 	// OpenEXR
 	// note that OpenEXR produce so called "false memory leaks"
 	// see http://lists.nongnu.org/archive/html/openexr-devel/2013-11/msg00000.html
+
+	// False positive leak in LibJXL
+	// CMS context in static thread_local variable is never deleted
+	// https://github.com/libjxl/libjxl/issues/4166
+
 	_CrtSetDbgFlag(_CRTDBG_LEAK_CHECK_DF|_CRTDBG_ALLOC_MEM_DF);
 #endif
 
@@ -65,37 +71,37 @@ int main(int argc, char *argv[]) {
 	// test plugins capabilities
 	showPlugins();
 
-	// test the clone function
-	testAllocateCloneUnload("exif.jpg");
+	uint32_t depsCount = FreeImage_GetDependenciesCount();
+	for (uint32_t i = 0; i < depsCount; ++i) {
+		auto dep = FreeImage_GetDependencyInfo(i);
+		assert(dep != nullptr);
+		if (dep->fullVersion) {
+			printf("%u %s\n", i, dep->fullVersion);
+		}
+		while (dep->next) {
+			if (dep->fullVersion) {
+				printf("  - %s\n", dep->next->fullVersion);
+			}
+			dep = dep->next;
+		}
+	}
 
 	// test internal image types
 	testImageType(width, height);
 
-	// test loading / saving / converting image types using the TIFF plugin
-	testImageTypeTIFF(width, height);
 
-	// test memory IO
-	testMemIO("sample.png");
-	testMemIO("exif.jxr");
+	auto bmp = FreeImage_AllocateT(FIT_COMPLEX, 128, 128, 128);
+	FreeImage_Save(FIF_JPEG, bmp, "failed_to_save.jpg");
+	FreeImage_Unload(bmp);
 
-	// test multipage functions
-	testMultiPage("sample.png");
 
-	// test multipage streaming
-	testStreamMultiPage("sample.tif");
-	
-	// test multipage streaming with memory IO
-	testMultiPageMemory("sample.tif");
+#if FREEIMAGE_WITH_LIBJPEG
+	// test the clone function
+	testAllocateCloneUnload("exif.jpg");
 
 	// test JPEG lossless transform & cropping
 	testJPEG();
 
-	// test get/set channel
-	testImageChannels(width, height);
-
-	// test loading header only
-	testHeaderOnly();
-	
 	// test Exif raw metadata loading & saving
 	testExifRaw();
 
@@ -107,6 +113,58 @@ int main(int argc, char *argv[]) {
 
 	// test views
 	testCreateView("exif.jpg", 0);
+#endif
+
+#if FREEIMAGE_WITH_LIBTIFF
+	// test loading / saving / converting image types using the TIFF plugin
+	testImageTypeTIFF(width, height);
+
+	// test multipage streaming
+	testStreamMultiPage("sample.tif");
+
+	// test multipage streaming with memory IO
+	testMultiPageMemory("sample.tif");
+#endif
+
+#if FREEIMAGE_WITH_LIBPNG
+	// test memory IO
+	testMemIO("sample.png");
+
+	// test multipage functions
+	testMultiPage("sample.png");
+
+	// test get/set channel
+	testImageChannels(width, height);
+#endif
+
+#if FREEIMAGE_WITH_LIBJXR
+	// test memory IO
+	testMemIO("exif.jxr");
+#endif
+
+#if FREEIMAGE_WITH_LIBHEIF
+	testHeif(FIF_HEIF, "exif.heic", "heif_out.heic");
+	testHeif(FIF_AVIF, "exif.avif", "avif_out.avif");
+#endif
+
+#if FREEIMAGE_WITH_LIBJPEGXL
+	testJpegXl(FIF_JPEGXL, "exif.jxl", "exif_out.jxl");
+	testJpegXl(FIF_JPEGXL, "exif_599.jxl", "exif_599_out.jxl");
+	testJpegXl(FIF_JPEGXL, "exif_rgba.jxl", "exif_rgba_out.jxl");
+#endif
+
+#if FREEIMAGE_WITH_LIBPNG && FREEIMAGE_WITH_LIBJPEG
+	// test loading header only
+	testHeaderOnly();
+#endif
+	
+	// other tests
+	testConvertToFloat();
+	testConvertToColor();
+	testFindMinMax();
+	testTmoClamp();
+	testTmoLinear();
+	testHistogram();
 
 #if defined(FREEIMAGE_LIB) || !defined(WIN32)
 	FreeImage_DeInitialise();

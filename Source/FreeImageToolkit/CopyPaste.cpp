@@ -3,7 +3,7 @@
 //
 // - Floris van den Berg (flvdberg@wxs.nl)
 // - Alexander Dymerets (sashad@te.net.ua)
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 // - Manfred Tausch (manfred.tausch@t-online.de)
 // - Riley McNiff (rmcniff@marexgroup.com)
 // - Carsten Klein (cklein05@users.sourceforge.net)
@@ -35,45 +35,45 @@
 
 // ----------------------------------------------------------
 /// 1-bit
-static BOOL Combine1(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
+static FIBOOL Combine1(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
 /// 4-bit
-static BOOL Combine4(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
+static FIBOOL Combine4(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
 /// 8-bit
-static BOOL Combine8(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
+static FIBOOL Combine8(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
 /// 16-bit 555
-static BOOL Combine16_555(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
+static FIBOOL Combine16_555(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
 /// 16-bit 565
-static BOOL Combine16_565(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
+static FIBOOL Combine16_565(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
 /// 24-bit
-static BOOL Combine24(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
+static FIBOOL Combine24(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
 /// 32- bit
-static BOOL Combine32(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
+static FIBOOL Combine32(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha);
 // ----------------------------------------------------------
 
 // ----------------------------------------------------------
 //   1-bit
 // ----------------------------------------------------------
 
-static BOOL 
+static FIBOOL 
 Combine1(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha) {
-	BOOL value;
+	FIBOOL value;
 
 	// check the bit depth of src and dst images
-	if((FreeImage_GetBPP(dst_dib) != 1) || (FreeImage_GetBPP(src_dib) != 1)) {
+	if ((FreeImage_GetBPP(dst_dib) != 1) || (FreeImage_GetBPP(src_dib) != 1)) {
 		return FALSE;
 	}
 
 	// check the size of src image
-	if((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
+	if ((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
 		return FALSE;
 	}
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib));
-	BYTE *src_bits = FreeImage_GetBits(src_dib);	
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib));
+	uint8_t *src_bits = FreeImage_GetBits(src_dib);	
 
 	// combine images
-	for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
-		for(unsigned cols = 0; cols < FreeImage_GetWidth(src_dib); cols++) {
+	for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned cols = 0; cols < FreeImage_GetWidth(src_dib); cols++) {
 			// get bit at (rows, cols) in src image
 			value = (src_bits[cols >> 3] & (0x80 >> (cols & 0x07))) != 0;
 			// set bit at (rows, x+cols) in dst image	
@@ -91,39 +91,39 @@ Combine1(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned 
 //   4-bit
 // ----------------------------------------------------------
 
-static BOOL 
+static FIBOOL 
 Combine4(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha) {
 	int swapTable[16];
-	BOOL bOddStart, bOddEnd;
+	FIBOOL bOddStart, bOddEnd;
 
 	// check the bit depth of src and dst images
-	if((FreeImage_GetBPP(dst_dib) != 4) || (FreeImage_GetBPP(src_dib) != 4)) {
+	if ((FreeImage_GetBPP(dst_dib) != 4) || (FreeImage_GetBPP(src_dib) != 4)) {
 		return FALSE;
 	}
 
 	// check the size of src image
-	if((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
+	if ((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
 		return FALSE;
 	}
 
 	// get src and dst palettes
-	RGBQUAD *src_pal = FreeImage_GetPalette(src_dib);
-	RGBQUAD *dst_pal = FreeImage_GetPalette(dst_dib);
-	if (src_pal == NULL || dst_pal == NULL) {
+	const FIRGBA8 *src_pal = FreeImage_GetPalette(src_dib);
+	const FIRGBA8 *dst_pal = FreeImage_GetPalette(dst_dib);
+	if (!src_pal || !dst_pal) {
 		return FALSE;
 	}
 
 	// build a swap table for the closest color match from the source palette to the destination palette
 
 	for (int i = 0; i < 16; i++)	{
-		WORD min_diff = (WORD)-1;
+		uint16_t min_diff = (uint16_t)-1;
 
 		for (int j = 0; j < 16; j++)	{
 			// calculates the color difference using a Manhattan distance
-			WORD abs_diff = (WORD)(
-				abs(src_pal[i].rgbBlue - dst_pal[j].rgbBlue)
-				+ abs(src_pal[i].rgbGreen - dst_pal[j].rgbGreen)
-				+ abs(src_pal[i].rgbRed - dst_pal[j].rgbRed)
+			uint16_t abs_diff = (uint16_t)(
+				abs(src_pal[i].blue - dst_pal[j].blue)
+				+ abs(src_pal[i].green - dst_pal[j].green)
+				+ abs(src_pal[i].red - dst_pal[j].red)
 				);
 
 			if (abs_diff < min_diff)	{
@@ -136,18 +136,18 @@ Combine4(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned 
 		}
 	}
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) *	FreeImage_GetPitch(dst_dib)) + (x >> 1);
-	BYTE *src_bits = FreeImage_GetBits(src_dib);    
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) *	FreeImage_GetPitch(dst_dib)) + (x >> 1);
+	const uint8_t *src_bits = FreeImage_GetBits(src_dib);    
 
 	// combine images
 
 	// allocate space for our temporary row
-	unsigned src_line   = FreeImage_GetLine(src_dib);
-	unsigned src_width  = FreeImage_GetWidth(src_dib);
-	unsigned src_height = FreeImage_GetHeight(src_dib);
+	const unsigned src_line   = FreeImage_GetLine(src_dib);
+	const unsigned src_width  = FreeImage_GetWidth(src_dib);
+	const unsigned src_height = FreeImage_GetHeight(src_dib);
 
-	BYTE *buffer = (BYTE *)malloc(src_line * sizeof(BYTE));
-	if (buffer == NULL) {
+	auto *buffer = (uint8_t *)malloc(src_line * sizeof(uint8_t));
+	if (!buffer) {
 		return FALSE;
 	}
 
@@ -160,13 +160,13 @@ Combine4(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned 
 		bOddEnd = FALSE;
 	}
 
-	for(unsigned rows = 0; rows < src_height; rows++) {
+	for (unsigned rows = 0; rows < src_height; rows++) {
 		memcpy(buffer, src_bits, src_line);
 		
 		// change the values in the temp row to be those from the swap table
 		
 		for (unsigned cols = 0; cols < src_line; cols++) {
-			buffer[cols] = (BYTE)((swapTable[HINIBBLE(buffer[cols]) >> 4] << 4) + swapTable[LOWNIBBLE(buffer[cols])]);
+			buffer[cols] = (uint8_t)((swapTable[HINIBBLE(buffer[cols]) >> 4] << 4) + swapTable[LOWNIBBLE(buffer[cols])]);
 		}
 
 		if (bOddStart) {	
@@ -193,24 +193,24 @@ Combine4(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned 
 //   8-bit
 // ----------------------------------------------------------
 
-static BOOL 
+static FIBOOL 
 Combine8(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha) {
 	// check the bit depth of src and dst images
-	if((FreeImage_GetBPP(dst_dib) != 8) || (FreeImage_GetBPP(src_dib) != 8)) {
+	if ((FreeImage_GetBPP(dst_dib) != 8) || (FreeImage_GetBPP(src_dib) != 8)) {
 		return FALSE;
 	}
 
 	// check the size of src image
-	if((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
+	if ((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
 		return FALSE;
 	}
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x);
-	BYTE *src_bits = FreeImage_GetBits(src_dib);	
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x);
+	uint8_t *src_bits = FreeImage_GetBits(src_dib);	
 
-	if(alpha > 255) {
+	if (alpha > 255) {
 		// combine images
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
 			memcpy(dst_bits, src_bits, FreeImage_GetLine(src_dib));
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -218,9 +218,9 @@ Combine8(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned 
 		}
 	} else {
 		// alpha blend images
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
 			for (unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols++) {							
-				dst_bits[cols] = (BYTE)(((src_bits[cols] - dst_bits[cols]) * alpha + (dst_bits[cols] << 8)) >> 8);
+				dst_bits[cols] = (uint8_t)(((src_bits[cols] - dst_bits[cols]) * alpha + (dst_bits[cols] << 8)) >> 8);
 			}
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -235,56 +235,56 @@ Combine8(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned 
 //   16-bit
 // ----------------------------------------------------------
 
-static BOOL 
+static FIBOOL 
 Combine16_555(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha) {
 	// check the bit depth of src and dst images
-	if((FreeImage_GetBPP(dst_dib) != 16) || (FreeImage_GetBPP(src_dib) != 16)) {
+	if ((FreeImage_GetBPP(dst_dib) != 16) || (FreeImage_GetBPP(src_dib) != 16)) {
 		return FALSE;
 	}
 
 	// check the size of src image
-	if((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
+	if ((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
 		return FALSE;
 	}
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 2);
-	BYTE *src_bits = FreeImage_GetBits(src_dib);	
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 2);
+	uint8_t *src_bits = FreeImage_GetBits(src_dib);	
 
 	if (alpha > 255) {
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
 			memcpy(dst_bits, src_bits, FreeImage_GetLine(src_dib));
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
 			src_bits += FreeImage_GetPitch(src_dib);
 		}
 	} else {
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
-			for(unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols += 2) {
-				RGBTRIPLE color_s;
-				RGBTRIPLE color_t;
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+			for (unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols += 2) {
+				FIRGB8 color_s;
+				FIRGB8 color_t;
 				
-				WORD *tmp1 = (WORD *)&dst_bits[cols];
-				WORD *tmp2 = (WORD *)&src_bits[cols];
+				uint16_t *tmp1 = (uint16_t *)&dst_bits[cols];
+				const uint16_t *tmp2 = (uint16_t *)&src_bits[cols];
 
 				// convert 16-bit colors to 24-bit
 
-				color_s.rgbtRed = (BYTE)(((*tmp1 & FI16_555_RED_MASK) >> FI16_555_RED_SHIFT) << 3);
-				color_s.rgbtGreen = (BYTE)(((*tmp1 & FI16_555_GREEN_MASK) >> FI16_555_GREEN_SHIFT) << 3);
-				color_s.rgbtBlue = (BYTE)(((*tmp1 & FI16_555_BLUE_MASK) >> FI16_555_BLUE_SHIFT) << 3);
+				color_s.red = (uint8_t)(((*tmp1 & FI16_555_RED_MASK) >> FI16_555_RED_SHIFT) << 3);
+				color_s.green = (uint8_t)(((*tmp1 & FI16_555_GREEN_MASK) >> FI16_555_GREEN_SHIFT) << 3);
+				color_s.blue = (uint8_t)(((*tmp1 & FI16_555_BLUE_MASK) >> FI16_555_BLUE_SHIFT) << 3);
 
-				color_t.rgbtRed = (BYTE)(((*tmp2 & FI16_555_RED_MASK) >> FI16_555_RED_SHIFT) << 3);
-				color_t.rgbtGreen = (BYTE)(((*tmp2 & FI16_555_GREEN_MASK) >> FI16_555_GREEN_SHIFT) << 3);
-				color_t.rgbtBlue = (BYTE)(((*tmp2 & FI16_555_BLUE_MASK) >> FI16_555_BLUE_SHIFT) << 3);
+				color_t.red = (uint8_t)(((*tmp2 & FI16_555_RED_MASK) >> FI16_555_RED_SHIFT) << 3);
+				color_t.green = (uint8_t)(((*tmp2 & FI16_555_GREEN_MASK) >> FI16_555_GREEN_SHIFT) << 3);
+				color_t.blue = (uint8_t)(((*tmp2 & FI16_555_BLUE_MASK) >> FI16_555_BLUE_SHIFT) << 3);
 
 				// alpha blend
 
-				color_s.rgbtRed = (BYTE)(((color_t.rgbtRed - color_s.rgbtRed) * alpha + (color_s.rgbtRed << 8)) >> 8);
-				color_s.rgbtGreen = (BYTE)(((color_t.rgbtGreen - color_s.rgbtGreen) * alpha + (color_s.rgbtGreen << 8)) >> 8);
-				color_s.rgbtBlue = (BYTE)(((color_t.rgbtBlue - color_s.rgbtBlue) * alpha + (color_s.rgbtBlue << 8)) >> 8);
+				color_s.red = (uint8_t)(((color_t.red - color_s.red) * alpha + (color_s.red << 8)) >> 8);
+				color_s.green = (uint8_t)(((color_t.green - color_s.green) * alpha + (color_s.green << 8)) >> 8);
+				color_s.blue = (uint8_t)(((color_t.blue - color_s.blue) * alpha + (color_s.blue << 8)) >> 8);
 
 				// convert 24-bit color back to 16-bit
 
-				*tmp1 = RGB555(color_s.rgbtRed, color_s.rgbtGreen, color_s.rgbtBlue);
+				*tmp1 = RGB555(color_s.red, color_s.green, color_s.blue);
 			}
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -295,56 +295,56 @@ Combine16_555(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsi
 	return TRUE;
 }
 
-static BOOL 
+static FIBOOL 
 Combine16_565(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha) {
 	// check the bit depth of src and dst images
-	if((FreeImage_GetBPP(dst_dib) != 16) || (FreeImage_GetBPP(src_dib) != 16)) {
+	if ((FreeImage_GetBPP(dst_dib) != 16) || (FreeImage_GetBPP(src_dib) != 16)) {
 		return FALSE;
 	}
 
 	// check the size of src image
-	if((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
+	if ((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
 		return FALSE;
 	}
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 2);
-	BYTE *src_bits = FreeImage_GetBits(src_dib);	
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 2);
+	uint8_t *src_bits = FreeImage_GetBits(src_dib);	
 
 	if (alpha > 255) {
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
 			memcpy(dst_bits, src_bits, FreeImage_GetLine(src_dib));
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
 			src_bits += FreeImage_GetPitch(src_dib);
 		}
 	} else {
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
-			for(unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols += 2) {
-				RGBTRIPLE color_s;
-				RGBTRIPLE color_t;
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+			for (unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols += 2) {
+				FIRGB8 color_s;
+				FIRGB8 color_t;
 				
-				WORD *tmp1 = (WORD *)&dst_bits[cols];
-				WORD *tmp2 = (WORD *)&src_bits[cols];
+				uint16_t *tmp1 = (uint16_t *)&dst_bits[cols];
+				const uint16_t *tmp2 = (uint16_t *)&src_bits[cols];
 
 				// convert 16-bit colors to 24-bit
 
-				color_s.rgbtRed = (BYTE)(((*tmp1 & FI16_565_RED_MASK) >> FI16_565_RED_SHIFT) << 3);
-				color_s.rgbtGreen = (BYTE)(((*tmp1 & FI16_565_GREEN_MASK) >> FI16_565_GREEN_SHIFT) << 2);
-				color_s.rgbtBlue = (BYTE)(((*tmp1 & FI16_565_BLUE_MASK) >> FI16_565_BLUE_SHIFT) << 3);
+				color_s.red = (uint8_t)(((*tmp1 & FI16_565_RED_MASK) >> FI16_565_RED_SHIFT) << 3);
+				color_s.green = (uint8_t)(((*tmp1 & FI16_565_GREEN_MASK) >> FI16_565_GREEN_SHIFT) << 2);
+				color_s.blue = (uint8_t)(((*tmp1 & FI16_565_BLUE_MASK) >> FI16_565_BLUE_SHIFT) << 3);
 
-				color_t.rgbtRed = (BYTE)(((*tmp2 & FI16_565_RED_MASK) >> FI16_565_RED_SHIFT) << 3);
-				color_t.rgbtGreen = (BYTE)(((*tmp2 & FI16_565_GREEN_MASK) >> FI16_565_GREEN_SHIFT) << 2);
-				color_t.rgbtBlue = (BYTE)(((*tmp2 & FI16_565_BLUE_MASK) >> FI16_565_BLUE_SHIFT) << 3);
+				color_t.red = (uint8_t)(((*tmp2 & FI16_565_RED_MASK) >> FI16_565_RED_SHIFT) << 3);
+				color_t.green = (uint8_t)(((*tmp2 & FI16_565_GREEN_MASK) >> FI16_565_GREEN_SHIFT) << 2);
+				color_t.blue = (uint8_t)(((*tmp2 & FI16_565_BLUE_MASK) >> FI16_565_BLUE_SHIFT) << 3);
 
 				// alpha blend
 
-				color_s.rgbtRed = (BYTE)(((color_t.rgbtRed - color_s.rgbtRed) * alpha + (color_s.rgbtRed << 8)) >> 8);
-				color_s.rgbtGreen = (BYTE)(((color_t.rgbtGreen - color_s.rgbtGreen) * alpha + (color_s.rgbtGreen << 8)) >> 8);
-				color_s.rgbtBlue = (BYTE)(((color_t.rgbtBlue - color_s.rgbtBlue) * alpha + (color_s.rgbtBlue << 8)) >> 8);
+				color_s.red = (uint8_t)(((color_t.red - color_s.red) * alpha + (color_s.red << 8)) >> 8);
+				color_s.green = (uint8_t)(((color_t.green - color_s.green) * alpha + (color_s.green << 8)) >> 8);
+				color_s.blue = (uint8_t)(((color_t.blue - color_s.blue) * alpha + (color_s.blue << 8)) >> 8);
 
 				// convert 24-bit color back to 16-bit
 
-				*tmp1 = RGB565(color_s.rgbtRed, color_s.rgbtGreen, color_s.rgbtBlue);
+				*tmp1 = RGB565(color_s.red, color_s.green, color_s.blue);
 			}
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -359,24 +359,24 @@ Combine16_565(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsi
 //   24-bit
 // ----------------------------------------------------------
 
-static BOOL 
+static FIBOOL 
 Combine24(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha) {
 	// check the bit depth of src and dst images
-	if((FreeImage_GetBPP(dst_dib) != 24) || (FreeImage_GetBPP(src_dib) != 24)) {
+	if ((FreeImage_GetBPP(dst_dib) != 24) || (FreeImage_GetBPP(src_dib) != 24)) {
 		return FALSE;
 	}
 
 	// check the size of src image
-	if((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
+	if ((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
 		return FALSE;
 	}
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 3);
-	BYTE *src_bits = FreeImage_GetBits(src_dib);	
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 3);
+	uint8_t *src_bits = FreeImage_GetBits(src_dib);	
 
-	if(alpha > 255) {
+	if (alpha > 255) {
 		// combine images
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
 			memcpy(dst_bits, src_bits, FreeImage_GetLine(src_dib));
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -384,9 +384,9 @@ Combine24(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned
 		}
 	} else {
 		// alpha blend images
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
 			for (unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols++) {							
-				dst_bits[cols] = (BYTE)(((src_bits[cols] - dst_bits[cols]) * alpha + (dst_bits[cols] << 8)) >> 8);
+				dst_bits[cols] = (uint8_t)(((src_bits[cols] - dst_bits[cols]) * alpha + (dst_bits[cols] << 8)) >> 8);
 			}
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -401,24 +401,24 @@ Combine24(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned
 //   32-bit
 // ----------------------------------------------------------
 
-static BOOL 
+static FIBOOL 
 Combine32(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned alpha) {
 	// check the bit depth of src and dst images
-	if((FreeImage_GetBPP(dst_dib) != 32) || (FreeImage_GetBPP(src_dib) != 32)) {
+	if ((FreeImage_GetBPP(dst_dib) != 32) || (FreeImage_GetBPP(src_dib) != 32)) {
 		return FALSE;
 	}
 
 	// check the size of src image
-	if((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
+	if ((x + FreeImage_GetWidth(src_dib) > FreeImage_GetWidth(dst_dib)) || (y + FreeImage_GetHeight(src_dib) > FreeImage_GetHeight(dst_dib))) {
 		return FALSE;
 	}
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 4);
-	BYTE *src_bits = FreeImage_GetBits(src_dib);	
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((FreeImage_GetHeight(dst_dib) - FreeImage_GetHeight(src_dib) - y) * FreeImage_GetPitch(dst_dib)) + (x * 4);
+	uint8_t *src_bits = FreeImage_GetBits(src_dib);	
 
 	if (alpha > 255) {
 		// combine images
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
 			memcpy(dst_bits, src_bits, FreeImage_GetLine(src_dib));
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -426,9 +426,9 @@ Combine32(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned
 		}
 	} else {
 		// alpha blend images
-		for(unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
-			for(unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols++) {
-				dst_bits[cols] = (BYTE)(((src_bits[cols] - dst_bits[cols]) * alpha + (dst_bits[cols] << 8)) >> 8);
+		for (unsigned rows = 0; rows < FreeImage_GetHeight(src_dib); rows++) {
+			for (unsigned cols = 0; cols < FreeImage_GetLine(src_dib); cols++) {
+				dst_bits[cols] = (uint8_t)(((src_bits[cols] - dst_bits[cols]) * alpha + (dst_bits[cols] << 8)) >> 8);
 			}
 
 			dst_bits += FreeImage_GetPitch(dst_dib);
@@ -443,31 +443,31 @@ Combine32(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y, unsigned
 //   Any type other than FIBITMAP
 // ----------------------------------------------------------
 
-static BOOL 
+static FIBOOL 
 CombineSameType(FIBITMAP *dst_dib, FIBITMAP *src_dib, unsigned x, unsigned y) {
 	// check the bit depth of src and dst images
-	if(FreeImage_GetImageType(dst_dib) != FreeImage_GetImageType(src_dib)) {
+	if (FreeImage_GetImageType(dst_dib) != FreeImage_GetImageType(src_dib)) {
 		return FALSE;
 	}
 
-	unsigned src_width  = FreeImage_GetWidth(src_dib);
-	unsigned src_height = FreeImage_GetHeight(src_dib);
-	unsigned src_pitch  = FreeImage_GetPitch(src_dib);
-	unsigned src_line   = FreeImage_GetLine(src_dib);
-	unsigned dst_width  = FreeImage_GetWidth(dst_dib);
-	unsigned dst_height = FreeImage_GetHeight(dst_dib);
-	unsigned dst_pitch  = FreeImage_GetPitch(dst_dib);
+	const unsigned src_width  = FreeImage_GetWidth(src_dib);
+	const unsigned src_height = FreeImage_GetHeight(src_dib);
+	const unsigned src_pitch  = FreeImage_GetPitch(src_dib);
+	const unsigned src_line   = FreeImage_GetLine(src_dib);
+	const unsigned dst_width  = FreeImage_GetWidth(dst_dib);
+	const unsigned dst_height = FreeImage_GetHeight(dst_dib);
+	const unsigned dst_pitch  = FreeImage_GetPitch(dst_dib);
 	
 	// check the size of src image
-	if((x + src_width > dst_width) || (y + src_height > dst_height)) {
+	if ((x + src_width > dst_width) || (y + src_height > dst_height)) {
 		return FALSE;
 	}	
 
-	BYTE *dst_bits = FreeImage_GetBits(dst_dib) + ((dst_height - src_height - y) * dst_pitch) + (x * (src_line / src_width));
-	BYTE *src_bits = FreeImage_GetBits(src_dib);	
+	uint8_t *dst_bits = FreeImage_GetBits(dst_dib) + ((dst_height - src_height - y) * dst_pitch) + (x * (src_line / src_width));
+	const uint8_t *src_bits = FreeImage_GetBits(src_dib);	
 
 	// combine images	
-	for(unsigned rows = 0; rows < src_height; rows++) {
+	for (unsigned rows = 0; rows < src_height; rows++) {
 		memcpy(dst_bits, src_bits, src_line);
 
 		dst_bits += dst_pitch;
@@ -493,27 +493,27 @@ Works with any bitmap type.
 FIBITMAP * DLL_CALLCONV 
 FreeImage_Copy(FIBITMAP *src, int left, int top, int right, int bottom) {
 
-	if(!FreeImage_HasPixels(src)) 
-		return NULL;
+	if (!FreeImage_HasPixels(src)) 
+		return nullptr;
 
 	// normalize the rectangle
-	if(right < left) {
-		INPLACESWAP(left, right);
+	if (right < left) {
+		std::swap(left, right);
 	}
-	if(bottom < top) {
-		INPLACESWAP(top, bottom);
+	if (bottom < top) {
+		std::swap(top, bottom);
 	}
 	// check the size of the sub image
-	int src_width  = FreeImage_GetWidth(src);
-	int src_height = FreeImage_GetHeight(src);
-	if((left < 0) || (right > src_width) || (top < 0) || (bottom > src_height)) {
-		return NULL;
+	const int src_width  = FreeImage_GetWidth(src);
+	const int src_height = FreeImage_GetHeight(src);
+	if ((left < 0) || (right > src_width) || (top < 0) || (bottom > src_height)) {
+		return nullptr;
 	}
 
 	// allocate the sub image
-	unsigned bpp = FreeImage_GetBPP(src);
-	int dst_width = (right - left);
-	int dst_height = (bottom - top);
+	const unsigned bpp = FreeImage_GetBPP(src);
+	const int dst_width = (right - left);
+	const int dst_height = (bottom - top);
 
 	FIBITMAP *dst = 
 		FreeImage_AllocateT(FreeImage_GetImageType(src), 
@@ -522,17 +522,17 @@ FreeImage_Copy(FIBITMAP *src, int left, int top, int right, int bottom) {
 							bpp, 
 							FreeImage_GetRedMask(src), FreeImage_GetGreenMask(src), FreeImage_GetBlueMask(src));
 
-	if(NULL == dst) return NULL;
+	if (!dst) return nullptr;
 
 	// get the dimensions
-	int dst_line = FreeImage_GetLine(dst);
-	int dst_pitch = FreeImage_GetPitch(dst);
-	int src_pitch = FreeImage_GetPitch(src);
+	const int dst_line = FreeImage_GetLine(dst);
+	const int dst_pitch = FreeImage_GetPitch(dst);
+	const int src_pitch = FreeImage_GetPitch(src);
 
 	// get the pointers to the bits and such
 
-	BYTE *src_bits = FreeImage_GetScanLine(src, src_height - top - dst_height);
-	switch(bpp) {
+	const uint8_t *src_bits = FreeImage_GetScanLine(src, src_height - top - dst_height);
+	switch (bpp) {
 		case 1:
 			// point to x = 0
 			break;
@@ -544,7 +544,7 @@ FreeImage_Copy(FIBITMAP *src, int left, int top, int right, int bottom) {
 		default:
 		{
 			// calculate the number of bytes per pixel
-			unsigned bytespp = FreeImage_GetLine(src) / FreeImage_GetWidth(src);
+			const unsigned bytespp = FreeImage_GetLine(src) / FreeImage_GetWidth(src);
 			// point to x = left
 			src_bits += left * bytespp;
 		}
@@ -552,21 +552,21 @@ FreeImage_Copy(FIBITMAP *src, int left, int top, int right, int bottom) {
 	}
 
 	// point to x = 0
-	BYTE *dst_bits = FreeImage_GetBits(dst);
+	uint8_t *dst_bits = FreeImage_GetBits(dst);
 
 	// copy the palette
 
-	memcpy(FreeImage_GetPalette(dst), FreeImage_GetPalette(src), FreeImage_GetColorsUsed(src) * sizeof(RGBQUAD));
+	memcpy(FreeImage_GetPalette(dst), FreeImage_GetPalette(src), FreeImage_GetColorsUsed(src) * sizeof(FIRGBA8));
 
 	// copy the bits
-	if(bpp == 1) {
-		BOOL value;
+	if (bpp == 1) {
+		FIBOOL value;
 		unsigned y_src, y_dst;
 
-		for(int y = 0; y < dst_height; y++) {
+		for (int y = 0; y < dst_height; y++) {
 			y_src = y * src_pitch;
 			y_dst = y * dst_pitch;
-			for(int x = 0; x < dst_width; x++) {
+			for (int x = 0; x < dst_width; x++) {
 				// get bit at (y, x) in src image
 				value = (src_bits[y_src + ((left+x) >> 3)] & (0x80 >> ((left+x) & 0x07))) != 0;
 				// set bit at (y, x) in dst image
@@ -575,27 +575,27 @@ FreeImage_Copy(FIBITMAP *src, int left, int top, int right, int bottom) {
 		}
 	}
 
-	else if(bpp == 4) {
-		BYTE shift, value;
+	else if (bpp == 4) {
+		uint8_t shift, value;
 		unsigned y_src, y_dst;
 
-		for(int y = 0; y < dst_height; y++) {
+		for (int y = 0; y < dst_height; y++) {
 			y_src = y * src_pitch;
 			y_dst = y * dst_pitch;
-			for(int x = 0; x < dst_width; x++) {
+			for (int x = 0; x < dst_width; x++) {
 				// get nibble at (y, x) in src image
-				shift = (BYTE)((1 - (left+x) % 2) << 2);
+				shift = (uint8_t)((1 - (left+x) % 2) << 2);
 				value = (src_bits[y_src + ((left+x) >> 1)] & (0x0F << shift)) >> shift;
 				// set nibble at (y, x) in dst image
-				shift = (BYTE)((1 - x % 2) << 2);
+				shift = (uint8_t)((1 - x % 2) << 2);
 				dst_bits[y_dst + (x >> 1)] &= ~(0x0F << shift);
 				dst_bits[y_dst + (x >> 1)] |= ((value & 0x0F) << shift);
 			}
 		}
 	}
 
-	else if(bpp >= 8) {
-		for(int y = 0; y < dst_height; y++) {
+	else if (bpp >= 8) {
+		for (int y = 0; y < dst_height; y++) {
 			memcpy(dst_bits + (y * dst_pitch), src_bits + (y * src_pitch), dst_line);
 		}
 	}
@@ -607,8 +607,8 @@ FreeImage_Copy(FIBITMAP *src, int left, int top, int right, int bottom) {
 	FreeImage_SetTransparencyTable(dst, FreeImage_GetTransparencyTable(src), FreeImage_GetTransparencyCount(src));
 	
 	// copy background color 
-	RGBQUAD bkcolor; 
-	if( FreeImage_GetBackgroundColor(src, &bkcolor) ) {
+	FIRGBA8 bkcolor; 
+	if ( FreeImage_GetBackgroundColor(src, &bkcolor) ) {
 		FreeImage_SetBackgroundColor(dst, &bkcolor); 
 	}
 	
@@ -635,34 +635,34 @@ Upper promotion of src is done internally. Supported bit depth equals to 1, 4, 8
 alpha = 0..255. If alpha > 255, then the source image is combined to the destination image.
 @return Returns TRUE if successful, FALSE otherwise.
 */
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_Paste(FIBITMAP *dst, FIBITMAP *src, int left, int top, int alpha) {
-	BOOL bResult = FALSE;
+	FIBOOL bResult = FALSE;
 
-	if(!FreeImage_HasPixels(src) || !FreeImage_HasPixels(dst)) return FALSE;
+	if (!FreeImage_HasPixels(src) || !FreeImage_HasPixels(dst)) return FALSE;
 
 	// check the size of src image
-	if((left < 0) || (top < 0)) {
+	if ((left < 0) || (top < 0)) {
 		return FALSE;
 	}
-	if((left + FreeImage_GetWidth(src) > FreeImage_GetWidth(dst)) || (top + FreeImage_GetHeight(src) > FreeImage_GetHeight(dst))) {
+	if ((left + FreeImage_GetWidth(src) > FreeImage_GetWidth(dst)) || (top + FreeImage_GetHeight(src) > FreeImage_GetHeight(dst))) {
 		return FALSE;
 	}
 
 	// check data type
 	const FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dst);
-	if(image_type != FreeImage_GetImageType(src)) {
+	if (image_type != FreeImage_GetImageType(src)) {
 		// no conversion between data type is done
 		return FALSE;
 	}
 
-	if(image_type == FIT_BITMAP) {
-		FIBITMAP *clone = NULL;
+	if (image_type == FIT_BITMAP) {
+		FIBITMAP *clone{};
 
 		// check the bit depth of src and dst images
 		unsigned bpp_src = FreeImage_GetBPP(src);
 		unsigned bpp_dst = FreeImage_GetBPP(dst);
-		BOOL isRGB565 = FALSE;
+		FIBOOL isRGB565 = FALSE;
 
 		if ((FreeImage_GetRedMask(dst) == FI16_565_RED_MASK) && (FreeImage_GetGreenMask(dst) == FI16_565_GREEN_MASK) && (FreeImage_GetBlueMask(dst) == FI16_565_BLUE_MASK)) {
 			isRGB565 = TRUE;
@@ -672,11 +672,11 @@ FreeImage_Paste(FIBITMAP *dst, FIBITMAP *src, int left, int top, int alpha) {
 		}
 
 		// perform promotion if needed
-		if(bpp_dst == bpp_src) {
+		if (bpp_dst == bpp_src) {
 			clone = src;
-		} else if(bpp_dst > bpp_src) {
+		} else if (bpp_dst > bpp_src) {
 			// perform promotion
-			switch(bpp_dst) {
+			switch (bpp_dst) {
 				case 4:
 					clone = FreeImage_ConvertTo4Bits(src);
 					break;
@@ -704,10 +704,10 @@ FreeImage_Paste(FIBITMAP *dst, FIBITMAP *src, int left, int top, int alpha) {
 			return FALSE;
 		}
 
-		if(!clone) return FALSE;
+		if (!clone) return FALSE;
 
 		// paste src to dst
-		switch(FreeImage_GetBPP(dst)) {
+		switch (FreeImage_GetBPP(dst)) {
 			case 1:
 				bResult = Combine1(dst, clone, (unsigned)left, (unsigned)top, (unsigned)alpha);
 				break;
@@ -733,7 +733,7 @@ FreeImage_Paste(FIBITMAP *dst, FIBITMAP *src, int left, int top, int alpha) {
 				break;
 		}
 
-		if(clone != src)
+		if (clone != src)
 			FreeImage_Unload(clone);
 
 		}
@@ -785,38 +785,38 @@ FreeImage_Paste(FIBITMAP *dst, FIBITMAP *src, int left, int top, int alpha) {
 FIBITMAP * DLL_CALLCONV
 FreeImage_CreateView(FIBITMAP *dib, unsigned left, unsigned top, unsigned right, unsigned bottom) {
 	if (!FreeImage_HasPixels(dib)) {
-		return NULL;
+		return nullptr;
 	}
 
 	// normalize the rectangle
 	if (right < left) {
-		INPLACESWAP(left, right);
+		std::swap(left, right);
 	}
 	if (bottom < top) {
-		INPLACESWAP(top, bottom);
+		std::swap(top, bottom);
 	}
 
 	// check the size of the sub image
-	unsigned width = FreeImage_GetWidth(dib);
-	unsigned height = FreeImage_GetHeight(dib);
+	const unsigned width = FreeImage_GetWidth(dib);
+	const unsigned height = FreeImage_GetHeight(dib);
 	if (left < 0 || right > width || top < 0 || bottom > height) {
-		return NULL;
+		return nullptr;
 	}
 
-	unsigned bpp = FreeImage_GetBPP(dib);
-	BYTE *bits = FreeImage_GetScanLine(dib, height - bottom);
+	const unsigned bpp = FreeImage_GetBPP(dib);
+	uint8_t *bits = FreeImage_GetScanLine(dib, height - bottom);
 	switch (bpp) {
 		case 1:
 			if (left % 8 != 0) {
 				// view can only start at a byte boundary
-				return NULL;
+				return nullptr;
 			}
 			bits += (left / 8);
 			break;
 		case 4:
 			if (left % 2 != 0) {
 				// view can only start at a byte boundary
-				return NULL;
+				return nullptr;
 				}
 			bits += (left / 2);
 			break;
@@ -830,8 +830,8 @@ FreeImage_CreateView(FIBITMAP *dib, unsigned left, unsigned top, unsigned right,
 		bpp, 
 		FreeImage_GetRedMask(dib), FreeImage_GetGreenMask(dib), FreeImage_GetBlueMask(dib));
 
-	if (dst == NULL) {
-		return NULL;
+	if (!dst) {
+		return nullptr;
 	}
 
 	// copy some basic image properties needed for displaying and saving
@@ -841,13 +841,13 @@ FreeImage_CreateView(FIBITMAP *dib, unsigned left, unsigned top, unsigned right,
 	FreeImage_SetDotsPerMeterY(dst, FreeImage_GetDotsPerMeterY(dib));
 
 	// background color
-	RGBQUAD bkcolor;
+	FIRGBA8 bkcolor;
 	if (FreeImage_GetBackgroundColor(dib, &bkcolor)) {
 		FreeImage_SetBackgroundColor(dst, &bkcolor);
 	}
 
 	// palette
-	memcpy(FreeImage_GetPalette(dst), FreeImage_GetPalette(dib), FreeImage_GetColorsUsed(dib) * sizeof(RGBQUAD));
+	memcpy(FreeImage_GetPalette(dst), FreeImage_GetPalette(dib), FreeImage_GetColorsUsed(dib) * sizeof(FIRGBA8));
 
 	// transparency table
 	FreeImage_SetTransparencyTable(dst, FreeImage_GetTransparencyTable(dib), FreeImage_GetTransparencyCount(dib));

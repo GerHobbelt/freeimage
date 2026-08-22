@@ -24,7 +24,7 @@
 ///////////////////////////////////////////////////////////////////   
 // Protected functions
 
-BOOL fipImage::replace(FIBITMAP *new_dib) {
+FIBOOL fipImage::replace(FIBITMAP *new_dib) {
 	if (new_dib == NULL) {
 		return FALSE;
 	}
@@ -55,7 +55,7 @@ fipImage::~fipImage() {
 	}
 }
 
-BOOL fipImage::setSize(FREE_IMAGE_TYPE image_type, unsigned width, unsigned height, unsigned bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
+FIBOOL fipImage::setSize(FREE_IMAGE_TYPE image_type, unsigned width, unsigned height, unsigned bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
 	if(_dib) {
 		FreeImage_Unload(_dib);
 	}
@@ -69,11 +69,11 @@ BOOL fipImage::setSize(FREE_IMAGE_TYPE image_type, unsigned width, unsigned heig
 			case 1:
 			case 4:
 			case 8:
-				RGBQUAD *pal = FreeImage_GetPalette(_dib);
+				FIRGBA8 *pal = FreeImage_GetPalette(_dib);
 				for(unsigned i = 0; i < FreeImage_GetColorsUsed(_dib); i++) {
-					pal[i].rgbRed = i;
-					pal[i].rgbGreen = i;
-					pal[i].rgbBlue = i;
+					pal[i].red = (uint8_t)i;
+					pal[i].green = (uint8_t)i;
+					pal[i].blue = (uint8_t)i;
 				}
 				break;
 		}
@@ -119,7 +119,7 @@ fipImage& fipImage::operator=(FIBITMAP *dib) {
 	return *this;
 }
 
-BOOL fipImage::copySubImage(fipImage& dst, int left, int top, int right, int bottom) const {
+FIBOOL fipImage::copySubImage(fipImage& dst, int left, int top, int right, int bottom) const {
 	if(_dib) {
 		dst = FreeImage_Copy(_dib, left, top, right, bottom);
 		return dst.isValid();
@@ -127,16 +127,16 @@ BOOL fipImage::copySubImage(fipImage& dst, int left, int top, int right, int bot
 	return FALSE;
 }
 
-BOOL fipImage::pasteSubImage(fipImage& src, int left, int top, int alpha) {
+FIBOOL fipImage::pasteSubImage(fipImage& src, int left, int top, int alpha) {
 	if(_dib) {
-		BOOL bResult = FreeImage_Paste(_dib, src._dib, left, top, alpha);
+		FIBOOL bResult = FreeImage_Paste(_dib, src._dib, left, top, alpha);
 		_bHasChanged = TRUE;
 		return bResult;
 	}
 	return FALSE;
 }
 
-BOOL fipImage::crop(int left, int top, int right, int bottom) {
+FIBOOL fipImage::crop(int left, int top, int right, int bottom) {
 	if(_dib) {
 		FIBITMAP *dst = FreeImage_Copy(_dib, left, top, right, bottom);
 		return replace(dst);
@@ -144,7 +144,7 @@ BOOL fipImage::crop(int left, int top, int right, int bottom) {
 	return FALSE;
 }
 
-BOOL fipImage::createView(fipImage& dynamicView, unsigned left, unsigned top, unsigned right, unsigned bottom) {
+FIBOOL fipImage::createView(fipImage& dynamicView, unsigned left, unsigned top, unsigned right, unsigned bottom) {
 	dynamicView = FreeImage_CreateView(_dib, left, top, right, bottom);
 	return dynamicView.isValid();
 }
@@ -172,15 +172,15 @@ unsigned fipImage::getScanWidth() const {
 	return FreeImage_GetPitch(_dib);
 }
 
-BOOL fipImage::isValid() const {
+FIBOOL fipImage::isValid() const {
 	return (_dib != NULL) ? TRUE:FALSE;
 }
 
-const BITMAPINFO* fipImage::getInfo() const {
+const FIBITMAPINFO* fipImage::getInfo() const {
 	return FreeImage_GetInfo(_dib);
 }
 
-const BITMAPINFOHEADER* fipImage::getInfoHeader() const {
+const FIBITMAPINFOHEADER* fipImage::getInfoHeader() const {
 	return FreeImage_GetInfoHeader(_dib);
 }
 
@@ -220,12 +220,12 @@ void fipImage::setVerticalResolution(double value) {
 ///////////////////////////////////////////////////////////////////
 // Palette operations
 
-RGBQUAD* fipImage::getPalette() const {
+FIRGBA8* fipImage::getPalette() const {
 	return FreeImage_GetPalette(_dib);
 }
 
 unsigned fipImage::getPaletteSize() const {
-	return FreeImage_GetColorsUsed(_dib) * sizeof(RGBQUAD);
+	return FreeImage_GetColorsUsed(_dib) * sizeof(FIRGBA8);
 }
 
 unsigned fipImage::getColorsUsed() const {
@@ -236,27 +236,27 @@ FREE_IMAGE_COLOR_TYPE fipImage::getColorType() const {
 	return FreeImage_GetColorType(_dib);
 }
 
-BOOL fipImage::isGrayscale() const {
+FIBOOL fipImage::isGrayscale() const {
 	return ((FreeImage_GetBPP(_dib) == 8) && (FreeImage_GetColorType(_dib) != FIC_PALETTE)); 
 }
 
 ///////////////////////////////////////////////////////////////////
 // Thumbnail access
 
-BOOL fipImage::getThumbnail(fipImage& image) const {
+FIBOOL fipImage::getThumbnail(fipImage& image) const {
 	image = FreeImage_Clone( FreeImage_GetThumbnail(_dib) );
 	return image.isValid();
 }
 
-BOOL fipImage::setThumbnail(const fipImage& image) {
+FIBOOL fipImage::setThumbnail(const fipImage& image) {
 	return FreeImage_SetThumbnail(_dib, (FIBITMAP*)image._dib);
 }
 
-BOOL fipImage::hasThumbnail() const {
+FIBOOL fipImage::hasThumbnail() const {
 	return (FreeImage_GetThumbnail(_dib) != NULL);
 }
 
-BOOL fipImage::clearThumbnail() {
+FIBOOL fipImage::clearThumbnail() {
 	return FreeImage_SetThumbnail(_dib, NULL);
 }
 
@@ -264,31 +264,31 @@ BOOL fipImage::clearThumbnail() {
 ///////////////////////////////////////////////////////////////////
 // Pixel access
 
-BYTE* fipImage::accessPixels() const {
+uint8_t* fipImage::accessPixels() const {
 	return FreeImage_GetBits(_dib); 
 }
 
-BYTE* fipImage::getScanLine(unsigned scanline) const {
+uint8_t* fipImage::getScanLine(unsigned scanline) const {
 	if(scanline < FreeImage_GetHeight(_dib)) {
 		return FreeImage_GetScanLine(_dib, scanline);
 	}
 	return NULL;
 }
 
-BOOL fipImage::getPixelIndex(unsigned x, unsigned y, BYTE *value) const {
+FIBOOL fipImage::getPixelIndex(unsigned x, unsigned y, uint8_t *value) const {
 	return FreeImage_GetPixelIndex(_dib, x, y, value);
 }
 
-BOOL fipImage::getPixelColor(unsigned x, unsigned y, RGBQUAD *value) const {
+FIBOOL fipImage::getPixelColor(unsigned x, unsigned y, FIRGBA8 *value) const {
 	return FreeImage_GetPixelColor(_dib, x, y, value);
 }
 
-BOOL fipImage::setPixelIndex(unsigned x, unsigned y, BYTE *value) {
+FIBOOL fipImage::setPixelIndex(unsigned x, unsigned y, uint8_t *value) {
 	_bHasChanged = TRUE;
 	return FreeImage_SetPixelIndex(_dib, x, y, value);
 }
 
-BOOL fipImage::setPixelColor(unsigned x, unsigned y, RGBQUAD *value) {
+FIBOOL fipImage::setPixelColor(unsigned x, unsigned y, FIRGBA8 *value) {
 	_bHasChanged = TRUE;
 	return FreeImage_SetPixelColor(_dib, x, y, value);
 }
@@ -345,7 +345,7 @@ FREE_IMAGE_FORMAT fipImage::identifyFIFFromMemory(FIMEMORY *hmem) {
 ///////////////////////////////////////////////////////////////////
 // Loading & Saving
 
-BOOL fipImage::load(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag) {
+FIBOOL fipImage::load(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag) {
 	// free the previous dib
 	if (_dib) {
 		FreeImage_Unload(_dib);
@@ -358,7 +358,7 @@ BOOL fipImage::load(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag) {
 	return (_dib == NULL) ? FALSE : TRUE;
 }
 
-BOOL fipImage::load(const char* lpszPathName, int flag) {
+FIBOOL fipImage::load(const char* lpszPathName, int flag) {
 	FREE_IMAGE_FORMAT fif = FIF_UNKNOWN;
 
 	// check the file signature and get its format
@@ -377,7 +377,7 @@ BOOL fipImage::load(const char* lpszPathName, int flag) {
 	return FALSE;
 }
 
-BOOL fipImage::loadU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag) {
+FIBOOL fipImage::loadU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag) {
 	// free the previous dib
 	if (_dib) {
 		FreeImage_Unload(_dib);
@@ -390,7 +390,7 @@ BOOL fipImage::loadU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int fla
 	return (_dib == NULL) ? FALSE : TRUE;
 }
 
-BOOL fipImage::loadU(const wchar_t* lpszPathName, int flag) {
+FIBOOL fipImage::loadU(const wchar_t* lpszPathName, int flag) {
 	FREE_IMAGE_FORMAT fif = FIF_UNKNOWN;
 
 	// check the file signature and get its format
@@ -409,7 +409,7 @@ BOOL fipImage::loadU(const wchar_t* lpszPathName, int flag) {
 	return FALSE;
 }
 
-BOOL fipImage::loadFromHandle(FreeImageIO *io, fi_handle handle, int flag) {
+FIBOOL fipImage::loadFromHandle(FreeImageIO *io, fi_handle handle, int flag) {
 	FREE_IMAGE_FORMAT fif = FIF_UNKNOWN;
 
 	// check the file signature and get its format
@@ -429,7 +429,7 @@ BOOL fipImage::loadFromHandle(FreeImageIO *io, fi_handle handle, int flag) {
 	return FALSE;
 }
 
-BOOL fipImage::loadFromMemory(fipMemoryIO& memIO, int flag) {
+FIBOOL fipImage::loadFromMemory(fipMemoryIO& memIO, int flag) {
 	FREE_IMAGE_FORMAT fif = FIF_UNKNOWN;
 
 	// check the file signature and get its format
@@ -449,7 +449,7 @@ BOOL fipImage::loadFromMemory(fipMemoryIO& memIO, int flag) {
 	return FALSE;
 }
 
-BOOL fipImage::loadFromMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag) {
+FIBOOL fipImage::loadFromMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag) {
 	if (fif != FIF_UNKNOWN) {
 		// Free the previous dib
 		if (_dib) {
@@ -465,26 +465,26 @@ BOOL fipImage::loadFromMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int fla
 	return FALSE;
 }
 
-BOOL  fipImage::save(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag) {
-	BOOL bSuccess = FreeImage_Save(fif, _dib, lpszPathName, flag);
+FIBOOL  fipImage::save(FREE_IMAGE_FORMAT fif, const char* lpszPathName, int flag) {
+	FIBOOL bSuccess = FreeImage_Save(fif, _dib, lpszPathName, flag);
 	_fif = fif;
 	return bSuccess;
 }
 
-BOOL fipImage::save(const char* lpszPathName, int flag) {
+FIBOOL fipImage::save(const char* lpszPathName, int flag) {
 	FREE_IMAGE_FORMAT fif = FIF_UNKNOWN;
-	BOOL bSuccess = FALSE;
+	FIBOOL bSuccess = FALSE;
 
 	// Try to guess the file format from the file extension
 	fif = FreeImage_GetFIFFromFilename(lpszPathName);
 	if(fif != FIF_UNKNOWN ) {
 		// Check that the dib can be saved in this format
-		BOOL bCanSave;
+		FIBOOL bCanSave;
 
 		FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(_dib);
 		if(image_type == FIT_BITMAP) {
 			// standard bitmap type
-			WORD bpp = FreeImage_GetBPP(_dib);
+			uint16_t bpp = FreeImage_GetBPP(_dib);
 			bCanSave = (FreeImage_FIFSupportsWriting(fif) && FreeImage_FIFSupportsExportBPP(fif, bpp));
 		} else {
 			// special bitmap type
@@ -500,26 +500,26 @@ BOOL fipImage::save(const char* lpszPathName, int flag) {
 	return bSuccess;
 }
 
-BOOL  fipImage::saveU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag) {
-	BOOL bSuccess = FreeImage_SaveU(fif, _dib, lpszPathName, flag);
+FIBOOL  fipImage::saveU(FREE_IMAGE_FORMAT fif, const wchar_t* lpszPathName, int flag) {
+	FIBOOL bSuccess = FreeImage_SaveU(fif, _dib, lpszPathName, flag);
 	_fif = fif;
 	return bSuccess;
 }
 
-BOOL fipImage::saveU(const wchar_t* lpszPathName, int flag) {
+FIBOOL fipImage::saveU(const wchar_t* lpszPathName, int flag) {
 	FREE_IMAGE_FORMAT fif = FIF_UNKNOWN;
-	BOOL bSuccess = FALSE;
+	FIBOOL bSuccess = FALSE;
 
 	// Try to guess the file format from the file extension
 	fif = FreeImage_GetFIFFromFilenameU(lpszPathName);
 	if(fif != FIF_UNKNOWN ) {
 		// Check that the dib can be saved in this format
-		BOOL bCanSave;
+		FIBOOL bCanSave;
 
 		FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(_dib);
 		if(image_type == FIT_BITMAP) {
 			// standard bitmap type
-			WORD bpp = FreeImage_GetBPP(_dib);
+			uint16_t bpp = FreeImage_GetBPP(_dib);
 			bCanSave = (FreeImage_FIFSupportsWriting(fif) && FreeImage_FIFSupportsExportBPP(fif, bpp));
 		} else {
 			// special bitmap type
@@ -535,17 +535,17 @@ BOOL fipImage::saveU(const wchar_t* lpszPathName, int flag) {
 	return bSuccess;
 }
 
-BOOL fipImage::saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flag) {
-	BOOL bSuccess = FALSE;
+FIBOOL fipImage::saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle handle, int flag) {
+	FIBOOL bSuccess = FALSE;
 
 	if(fif != FIF_UNKNOWN ) {
 		// Check that the dib can be saved in this format
-		BOOL bCanSave;
+		FIBOOL bCanSave;
 
 		FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(_dib);
 		if(image_type == FIT_BITMAP) {
 			// standard bitmap type
-			WORD bpp = FreeImage_GetBPP(_dib);
+			uint16_t bpp = FreeImage_GetBPP(_dib);
 			bCanSave = (FreeImage_FIFSupportsWriting(fif) && FreeImage_FIFSupportsExportBPP(fif, bpp));
 		} else {
 			// special bitmap type
@@ -561,17 +561,17 @@ BOOL fipImage::saveToHandle(FREE_IMAGE_FORMAT fif, FreeImageIO *io, fi_handle ha
 	return bSuccess;
 }
 
-BOOL fipImage::saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag) {
-	BOOL bSuccess = FALSE;
+FIBOOL fipImage::saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag) {
+	FIBOOL bSuccess = FALSE;
 
 	if(fif != FIF_UNKNOWN ) {
 		// Check that the dib can be saved in this format
-		BOOL bCanSave;
+		FIBOOL bCanSave;
 
 		FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(_dib);
 		if(image_type == FIT_BITMAP) {
 			// standard bitmap type
-			WORD bpp = FreeImage_GetBPP(_dib);
+			uint16_t bpp = FreeImage_GetBPP(_dib);
 			bCanSave = (FreeImage_FIFSupportsWriting(fif) && FreeImage_FIFSupportsExportBPP(fif, bpp));
 		} else {
 			// special bitmap type
@@ -590,7 +590,7 @@ BOOL fipImage::saveToMemory(FREE_IMAGE_FORMAT fif, fipMemoryIO& memIO, int flag)
 ///////////////////////////////////////////////////////////////////   
 // Conversion routines
 
-BOOL fipImage::convertToType(FREE_IMAGE_TYPE image_type, BOOL scale_linear) {
+FIBOOL fipImage::convertToType(FREE_IMAGE_TYPE image_type, FIBOOL scale_linear) {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_ConvertToType(_dib, image_type, scale_linear);
 		return replace(dib);
@@ -598,7 +598,7 @@ BOOL fipImage::convertToType(FREE_IMAGE_TYPE image_type, BOOL scale_linear) {
 	return FALSE;
 }
 
-BOOL fipImage::threshold(BYTE T) {
+FIBOOL fipImage::threshold(uint8_t T) {
 	if(_dib) {
 		FIBITMAP *dib1 = FreeImage_Threshold(_dib, T);
 		return replace(dib1);
@@ -606,7 +606,7 @@ BOOL fipImage::threshold(BYTE T) {
 	return FALSE;
 }
 
-BOOL fipImage::convertTo4Bits() {
+FIBOOL fipImage::convertTo4Bits() {
 	if(_dib) {
 		FIBITMAP *dib4 = FreeImage_ConvertTo4Bits(_dib);
 		return replace(dib4);
@@ -614,7 +614,7 @@ BOOL fipImage::convertTo4Bits() {
 	return FALSE;
 }
 
-BOOL fipImage::convertTo8Bits() {
+FIBOOL fipImage::convertTo8Bits() {
 	if(_dib) {
 		FIBITMAP *dib8 = FreeImage_ConvertTo8Bits(_dib);
 		return replace(dib8);
@@ -622,7 +622,7 @@ BOOL fipImage::convertTo8Bits() {
 	return FALSE;
 }
 
-BOOL fipImage::convertTo16Bits555() {
+FIBOOL fipImage::convertTo16Bits555() {
 	if(_dib) {
 		FIBITMAP *dib16_555 = FreeImage_ConvertTo16Bits555(_dib);
 		return replace(dib16_555);
@@ -630,7 +630,7 @@ BOOL fipImage::convertTo16Bits555() {
 	return FALSE;
 }
 
-BOOL fipImage::convertTo16Bits565() {
+FIBOOL fipImage::convertTo16Bits565() {
 	if(_dib) {
 		FIBITMAP *dib16_565 = FreeImage_ConvertTo16Bits565(_dib);
 		return replace(dib16_565);
@@ -638,7 +638,7 @@ BOOL fipImage::convertTo16Bits565() {
 	return FALSE;
 }
 
-BOOL fipImage::convertTo24Bits() {
+FIBOOL fipImage::convertTo24Bits() {
 	if(_dib) {
 		FIBITMAP *dibRGB = FreeImage_ConvertTo24Bits(_dib);
 		return replace(dibRGB);
@@ -646,7 +646,7 @@ BOOL fipImage::convertTo24Bits() {
 	return FALSE;
 }
 
-BOOL fipImage::convertTo32Bits() {
+FIBOOL fipImage::convertTo32Bits() {
 	if(_dib) {
 		FIBITMAP *dib32 = FreeImage_ConvertTo32Bits(_dib);
 		return replace(dib32);
@@ -654,7 +654,7 @@ BOOL fipImage::convertTo32Bits() {
 	return FALSE;
 }
 
-BOOL fipImage::convertToGrayscale() {
+FIBOOL fipImage::convertToGrayscale() {
 	if(_dib) {
 		FIBITMAP *dib8 = FreeImage_ConvertToGreyscale(_dib);
 		return replace(dib8);
@@ -662,7 +662,7 @@ BOOL fipImage::convertToGrayscale() {
 	return FALSE;
 }
 
-BOOL fipImage::colorQuantize(FREE_IMAGE_QUANTIZE algorithm) {
+FIBOOL fipImage::colorQuantize(FREE_IMAGE_QUANTIZE algorithm) {
 	if(_dib) {
 		FIBITMAP *dib8 = FreeImage_ColorQuantize(_dib, algorithm);
 		return replace(dib8);
@@ -670,7 +670,7 @@ BOOL fipImage::colorQuantize(FREE_IMAGE_QUANTIZE algorithm) {
 	return FALSE;
 }
 
-BOOL fipImage::dither(FREE_IMAGE_DITHER algorithm) {
+FIBOOL fipImage::dither(FREE_IMAGE_DITHER algorithm) {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_Dither(_dib, algorithm);
 		return replace(dib);
@@ -678,7 +678,7 @@ BOOL fipImage::dither(FREE_IMAGE_DITHER algorithm) {
 	return FALSE;
 }
 
-BOOL fipImage::convertToFloat() {
+FIBOOL fipImage::convertToFloat() {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_ConvertToFloat(_dib);
 		return replace(dib);
@@ -686,7 +686,7 @@ BOOL fipImage::convertToFloat() {
 	return FALSE;
 }
 
-BOOL fipImage::convertToRGBF() {
+FIBOOL fipImage::convertToRGBF() {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_ConvertToRGBF(_dib);
 		return replace(dib);
@@ -694,7 +694,7 @@ BOOL fipImage::convertToRGBF() {
 	return FALSE;
 }
 
-BOOL fipImage::convertToRGBAF() {
+FIBOOL fipImage::convertToRGBAF() {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_ConvertToRGBAF(_dib);
 		return replace(dib);
@@ -702,7 +702,7 @@ BOOL fipImage::convertToRGBAF() {
 	return FALSE;
 }
 
-BOOL fipImage::convertToUINT16() {
+FIBOOL fipImage::convertToUINT16() {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_ConvertToUINT16(_dib);
 		return replace(dib);
@@ -710,7 +710,7 @@ BOOL fipImage::convertToUINT16() {
 	return FALSE;
 }
 
-BOOL fipImage::convertToRGB16() {
+FIBOOL fipImage::convertToRGB16() {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_ConvertToRGB16(_dib);
 		return replace(dib);
@@ -718,7 +718,7 @@ BOOL fipImage::convertToRGB16() {
 	return FALSE;
 }
 
-BOOL fipImage::convertToRGBA16() {
+FIBOOL fipImage::convertToRGBA16() {
 	if(_dib) {
 		FIBITMAP *dib = FreeImage_ConvertToRGBA16(_dib);
 		return replace(dib);
@@ -726,7 +726,7 @@ BOOL fipImage::convertToRGBA16() {
 	return FALSE;
 }
 
-BOOL fipImage::toneMapping(FREE_IMAGE_TMO tmo, double first_param, double second_param, double third_param, double fourth_param) {
+FIBOOL fipImage::toneMapping(FREE_IMAGE_TMO tmo, double first_param, double second_param, double third_param, double fourth_param) {
 	if(_dib) {
 		FIBITMAP *dst = NULL;
 		// Apply a tone mapping algorithm and convert to 24-bit 
@@ -747,7 +747,7 @@ BOOL fipImage::toneMapping(FREE_IMAGE_TMO tmo, double first_param, double second
 ///////////////////////////////////////////////////////////////////   
 // Transparency support: background colour and alpha channel
 
-BOOL fipImage::isTransparent() const {
+FIBOOL fipImage::isTransparent() const {
 	return FreeImage_IsTransparent(_dib);
 }
 
@@ -755,24 +755,24 @@ unsigned fipImage::getTransparencyCount() const {
 	return FreeImage_GetTransparencyCount(_dib);
 }
 
-BYTE* fipImage::getTransparencyTable() const {
+uint8_t* fipImage::getTransparencyTable() const {
 	return FreeImage_GetTransparencyTable(_dib);
 }
 
-void fipImage::setTransparencyTable(BYTE *table, int count) {
+void fipImage::setTransparencyTable(uint8_t *table, int count) {
 	FreeImage_SetTransparencyTable(_dib, table, count);
 	_bHasChanged = TRUE;
 }
 
-BOOL fipImage::hasFileBkColor() const {
+FIBOOL fipImage::hasFileBkColor() const {
 	return FreeImage_HasBackgroundColor(_dib);
 }
 
-BOOL fipImage::getFileBkColor(RGBQUAD *bkcolor) const {
+FIBOOL fipImage::getFileBkColor(FIRGBA8 *bkcolor) const {
 	return FreeImage_GetBackgroundColor(_dib, bkcolor);
 }
 
-BOOL fipImage::setFileBkColor(RGBQUAD *bkcolor) {
+FIBOOL fipImage::setFileBkColor(FIRGBA8 *bkcolor) {
 	_bHasChanged = TRUE;
 	return FreeImage_SetBackgroundColor(_dib, bkcolor);
 }
@@ -780,7 +780,7 @@ BOOL fipImage::setFileBkColor(RGBQUAD *bkcolor) {
 ///////////////////////////////////////////////////////////////////   
 // Channel processing support
 
-BOOL fipImage::getChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) const {
+FIBOOL fipImage::getChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) const {
 	if(_dib) {
 		image = FreeImage_GetChannel(_dib, channel);
 		return image.isValid();
@@ -788,7 +788,7 @@ BOOL fipImage::getChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) con
 	return FALSE;
 }
 
-BOOL fipImage::setChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) {
+FIBOOL fipImage::setChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) {
 	if(_dib) {
 		_bHasChanged = TRUE;
 		return FreeImage_SetChannel(_dib, image._dib, channel);
@@ -796,7 +796,7 @@ BOOL fipImage::setChannel(fipImage& image, FREE_IMAGE_COLOR_CHANNEL channel) {
 	return FALSE;
 }
 
-BOOL fipImage::splitChannels(fipImage& RedChannel, fipImage& GreenChannel, fipImage& BlueChannel) {
+FIBOOL fipImage::splitChannels(fipImage& RedChannel, fipImage& GreenChannel, fipImage& BlueChannel) {
 	if(_dib) {
 		RedChannel = FreeImage_GetChannel(_dib, FICC_RED);
 		GreenChannel = FreeImage_GetChannel(_dib, FICC_GREEN);
@@ -807,7 +807,7 @@ BOOL fipImage::splitChannels(fipImage& RedChannel, fipImage& GreenChannel, fipIm
 	return FALSE;
 }
 
-BOOL fipImage::combineChannels(fipImage& red, fipImage& green, fipImage& blue) {
+FIBOOL fipImage::combineChannels(fipImage& red, fipImage& green, fipImage& blue) {
 	if(!_dib) {
 		int width = red.getWidth();
 		int height = red.getHeight();
@@ -815,7 +815,7 @@ BOOL fipImage::combineChannels(fipImage& red, fipImage& green, fipImage& blue) {
 	}
 
 	if(_dib) {
-		BOOL bResult = TRUE;
+		FIBOOL bResult = TRUE;
 		bResult &= FreeImage_SetChannel(_dib, red._dib, FICC_RED);
 		bResult &= FreeImage_SetChannel(_dib, green._dib, FICC_GREEN);
 		bResult &= FreeImage_SetChannel(_dib, blue._dib, FICC_BLUE);
@@ -830,7 +830,7 @@ BOOL fipImage::combineChannels(fipImage& red, fipImage& green, fipImage& blue) {
 ///////////////////////////////////////////////////////////////////   
 // Rotation and flipping
 
-BOOL fipImage::rotateEx(double angle, double x_shift, double y_shift, double x_origin, double y_origin, BOOL use_mask) {
+FIBOOL fipImage::rotateEx(double angle, double x_shift, double y_shift, double x_origin, double y_origin, FIBOOL use_mask) {
 	if(_dib) {
 		if(FreeImage_GetBPP(_dib) >= 8) {
 			FIBITMAP *rotated = FreeImage_RotateEx(_dib, angle, x_shift, y_shift, x_origin, y_origin, use_mask);
@@ -840,7 +840,7 @@ BOOL fipImage::rotateEx(double angle, double x_shift, double y_shift, double x_o
 	return FALSE;
 }
 
-BOOL fipImage::rotate(double angle, const void *bkcolor) {
+FIBOOL fipImage::rotate(double angle, const void *bkcolor) {
 	if(_dib) {
 		switch(FreeImage_GetImageType(_dib)) {
 			case FIT_BITMAP:
@@ -874,7 +874,7 @@ BOOL fipImage::rotate(double angle, const void *bkcolor) {
 	return FALSE;
 }
 
-BOOL fipImage::flipVertical() {
+FIBOOL fipImage::flipVertical() {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -883,7 +883,7 @@ BOOL fipImage::flipVertical() {
 	return FALSE;
 }
 
-BOOL fipImage::flipHorizontal() {
+FIBOOL fipImage::flipHorizontal() {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -895,7 +895,7 @@ BOOL fipImage::flipHorizontal() {
 ///////////////////////////////////////////////////////////////////   
 // Color manipulation routines
 
-BOOL fipImage::invert() {
+FIBOOL fipImage::invert() {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -904,7 +904,7 @@ BOOL fipImage::invert() {
 	return FALSE;
 }
 
-BOOL fipImage::adjustCurve(BYTE *LUT, FREE_IMAGE_COLOR_CHANNEL channel) {
+FIBOOL fipImage::adjustCurve(uint8_t *LUT, FREE_IMAGE_COLOR_CHANNEL channel) {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -913,7 +913,7 @@ BOOL fipImage::adjustCurve(BYTE *LUT, FREE_IMAGE_COLOR_CHANNEL channel) {
 	return FALSE;
 }
 
-BOOL fipImage::adjustGamma(double gamma) {
+FIBOOL fipImage::adjustGamma(double gamma) {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -922,7 +922,7 @@ BOOL fipImage::adjustGamma(double gamma) {
 	return FALSE;
 }
 
-BOOL fipImage::adjustBrightness(double percentage) {
+FIBOOL fipImage::adjustBrightness(double percentage) {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -931,7 +931,7 @@ BOOL fipImage::adjustBrightness(double percentage) {
 	return FALSE;
 }
 
-BOOL fipImage::adjustContrast(double percentage) {
+FIBOOL fipImage::adjustContrast(double percentage) {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -940,7 +940,7 @@ BOOL fipImage::adjustContrast(double percentage) {
 	return FALSE;
 }
 
-BOOL fipImage::adjustBrightnessContrastGamma(double brightness, double contrast, double gamma) {
+FIBOOL fipImage::adjustBrightnessContrastGamma(double brightness, double contrast, double gamma) {
 	if(_dib) {
 		_bHasChanged = TRUE;
 
@@ -949,9 +949,25 @@ BOOL fipImage::adjustBrightnessContrastGamma(double brightness, double contrast,
 	return FALSE;
 }
 
-BOOL fipImage::getHistogram(DWORD *histo, FREE_IMAGE_COLOR_CHANNEL channel) const {
+FIBOOL fipImage::getHistogram(uint32_t *histo, FREE_IMAGE_COLOR_CHANNEL channel) const {
+	// Debian: FreeImage_GetHistogram was removed upstream; ported onto the
+	// new FreeImage_MakeHistogram (256 bins, 8-bit range) as the closest
+	// equivalent for FIT_BITMAP images. FICC_ALPHA has no equivalent output
+	// in the new API and is not supported here.
 	if(_dib) {
-		return FreeImage_GetHistogram(_dib, histo, channel);
+		uint8_t minVal = 0, maxVal = 255;
+		switch(channel) {
+			case FICC_RED:
+				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, histo);
+			case FICC_GREEN:
+				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, nullptr, 1u, histo);
+			case FICC_BLUE:
+				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, nullptr, 1u, nullptr, 1u, histo);
+			case FICC_BLACK:
+				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, nullptr, 1u, nullptr, 1u, nullptr, 1u, histo);
+			default:
+				return FALSE;
+		}
 	}
 	return FALSE;
 }
@@ -959,7 +975,7 @@ BOOL fipImage::getHistogram(DWORD *histo, FREE_IMAGE_COLOR_CHANNEL channel) cons
 ///////////////////////////////////////////////////////////////////
 // Upsampling / downsampling routine
 
-BOOL fipImage::rescale(unsigned new_width, unsigned new_height, FREE_IMAGE_FILTER filter) {
+FIBOOL fipImage::rescale(unsigned new_width, unsigned new_height, FREE_IMAGE_FILTER filter) {
 	if(_dib) {
 		switch(FreeImage_GetImageType(_dib)) {
 			case FIT_BITMAP:
@@ -982,7 +998,7 @@ BOOL fipImage::rescale(unsigned new_width, unsigned new_height, FREE_IMAGE_FILTE
 	return FALSE;
 }
 
-BOOL fipImage::makeThumbnail(unsigned max_size, BOOL convert) {
+FIBOOL fipImage::makeThumbnail(unsigned max_size, FIBOOL convert) {
 	if(_dib) {
 		switch(FreeImage_GetImageType(_dib)) {
 			case FIT_BITMAP:
@@ -1012,7 +1028,7 @@ unsigned fipImage::getMetadataCount(FREE_IMAGE_MDMODEL model) const {
 	return FreeImage_GetMetadataCount(model, _dib);
 }
 
-BOOL fipImage::getMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag) const {
+FIBOOL fipImage::getMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag) const {
 	FITAG *searchedTag = NULL;
 	FreeImage_GetMetadata(model, _dib, key, &searchedTag);
 	if(searchedTag != NULL) {
@@ -1025,7 +1041,7 @@ BOOL fipImage::getMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& ta
 	return FALSE;
 }
 
-BOOL fipImage::setMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag) {
+FIBOOL fipImage::setMetadata(FREE_IMAGE_MDMODEL model, const char *key, fipTag& tag) {
 	return FreeImage_SetMetadata(model, _dib, key, tag);
 }
 

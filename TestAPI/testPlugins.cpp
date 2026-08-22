@@ -27,12 +27,15 @@
 void showPlugins() {
 	// print version & copyright infos
 
-	printf("FreeImage version: %s\n\n%s\n\n", FreeImage_GetVersion(), FreeImage_GetCopyrightMessage());
+	printf("FreeImage version: %s\n", FreeImage_GetVersion());
+	printf("FreeImageRe version: %s\n%s\n\n", FreeImageRe_GetVersion(), FreeImage_GetCopyrightMessage());
 
 	// print plugins info
+	for (int j = FreeImage_GetFIFCount2() - 1; j >= 0; --j) {
+		FREE_IMAGE_FORMAT fif = FreeImage_GetFIFFromIndex(j);
+		printf("bitmap type %d (%s): %s (%s)\n", fif, FreeImage_GetFormatFromFIF(fif), FreeImage_GetFIFDescription(fif), FreeImage_GetFIFExtensionList(fif));
+	}
 
-	for (int j = FreeImage_GetFIFCount() - 1; j >= 0; --j)
-		printf("bitmap type %d (%s): %s (%s)\n", j, FreeImage_GetFormatFromFIF((FREE_IMAGE_FORMAT)j), FreeImage_GetFIFDescription((FREE_IMAGE_FORMAT)j), FreeImage_GetFIFExtensionList((FREE_IMAGE_FORMAT)j));
 	printf("\n");
 }
 

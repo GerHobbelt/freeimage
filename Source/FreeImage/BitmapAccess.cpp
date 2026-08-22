@@ -3,7 +3,7 @@
 //
 // Design and implementation by
 // - Floris van den Berg (flvdberg@wxs.nl)
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 // - Detlev Vendt (detlev.vendt@brillit.de)
 // - Petr Supina (psup@centrum.cz)
 // - Carsten Klein (c.klein@datagis.com)
@@ -45,7 +45,7 @@ Constants for the BITMAPINFOHEADER::biCompression field
 BI_RGB:
 The bitmap is in uncompressed red green blue (RGB) format that is not compressed and does not use color masks.
 BI_BITFIELDS:
-The bitmap is not compressed and the color table consists of three DWORD color masks that specify the red, green, and blue components, 
+The bitmap is not compressed and the color table consists of three uint32_t color masks that specify the red, green, and blue components, 
 respectively, of each pixel. This is valid when used with 16 and 32-bits per pixel bitmaps.
 */
 #ifndef _WINGDI_
@@ -81,7 +81,7 @@ FI_STRUCT (FREEIMAGEHEADER) {
 	FREE_IMAGE_TYPE type;
 
 	/** background color used for RGB transparency */
-	RGBQUAD bkgnd_color;
+	FIRGBA8 bkgnd_color;
 
 	/**@name transparency management */
 	//@{
@@ -91,11 +91,11 @@ FI_STRUCT (FREEIMAGEHEADER) {
 	overall, but it requires quite some changes and it will render
 	FreeImage_GetTransparencyTable obsolete in its current form;
 	*/
-	BYTE transparent_table[256];
+	uint8_t transparent_table[256];
 	/** number of transparent colors */
 	int  transparency_count;
 	/** TRUE if the image is transparent */
-	BOOL transparent;
+	FIBOOL transparent;
 	//@}
 
 	/** space to hold ICC profile */
@@ -105,7 +105,7 @@ FI_STRUCT (FREEIMAGEHEADER) {
 	METADATAMAP *metadata;
 
 	/** FALSE if the FIBITMAP only contains the header and no pixel data */
-	BOOL has_pixels;
+	FIBOOL has_pixels;
 
 	/** optionally contains a thumbnail attached to the bitmap */
 	FIBITMAP *thumbnail;
@@ -113,12 +113,12 @@ FI_STRUCT (FREEIMAGEHEADER) {
 	/**@name external pixel buffer management */
 	//@{
 	/** pointer to user provided pixels, NULL otherwise */
-	BYTE *external_bits;
+	uint8_t *external_bits;
 	/** user provided pitch, 0 otherwise */
 	unsigned external_pitch;
 	//@}
 
-	//BYTE filler[1];			 // fill to 32-bit alignment
+	//uint8_t filler[1];			 // fill to 32-bit alignment
 };
 
 // ----------------------------------------------------------
@@ -181,7 +181,7 @@ void* FreeImage_Aligned_Malloc(size_t amount, size_t alignment) {
 	That's why the code below allocates *two* alignments instead of one. 
 	*/
 	void* mem_real = malloc(amount + 2 * alignment);
-	if(!mem_real) return NULL;
+	if (!mem_real) return nullptr;
 	char* mem_align = (char*)((unsigned long)(2 * alignment - (unsigned long)mem_real % (unsigned long)alignment) + (unsigned long)mem_real);
 	*((long*)mem_align - 1) = (long)mem_real;
 	return mem_align;
@@ -207,23 +207,23 @@ This function includes a protection against malicious images, based on a KISS in
 @param height Image height
 @param bpp Number of bits-per-pixel
 @param need_masks We only store the masks (and allocate memory for them) for 16-bit images of type FIT_BITMAP
-@return Returns a size in BYTE units
+@return Returns a size in uint8_t units
 @see FreeImage_AllocateBitmap
 */
 static size_t 
-FreeImage_GetInternalImageSize(BOOL header_only, unsigned width, unsigned height, unsigned bpp, BOOL need_masks) {
+FreeImage_GetInternalImageSize(FIBOOL header_only, unsigned width, unsigned height, unsigned bpp, FIBOOL need_masks) {
 	size_t dib_size = sizeof(FREEIMAGEHEADER);
 	dib_size += (dib_size % FIBITMAP_ALIGNMENT ? FIBITMAP_ALIGNMENT - dib_size % FIBITMAP_ALIGNMENT : 0);
-	dib_size += FIBITMAP_ALIGNMENT - sizeof(BITMAPINFOHEADER) % FIBITMAP_ALIGNMENT;
-	dib_size += sizeof(BITMAPINFOHEADER);
+	dib_size += FIBITMAP_ALIGNMENT - sizeof(FIBITMAPINFOHEADER) % FIBITMAP_ALIGNMENT;
+	dib_size += sizeof(FIBITMAPINFOHEADER);
 	// palette is aligned on a 16 bytes boundary
-	dib_size += sizeof(RGBQUAD) * CalculateUsedPaletteEntries(bpp);
+	dib_size += sizeof(FIRGBA8) * CalculateUsedPaletteEntries(bpp);
 	// we both add palette size and masks size if need_masks is true, since CalculateUsedPaletteEntries
 	// always returns 0 if need_masks is true (which is only true for 16 bit images).
-	dib_size += need_masks ? sizeof(DWORD) * 3 : 0;
+	dib_size += need_masks ? sizeof(uint32_t) * 3 : 0;
 	dib_size += (dib_size % FIBITMAP_ALIGNMENT ? FIBITMAP_ALIGNMENT - dib_size % FIBITMAP_ALIGNMENT : 0);
 
-	if(!header_only) {
+	if (!header_only) {
 		const size_t header_size = dib_size;
 
 		// pixels are aligned on a 16 bytes boundary
@@ -233,7 +233,7 @@ FreeImage_GetInternalImageSize(BOOL header_only, unsigned width, unsigned height
 		{
 			const double dPitch = floor( ((double)bpp * width + 31.0) / 32.0 ) * 4.0;
 			const double dImageSize = (double)header_size + dPitch * height;
-			if(dImageSize != (double)dib_size) {
+			if (dImageSize != (double)dib_size) {
 				// here, we are sure to encounter a malloc overflow: try to avoid it ...
 				return 0;
 			}
@@ -246,7 +246,7 @@ FreeImage_GetInternalImageSize(BOOL header_only, unsigned width, unsigned height
 			*/
 			const double FIBITMAP_MAX_MEMORY = (double)((size_t)-1) - 8 * FIBITMAP_ALIGNMENT;
 
-			if(dImageSize > FIBITMAP_MAX_MEMORY) {
+			if (dImageSize > FIBITMAP_MAX_MEMORY) {
 				// avoid possible overflow inside C allocation functions
 				return 0;
 			}
@@ -265,7 +265,7 @@ or NULL, if no masks are present (e.g. for 24 bit images).
 */
 static FREEIMAGERGBMASKS *
 FreeImage_GetRGBMasks(FIBITMAP *dib) {
-	return FreeImage_HasRGBMasks(dib) ? (FREEIMAGERGBMASKS *)(((BYTE *)FreeImage_GetInfoHeader(dib)) + sizeof(BITMAPINFOHEADER)) : NULL;
+	return FreeImage_HasRGBMasks(dib) ? (FREEIMAGERGBMASKS *)(((uint8_t *)FreeImage_GetInfoHeader(dib)) + sizeof(FIBITMAPINFOHEADER)) : nullptr;
 }
 
 /**
@@ -294,29 +294,30 @@ like the ones used in low-level APIs like OpenCL or intrinsics.
 @return Returns the allocated FIBITMAP if successful, returns NULL otherwise
 */
 static FIBITMAP * 
-FreeImage_AllocateBitmap(BOOL header_only, BYTE *ext_bits, unsigned ext_pitch, FREE_IMAGE_TYPE type, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
+FreeImage_AllocateBitmap(FIBOOL header_only, uint8_t *ext_bits, unsigned ext_pitch, FREE_IMAGE_TYPE type, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
 
 	// check input variables
 	width = abs(width);
 	height = abs(height);
-	if(!((width > 0) && (height > 0))) {
-		return NULL;
+	if (!((width > 0) && (height > 0))) {
+		return nullptr;
 	}
-	if(ext_bits) {
-		if(ext_pitch == 0) {
-			return NULL;
+	if (ext_bits) {
+		if (ext_pitch == 0) {
+			return nullptr;
 		}
-		assert(header_only == FALSE);
+		assert(!header_only);
 	}
 
 	// we only store the masks (and allocate memory for them) for 16-bit images of type FIT_BITMAP
-	BOOL need_masks = FALSE;
+	FIBOOL need_masks = FALSE;
 
 	// check pixel bit depth
-	switch(type) {
+	switch (type) {
 		case FIT_BITMAP:
-			switch(bpp) {
+			switch (bpp) {
 				case 1:
+				case 2:
 				case 4:
 				case 8:
 					break;
@@ -338,16 +339,19 @@ FreeImage_AllocateBitmap(BOOL header_only, BYTE *ext_bits, unsigned ext_pitch, F
 			bpp = 8 * sizeof(short);
 			break;
 		case FIT_UINT32:
-			bpp = 8 * sizeof(DWORD);
+			bpp = 8 * sizeof(uint32_t);
 			break;
 		case FIT_INT32:
-			bpp = 8 * sizeof(LONG);
+			bpp = 8 * sizeof(int32_t);
 			break;
 		case FIT_FLOAT:
 			bpp = 8 * sizeof(float);
 			break;
 		case FIT_DOUBLE:
 			bpp = 8 * sizeof(double);
+			break;
+		case FIT_COMPLEXF:
+			bpp = 8 * sizeof(FICOMPLEXF);
 			break;
 		case FIT_COMPLEX:
 			bpp = 8 * sizeof(FICOMPLEX);
@@ -358,6 +362,12 @@ FreeImage_AllocateBitmap(BOOL header_only, BYTE *ext_bits, unsigned ext_pitch, F
 		case FIT_RGBA16:
 			bpp = 8 * sizeof(FIRGBA16);
 			break;
+		case FIT_RGB32:
+			bpp = 8 * sizeof(FIRGB32);
+			break;
+		case FIT_RGBA32:
+			bpp = 8 * sizeof(FIRGBA32);
+			break;
 		case FIT_RGBF:
 			bpp = 8 * sizeof(FIRGBF);
 			break;
@@ -365,12 +375,16 @@ FreeImage_AllocateBitmap(BOOL header_only, BYTE *ext_bits, unsigned ext_pitch, F
 			bpp = 8 * sizeof(FIRGBAF);
 			break;
 		default:
-			return NULL;
+			return nullptr;
 	}
 
-	FIBITMAP *bitmap = (FIBITMAP *)malloc(sizeof(FIBITMAP));
+	do {
+		auto *bitmap = static_cast<FIBITMAP *>(malloc(sizeof(FIBITMAP)));
 
-	if (bitmap != NULL) {
+		if (!bitmap) {
+			break;
+		}
+		std::unique_ptr<void, decltype(&free)> safeBitmap(bitmap, &free);
 
 		// calculate the size of a FreeImage image
 		// align the palette and the pixels on a FIBITMAP_ALIGNMENT bytes alignment boundary
@@ -381,136 +395,138 @@ FreeImage_AllocateBitmap(BOOL header_only, BYTE *ext_bits, unsigned ext_pitch, F
 
 		size_t dib_size = FreeImage_GetInternalImageSize(header_only || ext_bits, width, height, bpp, need_masks);
 
-		if(dib_size == 0) {
+		if (dib_size == 0) {
 			// memory allocation will fail (probably a malloc overflow)
-			free(bitmap);
-			return NULL;
+			break;
 		}
 
-		bitmap->data = (BYTE *)FreeImage_Aligned_Malloc(dib_size * sizeof(BYTE), FIBITMAP_ALIGNMENT);
+		bitmap->data = static_cast<uint8_t *>(FreeImage_Aligned_Malloc(dib_size * sizeof(uint8_t), FIBITMAP_ALIGNMENT));
 
-		if (bitmap->data != NULL) {
-			memset(bitmap->data, 0, dib_size);
+		if (!bitmap->data) {
+			break;
+		}
+		std::unique_ptr<void, decltype(&FreeImage_Aligned_Free)> safeData(bitmap->data, &FreeImage_Aligned_Free);
 
-			// write out the FREEIMAGEHEADER
+		memset(bitmap->data, 0, dib_size);
 
-			FREEIMAGEHEADER *fih = (FREEIMAGEHEADER *)bitmap->data;
+		// write out the FREEIMAGEHEADER
 
-			fih->type = type;
+		auto *fih = (FREEIMAGEHEADER *)bitmap->data;
 
-			memset(&fih->bkgnd_color, 0, sizeof(RGBQUAD));
+		fih->type = type;
 
-			fih->transparent = FALSE;
-			fih->transparency_count = 0;
-			memset(fih->transparent_table, 0xff, 256);
+		fih->transparent = FALSE;
+		fih->transparency_count = 0;
+		memset(fih->transparent_table, 0xff, 256);
 
-			fih->has_pixels = header_only ? FALSE : TRUE;
+		fih->has_pixels = header_only ? FALSE : TRUE;
 
-			// initialize FIICCPROFILE link
+		// initialize FIICCPROFILE link
 
-			FIICCPROFILE *iccProfile = FreeImage_GetICCProfile(bitmap);
-			iccProfile->size = 0;
-			iccProfile->data = 0;
-			iccProfile->flags = 0;
+		FIICCPROFILE *iccProfile = FreeImage_GetICCProfile(bitmap);
+		iccProfile->size = 0;
+		iccProfile->data = 0;
+		iccProfile->flags = 0;
 
-			// initialize metadata models list
+		// initialize metadata models list
 
-			fih->metadata = new(std::nothrow) METADATAMAP;
+		fih->metadata = new(std::nothrow) METADATAMAP;
 
-			// initialize attached thumbnail
-
-			fih->thumbnail = NULL;
-
-			// store a pointer to user provided pixel buffer (if any)
-
-			fih->external_bits = ext_bits;
-			fih->external_pitch = ext_pitch;
-
-			// write out the BITMAPINFOHEADER
-
-			BITMAPINFOHEADER *bih   = FreeImage_GetInfoHeader(bitmap);
-			bih->biSize             = sizeof(BITMAPINFOHEADER);
-			bih->biWidth            = width;
-			bih->biHeight           = height;
-			bih->biPlanes           = 1;
-			bih->biCompression      = need_masks ? BI_BITFIELDS : BI_RGB;
-			bih->biBitCount         = (WORD)bpp;
-			bih->biClrUsed          = CalculateUsedPaletteEntries(bpp);
-			bih->biClrImportant     = bih->biClrUsed;
-			bih->biXPelsPerMeter	= 2835;	// 72 dpi
-			bih->biYPelsPerMeter	= 2835;	// 72 dpi
-
-			if(bpp == 8) {
-				// build a default greyscale palette (very useful for image processing)
-				RGBQUAD *pal = FreeImage_GetPalette(bitmap);
-				for(int i = 0; i < 256; i++) {
-					pal[i].rgbRed	= (BYTE)i;
-					pal[i].rgbGreen = (BYTE)i;
-					pal[i].rgbBlue	= (BYTE)i;
-				}
-			}
-
-			// just setting the masks (only if needed) just like the palette.
-			if (need_masks) {
-				FREEIMAGERGBMASKS *masks = FreeImage_GetRGBMasks(bitmap);
-				masks->red_mask = red_mask;
-				masks->green_mask = green_mask;
-				masks->blue_mask = blue_mask;
-			}
-
-			return bitmap;
+		if (!fih->metadata) {
+			break;
 		}
 
-		free(bitmap);
+		// initialize attached thumbnail
+
+		fih->thumbnail = nullptr;
+
+		// store a pointer to user provided pixel buffer (if any)
+
+		fih->external_bits = ext_bits;
+		fih->external_pitch = ext_pitch;
+
+		// write out the BITMAPINFOHEADER
+
+		auto *bih   = FreeImage_GetInfoHeader(bitmap);
+		bih->biSize             = sizeof(FIBITMAPINFOHEADER);
+		bih->biWidth            = width;
+		bih->biHeight           = height;
+		bih->biPlanes           = 1;
+		bih->biCompression      = need_masks ? BI_BITFIELDS : BI_RGB;
+		bih->biBitCount         = (uint16_t)bpp;
+		bih->biClrUsed          = CalculateUsedPaletteEntries(bpp);
+		bih->biClrImportant     = bih->biClrUsed;
+		bih->biXPelsPerMeter	= 2835;	// 72 dpi
+		bih->biYPelsPerMeter	= 2835;	// 72 dpi
+
+		if (bpp == 8) {
+			// build a default greyscale palette (very useful for image processing)
+			auto *pal = FreeImage_GetPalette(bitmap);
+			for (int i = 0; i < 256; i++) {
+				pal[i].red	= (uint8_t)i;
+				pal[i].green = (uint8_t)i;
+				pal[i].blue	= (uint8_t)i;
+			}
+			}
+
+		// just setting the masks (only if needed) just like the palette.
+		if (need_masks) {
+			auto *masks = FreeImage_GetRGBMasks(bitmap);
+			masks->red_mask = red_mask;
+			masks->green_mask = green_mask;
+			masks->blue_mask = blue_mask;
+		}
+
+		safeData.release();
+		safeBitmap.release();
+		return bitmap;
 	}
+	while (false);
 
-	return NULL;
+	return nullptr;
 }
 
 FIBITMAP * DLL_CALLCONV
-FreeImage_AllocateHeaderForBits(BYTE *ext_bits, unsigned ext_pitch, FREE_IMAGE_TYPE type, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
+FreeImage_AllocateHeaderForBits(uint8_t *ext_bits, unsigned ext_pitch, FREE_IMAGE_TYPE type, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
 	return FreeImage_AllocateBitmap(FALSE, ext_bits, ext_pitch, type, width, height, bpp, red_mask, green_mask, blue_mask);
 }
 
 FIBITMAP * DLL_CALLCONV
-FreeImage_AllocateHeaderT(BOOL header_only, FREE_IMAGE_TYPE type, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
-	return FreeImage_AllocateBitmap(header_only, NULL, 0, type, width, height, bpp, red_mask, green_mask, blue_mask);
+FreeImage_AllocateHeaderT(FIBOOL header_only, FREE_IMAGE_TYPE type, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
+	return FreeImage_AllocateBitmap(header_only, nullptr, 0, type, width, height, bpp, red_mask, green_mask, blue_mask);
 }
 
 FIBITMAP * DLL_CALLCONV
-FreeImage_AllocateHeader(BOOL header_only, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
-	return FreeImage_AllocateBitmap(header_only, NULL, 0, FIT_BITMAP, width, height, bpp, red_mask, green_mask, blue_mask);
+FreeImage_AllocateHeader(FIBOOL header_only, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
+	return FreeImage_AllocateBitmap(header_only, nullptr, 0, FIT_BITMAP, width, height, bpp, red_mask, green_mask, blue_mask);
 }
 
 FIBITMAP * DLL_CALLCONV
 FreeImage_Allocate(int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
-	return FreeImage_AllocateBitmap(FALSE, NULL, 0, FIT_BITMAP, width, height, bpp, red_mask, green_mask, blue_mask);
+	return FreeImage_AllocateBitmap(FALSE, nullptr, 0, FIT_BITMAP, width, height, bpp, red_mask, green_mask, blue_mask);
 }
 
 FIBITMAP * DLL_CALLCONV
 FreeImage_AllocateT(FREE_IMAGE_TYPE type, int width, int height, int bpp, unsigned red_mask, unsigned green_mask, unsigned blue_mask) {
-	return FreeImage_AllocateBitmap(FALSE, NULL, 0, type, width, height, bpp, red_mask, green_mask, blue_mask);
+	return FreeImage_AllocateBitmap(FALSE, nullptr, 0, type, width, height, bpp, red_mask, green_mask, blue_mask);
 }
 
 void DLL_CALLCONV
 FreeImage_Unload(FIBITMAP *dib) {
-	if (NULL != dib) {	
-		if (NULL != dib->data) {
+	if (dib) {	
+		if (dib->data) {
 			// delete possible icc profile ...
 			if (FreeImage_GetICCProfile(dib)->data) {
 				free(FreeImage_GetICCProfile(dib)->data);
 			}
 
 			// delete metadata models
-			METADATAMAP *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
+			auto *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
 
-			for(METADATAMAP::iterator i = (*metadata).begin(); i != (*metadata).end(); i++) {
-				TAGMAP *tagmap = (*i).second;
-
-				if(tagmap) {
-					for(TAGMAP::iterator j = tagmap->begin(); j != tagmap->end(); j++) {
-						FITAG *tag = (*j).second;
-						FreeImage_DeleteTag(tag);
+			for (auto &i : *metadata) {
+				if (auto *tagmap = i.second) {
+					for (auto &j : *tagmap) {
+						FreeImage_DeleteTag(j.second);
 					}
 
 					delete tagmap;
@@ -534,8 +550,8 @@ FreeImage_Unload(FIBITMAP *dib) {
 
 FIBITMAP * DLL_CALLCONV
 FreeImage_Clone(FIBITMAP *dib) {
-	if(!dib) {
-		return NULL;
+	if (!dib) {
+		return nullptr;
 	}
 
 	FREE_IMAGE_TYPE type = FreeImage_GetImageType(dib);
@@ -544,13 +560,13 @@ FreeImage_Clone(FIBITMAP *dib) {
 	unsigned bpp	= FreeImage_GetBPP(dib);
 
 	// if the FIBITMAP is a wrapper to a user provided pixel buffer, get a pointer to this buffer
-	const BYTE *ext_bits = ((FREEIMAGEHEADER *)dib->data)->external_bits;
+	const uint8_t *ext_bits = ((FREEIMAGEHEADER *)dib->data)->external_bits;
 	
 	// check for pixel availability ...
-	BOOL header_only = FreeImage_HasPixels(dib) ? FALSE : TRUE;
+	FIBOOL header_only = FreeImage_HasPixels(dib) ? FALSE : TRUE;
 
 	// check whether this image has masks defined ...
-	BOOL need_masks = (bpp == 16 && type == FIT_BITMAP) ? TRUE : FALSE;
+	FIBOOL need_masks = (bpp == 16 && type == FIT_BITMAP) ? TRUE : FALSE;
 
 	// allocate a new dib
 	FIBITMAP *new_dib = FreeImage_AllocateHeaderT(header_only, type, width, height, bpp,
@@ -562,8 +578,8 @@ FreeImage_Clone(FIBITMAP *dib) {
 		FIICCPROFILE *dst_iccProfile = FreeImage_GetICCProfile(new_dib);
 
 		// save metadata links
-		METADATAMAP *src_metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
-		METADATAMAP *dst_metadata = ((FREEIMAGEHEADER *)new_dib->data)->metadata;
+		auto *src_metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
+		auto *dst_metadata = ((FREEIMAGEHEADER *)new_dib->data)->metadata;
 
 		// calculate the size of the dst image
 		// align the palette and the pixels on a FIBITMAP_ALIGNMENT bytes alignment boundary
@@ -584,10 +600,10 @@ FreeImage_Clone(FIBITMAP *dib) {
 		((FREEIMAGEHEADER *)new_dib->data)->metadata = dst_metadata;
 
 		// reset thumbnail link for new_dib
-		((FREEIMAGEHEADER *)new_dib->data)->thumbnail = NULL;
+		((FREEIMAGEHEADER *)new_dib->data)->thumbnail = nullptr;
 
 		// reset external wrapped buffer link for new_dib
-		((FREEIMAGEHEADER *)new_dib->data)->external_bits = NULL;
+		((FREEIMAGEHEADER *)new_dib->data)->external_bits = nullptr;
 		((FREEIMAGEHEADER *)new_dib->data)->external_pitch = 0;
 
 		// copy possible ICC profile
@@ -595,19 +611,16 @@ FreeImage_Clone(FIBITMAP *dib) {
 		dst_iccProfile->flags = src_iccProfile->flags;
 
 		// copy metadata models
-		for(METADATAMAP::iterator i = (*src_metadata).begin(); i != (*src_metadata).end(); i++) {
-			int model = (*i).first;
-			TAGMAP *src_tagmap = (*i).second;
+		for (auto &i : *src_metadata) {
+			int model = i.first;
 
-			if(src_tagmap) {
+			if (auto *src_tagmap = i.second) {
 				// create a metadata model
-				TAGMAP *dst_tagmap = new(std::nothrow) TAGMAP();
-
-				if(dst_tagmap) {
+				if (auto *dst_tagmap = new(std::nothrow) TAGMAP()) {
 					// fill the model
-					for(TAGMAP::iterator j = src_tagmap->begin(); j != src_tagmap->end(); j++) {
-						std::string dst_key = (*j).first;
-						FITAG *dst_tag = FreeImage_CloneTag( (*j).second );
+					for (auto &j : *src_tagmap) {
+						std::string dst_key = j.first;
+						auto *dst_tag = FreeImage_CloneTag(j.second);
 
 						// assign key and tag value
 						(*dst_tagmap)[dst_key] = dst_tag;
@@ -623,10 +636,10 @@ FreeImage_Clone(FIBITMAP *dib) {
 		FreeImage_SetThumbnail(new_dib, FreeImage_GetThumbnail(dib));
 
 		// copy user provided pixel buffer (if any)
-		if(ext_bits) {
+		if (ext_bits) {
 			const unsigned pitch = FreeImage_GetPitch(dib);
 			const unsigned linesize = FreeImage_GetLine(dib);
-			for(unsigned y = 0; y < height; y++) {
+			for (unsigned y = 0; y < height; y++) {
 				memcpy(FreeImage_GetScanLine(new_dib, y), ext_bits, linesize);
 				ext_bits += pitch;
 			}
@@ -635,27 +648,27 @@ FreeImage_Clone(FIBITMAP *dib) {
 		return new_dib;
 	}
 
-	return NULL;
+	return nullptr;
 }
 
 // ----------------------------------------------------------
 
-BYTE * DLL_CALLCONV
+uint8_t * DLL_CALLCONV
 FreeImage_GetBits(FIBITMAP *dib) {
-	if(!FreeImage_HasPixels(dib)) {
-		return NULL;
+	if (!FreeImage_HasPixels(dib)) {
+		return nullptr;
 	}
 
-	if(((FREEIMAGEHEADER *)dib->data)->external_bits) {
+	if (((FREEIMAGEHEADER *)dib->data)->external_bits) {
 		return ((FREEIMAGEHEADER *)dib->data)->external_bits;
 	}
 
 	// returns the pixels aligned on a FIBITMAP_ALIGNMENT bytes alignment boundary
 	size_t lp = (size_t)FreeImage_GetInfoHeader(dib);
-	lp += sizeof(BITMAPINFOHEADER) + sizeof(RGBQUAD) * FreeImage_GetColorsUsed(dib);
-	lp += FreeImage_HasRGBMasks(dib) ? sizeof(DWORD) * 3 : 0;
+	lp += sizeof(FIBITMAPINFOHEADER) + sizeof(FIRGBA8) * FreeImage_GetColorsUsed(dib);
+	lp += FreeImage_HasRGBMasks(dib) ? sizeof(uint32_t) * 3 : 0;
 	lp += (lp % FIBITMAP_ALIGNMENT ? FIBITMAP_ALIGNMENT - lp % FIBITMAP_ALIGNMENT : 0);
-	return (BYTE *)lp;
+	return (uint8_t *)lp;
 }
 
 // ----------------------------------------------------------
@@ -664,21 +677,21 @@ FreeImage_GetBits(FIBITMAP *dib) {
 
 FIBITMAP* DLL_CALLCONV
 FreeImage_GetThumbnail(FIBITMAP *dib) {
-	return (dib != NULL) ? ((FREEIMAGEHEADER *)dib->data)->thumbnail : NULL;
+	return dib ? ((FREEIMAGEHEADER *)dib->data)->thumbnail : nullptr;
 }
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_SetThumbnail(FIBITMAP *dib, FIBITMAP *thumbnail) {
-	if(dib == NULL) {
+	if (!dib) {
 		return FALSE;
 	}
-	FIBITMAP *currentThumbnail = ((FREEIMAGEHEADER *)dib->data)->thumbnail;
-	if(currentThumbnail == thumbnail) {
+	FIBITMAP *currentThumbnail = FreeImage_GetThumbnail(dib);
+	if (currentThumbnail == thumbnail) {
 		return TRUE;
 	}
 	FreeImage_Unload(currentThumbnail);
 
-	((FREEIMAGEHEADER *)dib->data)->thumbnail = FreeImage_HasPixels(thumbnail) ? FreeImage_Clone(thumbnail) : NULL;
+	((FREEIMAGEHEADER *)dib->data)->thumbnail = FreeImage_HasPixels(thumbnail) ? FreeImage_Clone(thumbnail) : nullptr;
 
 	return TRUE;
 }
@@ -686,20 +699,26 @@ FreeImage_SetThumbnail(FIBITMAP *dib, FIBITMAP *thumbnail) {
 // ----------------------------------------------------------
 
 FREE_IMAGE_COLOR_TYPE DLL_CALLCONV
-FreeImage_GetColorType(FIBITMAP *dib) {
-	RGBQUAD *rgb;
+FreeImage_GetColorType(FIBITMAP* dib) {
+	return FreeImage_GetColorType2(dib, TRUE);
+}
+
+FREE_IMAGE_COLOR_TYPE DLL_CALLCONV
+FreeImage_GetColorType2(FIBITMAP* dib, FIBOOL scan_alpha) {
+	FIRGBA8 *rgb;
 
 	const FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
+	const FIICCPROFILE* icc_profile = FreeImage_GetICCProfile(dib);
 
 	// special bitmap type
-	if(image_type != FIT_BITMAP) {
-		switch(image_type) {
+	if (image_type != FIT_BITMAP) {
+		switch (image_type) {
 			case FIT_UINT16:
 			{
 				// 16-bit greyscale TIF can be either FIC_MINISBLACK (the most common case) or FIC_MINISWHITE
 				// you can check this using EXIF_MAIN metadata
-				FITAG *photometricTag = NULL;
-				if(FreeImage_GetMetadata(FIMD_EXIF_MAIN, dib, "PhotometricInterpretation", &photometricTag)) {
+				FITAG *photometricTag{};
+				if (FreeImage_GetMetadata(FIMD_EXIF_MAIN, dib, "PhotometricInterpretation", &photometricTag)) {
 					const short *value = (short*)FreeImage_GetTagValue(photometricTag);
 					// PHOTOMETRIC_MINISWHITE = 0 => min value is white
 					// PHOTOMETRIC_MINISBLACK = 1 => min value is black
@@ -709,13 +728,26 @@ FreeImage_GetColorType(FIBITMAP *dib) {
 			}
 			break;
 
+			case FIT_RGB32:
 			case FIT_RGB16:
 			case FIT_RGBF:
+				if (icc_profile && ((icc_profile->flags & FIICC_COLOR_IS_YUV) == FIICC_COLOR_IS_YUV)) {
+					return FIC_YUV;
+				}
 				return FIC_RGB;
 
+			case FIT_RGBA32:
 			case FIT_RGBA16:
 			case FIT_RGBAF:
-				return (((FreeImage_GetICCProfile(dib)->flags) & FIICC_COLOR_IS_CMYK) == FIICC_COLOR_IS_CMYK) ? FIC_CMYK : FIC_RGBALPHA;
+				if (icc_profile) {
+					if ((icc_profile->flags & FIICC_COLOR_IS_CMYK) == FIICC_COLOR_IS_CMYK) {
+						return FIC_CMYK;
+					}
+					if ((icc_profile->flags & FIICC_COLOR_IS_YUV) == FIICC_COLOR_IS_YUV) {
+						return FIC_YUV;
+					}
+				}
+				return FIC_RGBALPHA;
 		}
 
 		return FIC_MINISBLACK;
@@ -727,18 +759,18 @@ FreeImage_GetColorType(FIBITMAP *dib) {
 		{
 			rgb = FreeImage_GetPalette(dib);
 
-			if ((rgb->rgbRed == 0) && (rgb->rgbGreen == 0) && (rgb->rgbBlue == 0)) {
+			if ((rgb->red == 0) && (rgb->green == 0) && (rgb->blue == 0)) {
 				rgb++;
 
-				if ((rgb->rgbRed == 255) && (rgb->rgbGreen == 255) && (rgb->rgbBlue == 255)) {
+				if ((rgb->red == 255) && (rgb->green == 255) && (rgb->blue == 255)) {
 					return FIC_MINISBLACK;
 				}
 			}
 
-			if ((rgb->rgbRed == 255) && (rgb->rgbGreen == 255) && (rgb->rgbBlue == 255)) {
+			if ((rgb->red == 255) && (rgb->green == 255) && (rgb->blue == 255)) {
 				rgb++;
 
-				if ((rgb->rgbRed == 0) && (rgb->rgbGreen == 0) && (rgb->rgbBlue == 0)) {
+				if ((rgb->red == 0) && (rgb->green == 0) && (rgb->blue == 0)) {
 					return FIC_MINISWHITE;
 				}
 			}
@@ -754,14 +786,14 @@ FreeImage_GetColorType(FIBITMAP *dib) {
 			rgb = FreeImage_GetPalette(dib);
 
 			for (int i = 0; i < ncolors; i++) {
-				if ((rgb->rgbRed != rgb->rgbGreen) || (rgb->rgbRed != rgb->rgbBlue)) {
+				if ((rgb->red != rgb->green) || (rgb->red != rgb->blue)) {
 					return FIC_PALETTE;
 				}
 
 				// The DIB has a color palette if the greyscale isn't a linear ramp
 				// Take care of reversed grey images
-				if (rgb->rgbRed != i) {
-					if ((ncolors-i-1) != rgb->rgbRed) {
+				if (rgb->red != i) {
+					if ((ncolors-i-1) != rgb->red) {
 						return FIC_PALETTE;
 					} else {
 						minisblack = 0;
@@ -776,21 +808,29 @@ FreeImage_GetColorType(FIBITMAP *dib) {
 
 		case 16:
 		case 24:
+			if (icc_profile && ((icc_profile->flags & FIICC_COLOR_IS_YUV) == FIICC_COLOR_IS_YUV)) {
+				return FIC_YUV;
+			}
 			return FIC_RGB;
 
 		case 32:
 		{
-			if (((FreeImage_GetICCProfile(dib)->flags) & FIICC_COLOR_IS_CMYK) == FIICC_COLOR_IS_CMYK) {
-				return FIC_CMYK;
+			if (icc_profile) {
+				if ((icc_profile->flags & FIICC_COLOR_IS_CMYK) == FIICC_COLOR_IS_CMYK) {
+					return FIC_CMYK;
+				}
+				if ((icc_profile->flags & FIICC_COLOR_IS_YUV) == FIICC_COLOR_IS_YUV) {
+					return FIC_YUV;
+				}
 			}
 
-			if( FreeImage_HasPixels(dib) ) {
+			if (scan_alpha && FreeImage_HasPixels(dib)) {
 				// check for fully opaque alpha layer
 				for (unsigned y = 0; y < FreeImage_GetHeight(dib); y++) {
-					rgb = (RGBQUAD *)FreeImage_GetScanLine(dib, y);
+					rgb = (FIRGBA8 *)FreeImage_GetScanLine(dib, y);
 
 					for (unsigned x = 0; x < FreeImage_GetWidth(dib); x++) {
-						if (rgb[x].rgbReserved != 0xFF) {
+						if (rgb[x].alpha != 0xFF) {
 							return FIC_RGBALPHA;
 						}
 					}
@@ -810,32 +850,30 @@ FreeImage_GetColorType(FIBITMAP *dib) {
 
 FREE_IMAGE_TYPE DLL_CALLCONV 
 FreeImage_GetImageType(FIBITMAP *dib) {
-	return (dib != NULL) ? ((FREEIMAGEHEADER *)dib->data)->type : FIT_UNKNOWN;
+	return dib ? ((FREEIMAGEHEADER *)dib->data)->type : FIT_UNKNOWN;
 }
 
 // ----------------------------------------------------------
 
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_HasPixels(FIBITMAP *dib) {
-	return (dib != NULL) ? ((FREEIMAGEHEADER *)dib->data)->has_pixels : FALSE;
+	return dib ? ((FREEIMAGEHEADER *)dib->data)->has_pixels : FALSE;
 }
 
 // ----------------------------------------------------------
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_HasRGBMasks(FIBITMAP *dib) {
-	return dib && FreeImage_GetInfoHeader(dib)->biCompression == BI_BITFIELDS;
+	return (dib && FreeImage_GetInfoHeader(dib)->biCompression == BI_BITFIELDS) ? TRUE : FALSE;
 }
 
 unsigned DLL_CALLCONV
 FreeImage_GetRedMask(FIBITMAP *dib) {
-	FREEIMAGERGBMASKS *masks = NULL;
-	FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
-	switch(image_type) {
+	const FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
+	switch (image_type) {
 		case FIT_BITMAP:
 			// check for 16-bit RGB (565 or 555)
-			masks = FreeImage_GetRGBMasks(dib);
-			if (masks) {
+			if (auto *masks = FreeImage_GetRGBMasks(dib)) {
 				return masks->red_mask;
 			}
 			return FreeImage_GetBPP(dib) >= 24 ? FI_RGBA_RED_MASK : 0;
@@ -846,13 +884,11 @@ FreeImage_GetRedMask(FIBITMAP *dib) {
 
 unsigned DLL_CALLCONV
 FreeImage_GetGreenMask(FIBITMAP *dib) {
-	FREEIMAGERGBMASKS *masks = NULL;
-	FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
-	switch(image_type) {
+	const FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
+	switch (image_type) {
 		case FIT_BITMAP:
 			// check for 16-bit RGB (565 or 555)
-			masks = FreeImage_GetRGBMasks(dib);
-			if (masks) {
+			if (auto *masks = FreeImage_GetRGBMasks(dib)) {
 				return masks->green_mask;
 			}
 			return FreeImage_GetBPP(dib) >= 24 ? FI_RGBA_GREEN_MASK : 0;
@@ -863,13 +899,11 @@ FreeImage_GetGreenMask(FIBITMAP *dib) {
 
 unsigned DLL_CALLCONV
 FreeImage_GetBlueMask(FIBITMAP *dib) {
-	FREEIMAGERGBMASKS *masks = NULL;
-	FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
-	switch(image_type) {
+	const FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
+	switch (image_type) {
 		case FIT_BITMAP:
 			// check for 16-bit RGB (565 or 555)
-			masks = FreeImage_GetRGBMasks(dib);
-			if (masks) {
+			if (auto *masks = FreeImage_GetRGBMasks(dib)) {
 				return masks->blue_mask;
 			}
 			return FreeImage_GetBPP(dib) >= 24 ? FI_RGBA_BLUE_MASK : 0;
@@ -880,39 +914,39 @@ FreeImage_GetBlueMask(FIBITMAP *dib) {
 
 // ----------------------------------------------------------
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_HasBackgroundColor(FIBITMAP *dib) {
-	if(dib) {
-		RGBQUAD *bkgnd_color = &((FREEIMAGEHEADER *)dib->data)->bkgnd_color;
-		return (bkgnd_color->rgbReserved != 0) ? TRUE : FALSE;
+	if (dib) {
+		FIRGBA8 *bkgnd_color = &((FREEIMAGEHEADER *)dib->data)->bkgnd_color;
+		return (bkgnd_color->alpha != 0) ? TRUE : FALSE;
 	}
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV
-FreeImage_GetBackgroundColor(FIBITMAP *dib, RGBQUAD *bkcolor) {
-	if(dib && bkcolor) {
-		if(FreeImage_HasBackgroundColor(dib)) {
+FIBOOL DLL_CALLCONV
+FreeImage_GetBackgroundColor(FIBITMAP *dib, FIRGBA8 *bkcolor) {
+	if (dib && bkcolor) {
+		if (FreeImage_HasBackgroundColor(dib)) {
 			// get the background color
-			RGBQUAD *bkgnd_color = &((FREEIMAGEHEADER *)dib->data)->bkgnd_color;
-			memcpy(bkcolor, bkgnd_color, sizeof(RGBQUAD));
+			FIRGBA8 *bkgnd_color = &((FREEIMAGEHEADER *)dib->data)->bkgnd_color;
+			memcpy(bkcolor, bkgnd_color, sizeof(FIRGBA8));
+
+			bkcolor->alpha = 0;
+
 			// get the background index
-			if(FreeImage_GetBPP(dib) == 8) {
-				RGBQUAD *pal = FreeImage_GetPalette(dib);
-				for(unsigned i = 0; i < FreeImage_GetColorsUsed(dib); i++) {
-					if(bkgnd_color->rgbRed == pal[i].rgbRed) {
-						if(bkgnd_color->rgbGreen == pal[i].rgbGreen) {
-							if(bkgnd_color->rgbBlue == pal[i].rgbBlue) {
-								bkcolor->rgbReserved = (BYTE)i;
-								return TRUE;
+			if (FreeImage_GetBPP(dib) == 8) {
+				auto *pal = FreeImage_GetPalette(dib);
+				for (unsigned i = 0; i < FreeImage_GetColorsUsed(dib); i++) {
+					if (bkgnd_color->red == pal[i].red) {
+						if (bkgnd_color->green == pal[i].green) {
+							if (bkgnd_color->blue == pal[i].blue) {
+								bkcolor->alpha = (uint8_t)i;
+								break;
 							}
 						}
 					}
 				}
 			}
-
-			bkcolor->rgbReserved = 0;
-
 			return TRUE;
 		}
 	}
@@ -920,18 +954,18 @@ FreeImage_GetBackgroundColor(FIBITMAP *dib, RGBQUAD *bkcolor) {
 	return FALSE;
 }
 
-BOOL DLL_CALLCONV 
-FreeImage_SetBackgroundColor(FIBITMAP *dib, RGBQUAD *bkcolor) {
-	if(dib) {
-		RGBQUAD *bkgnd_color = &((FREEIMAGEHEADER *)dib->data)->bkgnd_color;
-		if(bkcolor) {
+FIBOOL DLL_CALLCONV 
+FreeImage_SetBackgroundColor(FIBITMAP *dib, FIRGBA8 *bkcolor) {
+	if (dib) {
+		FIRGBA8 *bkgnd_color = &((FREEIMAGEHEADER *)dib->data)->bkgnd_color;
+		if (bkcolor) {
 			// set the background color
-			memcpy(bkgnd_color, bkcolor, sizeof(RGBQUAD));
+			memcpy(bkgnd_color, bkcolor, sizeof(FIRGBA8));
 			// enable the file background color
-			bkgnd_color->rgbReserved = 1;
+			bkgnd_color->alpha = 1;
 		} else {
 			// clear and disable the file background color
-			memset(bkgnd_color, 0, sizeof(RGBQUAD));
+			memset(bkgnd_color, 0, sizeof(FIRGBA8));
 		}
 		return TRUE;
 	}
@@ -941,14 +975,14 @@ FreeImage_SetBackgroundColor(FIBITMAP *dib, RGBQUAD *bkcolor) {
 
 // ----------------------------------------------------------
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_IsTransparent(FIBITMAP *dib) {
-	if(dib) {
-		FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
-		switch(image_type) {
+	if (dib) {
+		const FREE_IMAGE_TYPE image_type = FreeImage_GetImageType(dib);
+		switch (image_type) {
 			case FIT_BITMAP:
-				if(FreeImage_GetBPP(dib) == 32) {
-					if(FreeImage_GetColorType(dib) == FIC_RGBALPHA) {
+				if (FreeImage_GetBPP(dib) == 32) {
+					if (FreeImage_GetColorType(dib) == FIC_RGBALPHA) {
 						return TRUE;
 					}
 				} else {
@@ -965,13 +999,13 @@ FreeImage_IsTransparent(FIBITMAP *dib) {
 	return FALSE;
 }
 
-BYTE * DLL_CALLCONV
+uint8_t * DLL_CALLCONV
 FreeImage_GetTransparencyTable(FIBITMAP *dib) {
-	return dib ? ((FREEIMAGEHEADER *)dib->data)->transparent_table : NULL;
+	return dib ? ((FREEIMAGEHEADER *)dib->data)->transparent_table : nullptr;
 }
 
 void DLL_CALLCONV
-FreeImage_SetTransparent(FIBITMAP *dib, BOOL enabled) {
+FreeImage_SetTransparent(FIBITMAP *dib, FIBOOL enabled) {
 	if (dib) {
 		if ((FreeImage_GetBPP(dib) <= 8) || (FreeImage_GetBPP(dib) == 32)) {
 			((FREEIMAGEHEADER *)dib->data)->transparent = enabled;
@@ -987,9 +1021,9 @@ FreeImage_GetTransparencyCount(FIBITMAP *dib) {
 }
 
 void DLL_CALLCONV
-FreeImage_SetTransparencyTable(FIBITMAP *dib, BYTE *table, int count) {
+FreeImage_SetTransparencyTable(FIBITMAP *dib, uint8_t *table, int count) {
 	if (dib) {
-		count = MAX(0, MIN(count, 256));
+		count = std::clamp(count, 0, 256);
 		if (FreeImage_GetBPP(dib) <= 8) {
 			((FREEIMAGEHEADER *)dib->data)->transparent = (count > 0) ? TRUE : FALSE;
 			((FREEIMAGEHEADER *)dib->data)->transparency_count = count;
@@ -1028,7 +1062,7 @@ FreeImage_SetTransparentIndex(FIBITMAP *dib, int index) {
 	if (dib) {
 		int count = FreeImage_GetColorsUsed(dib);
 		if (count) {
-			BYTE *new_tt = (BYTE *)malloc(count * sizeof(BYTE));
+			auto *new_tt = static_cast<uint8_t *>(malloc(count * sizeof(uint8_t)));
 			memset(new_tt, 0xFF, count);
 			if ((index >= 0) && (index < count)) {
 				new_tt[index] = 0x00;
@@ -1054,8 +1088,8 @@ FreeImage_SetTransparentIndex(FIBITMAP *dib, int index) {
  */
 int DLL_CALLCONV
 FreeImage_GetTransparentIndex(FIBITMAP *dib) {
-	int count = FreeImage_GetTransparencyCount(dib);
-	BYTE *tt = FreeImage_GetTransparencyTable(dib);
+	const int count = FreeImage_GetTransparencyCount(dib);
+	const uint8_t *tt = FreeImage_GetTransparencyTable(dib);
 	for (int i = 0; i < count; i++) {
 		if (tt[i] == 0) {
 			return i;
@@ -1068,7 +1102,7 @@ FreeImage_GetTransparentIndex(FIBITMAP *dib) {
 
 FIICCPROFILE * DLL_CALLCONV
 FreeImage_GetICCProfile(FIBITMAP *dib) {
-	FIICCPROFILE *profile = (dib) ? (FIICCPROFILE *)&((FREEIMAGEHEADER *)dib->data)->iccProfile : NULL;
+	FIICCPROFILE *profile = (dib ? (FIICCPROFILE *)&((FREEIMAGEHEADER *)dib->data)->iccProfile : nullptr);
 	return profile;
 }
 
@@ -1078,9 +1112,10 @@ FreeImage_CreateICCProfile(FIBITMAP *dib, void *data, long size) {
 	FreeImage_DestroyICCProfile(dib);
 	// create the new profile
 	FIICCPROFILE *profile = FreeImage_GetICCProfile(dib);
-	if(size && profile) {
+	if (size && profile) {
+		assert(data);
 		profile->data = malloc(size);
-		if(profile->data) {
+		if (profile->data) {
 			memcpy(profile->data, data, profile->size = size);
 		}
 	}
@@ -1090,17 +1125,17 @@ FreeImage_CreateICCProfile(FIBITMAP *dib, void *data, long size) {
 void DLL_CALLCONV
 FreeImage_DestroyICCProfile(FIBITMAP *dib) {
 	FIICCPROFILE *profile = FreeImage_GetICCProfile(dib);
-	if(profile) {
+	if (profile) {
 		if (profile->data) {
 			free (profile->data);
 		}
 		// clear the profile but preserve profile->flags
-		profile->data = NULL;
+		profile->data = nullptr;
 		profile->size = 0;
 	}
 
 	// destroy also Exif-Main ICC profile
-	FreeImage_SetMetadata(FIMD_EXIF_MAIN, dib, "InterColorProfile", NULL);
+	FreeImage_SetMetadata(FIMD_EXIF_MAIN, dib, "InterColorProfile", nullptr);
 }
 
 // ----------------------------------------------------------
@@ -1112,7 +1147,7 @@ FreeImage_GetWidth(FIBITMAP *dib) {
 
 unsigned DLL_CALLCONV
 FreeImage_GetHeight(FIBITMAP *dib) {
-	return (dib) ? FreeImage_GetInfoHeader(dib)->biHeight : 0;
+	return dib ? FreeImage_GetInfoHeader(dib)->biHeight : 0;
 }
 
 unsigned DLL_CALLCONV
@@ -1127,7 +1162,7 @@ FreeImage_GetLine(FIBITMAP *dib) {
 
 unsigned DLL_CALLCONV
 FreeImage_GetPitch(FIBITMAP *dib) {
-	if(dib) {
+	if (dib) {
 		FREEIMAGEHEADER *fih = (FREEIMAGEHEADER *)dib->data;
 		return fih->external_bits ? fih->external_pitch : (FreeImage_GetLine(dib) + 3 & ~3);
 	}
@@ -1141,52 +1176,91 @@ FreeImage_GetColorsUsed(FIBITMAP *dib) {
 
 unsigned DLL_CALLCONV
 FreeImage_GetDIBSize(FIBITMAP *dib) {
-	return (dib) ? sizeof(BITMAPINFOHEADER) + (FreeImage_GetColorsUsed(dib) * sizeof(RGBQUAD)) + (FreeImage_GetPitch(dib) * FreeImage_GetHeight(dib)) : 0;
+	return dib ? sizeof(FIBITMAPINFOHEADER) + (FreeImage_GetColorsUsed(dib) * sizeof(FIRGBA8)) + (FreeImage_GetPitch(dib) * FreeImage_GetHeight(dib)) : 0;
 }
 
-RGBQUAD * DLL_CALLCONV
+FIRGBA8 * DLL_CALLCONV
 FreeImage_GetPalette(FIBITMAP *dib) {
-	return (dib && FreeImage_GetBPP(dib) < 16) ? (RGBQUAD *)(((BYTE *)FreeImage_GetInfoHeader(dib)) + sizeof(BITMAPINFOHEADER)) : NULL;
+	return (dib && FreeImage_GetBPP(dib) < 16) ? (FIRGBA8 *)(((uint8_t *)FreeImage_GetInfoHeader(dib)) + sizeof(FIBITMAPINFOHEADER)) : nullptr;
 }
 
 unsigned DLL_CALLCONV
 FreeImage_GetDotsPerMeterX(FIBITMAP *dib) {
-	return (dib) ? FreeImage_GetInfoHeader(dib)->biXPelsPerMeter : 0;
+	return dib ? FreeImage_GetInfoHeader(dib)->biXPelsPerMeter : 0;
 }
 
 unsigned DLL_CALLCONV
 FreeImage_GetDotsPerMeterY(FIBITMAP *dib) {
-	return (dib) ? FreeImage_GetInfoHeader(dib)->biYPelsPerMeter : 0;
+	return dib ? FreeImage_GetInfoHeader(dib)->biYPelsPerMeter : 0;
 }
 
 void DLL_CALLCONV
 FreeImage_SetDotsPerMeterX(FIBITMAP *dib, unsigned res) {
-	if(dib) {
+	if (dib) {
 		FreeImage_GetInfoHeader(dib)->biXPelsPerMeter = res;
 	}
 }
 
 void DLL_CALLCONV
 FreeImage_SetDotsPerMeterY(FIBITMAP *dib, unsigned res) {
-	if(dib) {
+	if (dib) {
 		FreeImage_GetInfoHeader(dib)->biYPelsPerMeter = res;
 	}
 }
 
-BITMAPINFOHEADER * DLL_CALLCONV
+FIBITMAPINFOHEADER * DLL_CALLCONV
 FreeImage_GetInfoHeader(FIBITMAP *dib) {
-	if(!dib) {
-		return NULL;
+	if (!dib) {
+		return nullptr;
 	}
 	size_t lp = (size_t)dib->data + sizeof(FREEIMAGEHEADER);
 	lp += (lp % FIBITMAP_ALIGNMENT ? FIBITMAP_ALIGNMENT - lp % FIBITMAP_ALIGNMENT : 0);
-	lp += FIBITMAP_ALIGNMENT - sizeof(BITMAPINFOHEADER) % FIBITMAP_ALIGNMENT;
-	return (BITMAPINFOHEADER *)lp;
+	lp += FIBITMAP_ALIGNMENT - sizeof(FIBITMAPINFOHEADER) % FIBITMAP_ALIGNMENT;
+	return (FIBITMAPINFOHEADER *)lp;
 }
 
-BITMAPINFO * DLL_CALLCONV
+FIBITMAPINFO * DLL_CALLCONV
 FreeImage_GetInfo(FIBITMAP *dib) {
-	return (BITMAPINFO *)FreeImage_GetInfoHeader(dib);
+	return (FIBITMAPINFO *)FreeImage_GetInfoHeader(dib);
+}
+
+unsigned DLL_CALLCONV
+FreeImage_GetChannelsNumber(FIBITMAP* dib) {
+	if (!dib) {
+		return 0;
+	}
+	switch (FreeImage_GetImageType(dib)) {
+	case FIT_BITMAP:
+		switch (FreeImage_GetBPP(dib)) {
+		case 32:
+		case 64:
+		case 128:
+			return 4;
+		case 24:
+		case 48:
+		case 96:
+			return 3;
+		default:
+			return 1;
+		}
+
+	case FIT_RGB32:
+	case FIT_RGB16:
+	case FIT_RGBF:
+		return 3;
+
+	case FIT_RGBA32:
+	case FIT_RGBA16:
+	case FIT_RGBAF:
+		return 4;
+
+	case FIT_COMPLEXF:
+	case FIT_COMPLEX:
+		return 2;
+
+	default:
+		return 1;
+	}
 }
 
 // ----------------------------------------------------------
@@ -1195,26 +1269,23 @@ FreeImage_GetInfo(FIBITMAP *dib) {
 
 FIMETADATA * DLL_CALLCONV 
 FreeImage_FindFirstMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, FITAG **tag) {
-	if(!dib) {
-		return NULL;
+	if (!dib) {
+		return nullptr;
 	}
 
 	// get the metadata model
-	METADATAMAP *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
-	TAGMAP *tagmap = NULL;
-	if( (*metadata).find(model) != (*metadata).end() ) {
-		tagmap = (*metadata)[model];
+	auto *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
+	TAGMAP *tagmap{};
+	if (auto it{ metadata->find(model) }; it != metadata->end()) {
+		tagmap = it->second;
 	}
-	if(tagmap) {
+	if (tagmap) {
 		// allocate a handle
-		FIMETADATA 	*handle = (FIMETADATA *)malloc(sizeof(FIMETADATA));
-		if(handle) {
+		if (auto *handle = (FIMETADATA *)malloc(sizeof(FIMETADATA))) {
 			// calculate the size of a METADATAHEADER
 			const size_t header_size = sizeof(METADATAHEADER);
 
-			handle->data = (BYTE *)malloc(header_size);
-			
-			if(handle->data) {
+			if (handle->data = (uint8_t *)malloc(header_size)) {
 				memset(handle->data, 0, header_size);
 
 				// write out the METADATAHEADER
@@ -1225,7 +1296,7 @@ FreeImage_FindFirstMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, FITAG **tag
 
 				// get the first element
 				TAGMAP::iterator i = tagmap->begin();
-				*tag = (*i).second;
+				*tag = i->second;
 
 				return handle;
 			}
@@ -1234,12 +1305,12 @@ FreeImage_FindFirstMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, FITAG **tag
 		}
 	}
 
-	return NULL;
+	return nullptr;
 }
 
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_FindNextMetadata(FIMETADATA *mdhandle, FITAG **tag) {
-	if(!mdhandle) {
+	if (!mdhandle) {
 		return FALSE;
 	}
 
@@ -1249,18 +1320,12 @@ FreeImage_FindNextMetadata(FIMETADATA *mdhandle, FITAG **tag) {
 	int current_pos = mdh->pos;
 	int mapsize     = (int)tagmap->size();
 
-	if(current_pos < mapsize) {
+	if (current_pos < mapsize) {
 		// get the tag element at position pos
-		int count = 0;
 
-		for(TAGMAP::iterator i = tagmap->begin(); i != tagmap->end(); i++) {
-			if(count == current_pos) {
-				*tag = (*i).second;
-				mdh->pos++;
-				break;
-			}
-			count++;
-		}
+		auto i{ std::next(tagmap->begin(), current_pos) };
+		*tag = i->second;
+		mdh->pos++;
 		
 		return TRUE;
 	}
@@ -1270,10 +1335,8 @@ FreeImage_FindNextMetadata(FIMETADATA *mdhandle, FITAG **tag) {
 
 void DLL_CALLCONV 
 FreeImage_FindCloseMetadata(FIMETADATA *mdhandle) {
-	if (NULL != mdhandle) {	// delete the handle
-		if (NULL != mdhandle->data) {
-			free(mdhandle->data);
-		}
+	if (mdhandle) {	// delete the handle
+		free(mdhandle->data);
 		free(mdhandle);		// ... and the wrapper
 	}
 }
@@ -1281,38 +1344,35 @@ FreeImage_FindCloseMetadata(FIMETADATA *mdhandle) {
 
 // ----------------------------------------------------------
 
-BOOL DLL_CALLCONV
+FIBOOL DLL_CALLCONV
 FreeImage_CloneMetadata(FIBITMAP *dst, FIBITMAP *src) {
-	if(!src || !dst) {
+	if (!src || !dst) {
 		return FALSE;
 	}
 
 	// get metadata links
-	METADATAMAP *src_metadata = ((FREEIMAGEHEADER *)src->data)->metadata;
-	METADATAMAP *dst_metadata = ((FREEIMAGEHEADER *)dst->data)->metadata;
+	auto *src_metadata = ((FREEIMAGEHEADER *)src->data)->metadata;
+	auto *dst_metadata = ((FREEIMAGEHEADER *)dst->data)->metadata;
 
 	// copy metadata models, *except* the FIMD_ANIMATION model
-	for(METADATAMAP::iterator i = (*src_metadata).begin(); i != (*src_metadata).end(); i++) {
-		int model = (*i).first;
-		if(model == (int)FIMD_ANIMATION) {
+	for (auto &i : *src_metadata) {
+		int model = i.first;
+		if (model == (int)FIMD_ANIMATION) {
 			continue;
 		}
-		TAGMAP *src_tagmap = (*i).second;
 
-		if(src_tagmap) {
-			if( dst_metadata->find(model) != dst_metadata->end() ) {
+		if (auto *src_tagmap = i.second) {
+			if (dst_metadata->find(model) != dst_metadata->end()) {
 				// destroy dst model
-				FreeImage_SetMetadata((FREE_IMAGE_MDMODEL)model, dst, NULL, NULL);
+				FreeImage_SetMetadata((FREE_IMAGE_MDMODEL)model, dst, nullptr, nullptr);
 			}
 
 			// create a metadata model
-			TAGMAP *dst_tagmap = new(std::nothrow) TAGMAP();
-
-			if(dst_tagmap) {
+			if (auto *dst_tagmap = new(std::nothrow) TAGMAP()) {
 				// fill the model
-				for(TAGMAP::iterator j = src_tagmap->begin(); j != src_tagmap->end(); j++) {
-					std::string dst_key = (*j).first;
-					FITAG *dst_tag = FreeImage_CloneTag( (*j).second );
+				for (auto &j : *src_tagmap) {
+					std::string dst_key = j.first;
+					auto *dst_tag = FreeImage_CloneTag(j.second);
 
 					// assign key and tag value
 					(*dst_tagmap)[dst_key] = dst_tag;
@@ -1333,59 +1393,59 @@ FreeImage_CloneMetadata(FIBITMAP *dst, FIBITMAP *src) {
 
 // ----------------------------------------------------------
 
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_SetMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const char *key, FITAG *tag) {
-	if(!dib) {
+	if (!dib) {
 		return FALSE;
 	}
 
-	TAGMAP *tagmap = NULL;
+	TAGMAP *tagmap{};
 
 	// get the metadata model
-	METADATAMAP *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
-	METADATAMAP::iterator model_iterator = metadata->find(model);
+	auto *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
+	auto model_iterator = metadata->find(model);
 	if (model_iterator != metadata->end()) {
 		tagmap = model_iterator->second;
 	}
 
-	if(key != NULL) {
+	if (key) {
 
-		if ((tag == NULL) && !tagmap) {
+		if (!tag && !tagmap) {
 			// remove a tag from an unknown tagmap, nothing to do
 			return TRUE;
 		}
 
-		if(!tagmap) {
+		if (!tagmap) {
 			// this model, doesn't exist: create it 
 			tagmap = new(std::nothrow) TAGMAP();
 			(*metadata)[model] = tagmap;
 		}
 		
-		if(tag) {
+		if (tag) {
 			// first check the tag
-			if(FreeImage_GetTagKey(tag) == NULL) {
+			if (!FreeImage_GetTagKey(tag)) {
 				FreeImage_SetTagKey(tag, key);
-			} else if(strcmp(key, FreeImage_GetTagKey(tag)) != 0) {
+			} else if (strcmp(key, FreeImage_GetTagKey(tag)) != 0) {
 				// set the tag key
 				FreeImage_SetTagKey(tag, key);
 			}
-			if(FreeImage_GetTagCount(tag) * FreeImage_TagDataWidth(FreeImage_GetTagType(tag)) != FreeImage_GetTagLength(tag)) {
+			if (FreeImage_GetTagCount(tag) * FreeImage_TagDataWidth(FreeImage_GetTagType(tag)) != FreeImage_GetTagLength(tag)) {
 				FreeImage_OutputMessageProc(FIF_UNKNOWN, "Invalid data count for tag '%s'", key);
 				return FALSE;
 			}
 
 			// fill the tag ID if possible and if it's needed
-			TagLib& tag_lib = TagLib::instance();
-			switch(model) {
+			const TagLib& tag_lib = TagLib::instance();
+			switch (model) {
 				case FIMD_IPTC:
 				{
 					int id = tag_lib.getTagID(TagLib::IPTC, key);
 					/*
-					if(id == -1) {
+					if (id == -1) {
 						FreeImage_OutputMessageProc(FIF_UNKNOWN, "IPTC: Invalid key '%s'", key);
 					}
 					*/
-					FreeImage_SetTagID(tag, (WORD)id);
+					FreeImage_SetTagID(tag, (uint16_t)id);
 				}
 				break;
 
@@ -1394,8 +1454,7 @@ FreeImage_SetMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const char *key, 
 			}
 
 			// delete existing tag
-			FITAG *old_tag = (*tagmap)[key];
-			if(old_tag) {
+			if (auto *old_tag = (*tagmap)[key]) {
 				FreeImage_DeleteTag(old_tag);
 			}
 
@@ -1404,20 +1463,17 @@ FreeImage_SetMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const char *key, 
 		}
 		else {
 			// delete existing tag
-			TAGMAP::iterator i = tagmap->find(key);
-			if(i != tagmap->end()) {
-				FITAG *old_tag = (*i).second;
-				FreeImage_DeleteTag(old_tag);
-				tagmap->erase(key);
+			if (auto i{ tagmap->find(key) }; i != tagmap->end()) {
+				FreeImage_DeleteTag(i->second);
+				tagmap->erase(i);
 			}
 		}
 	}
 	else {
 		// destroy the metadata model
-		if(tagmap) {
-			for(TAGMAP::iterator i = tagmap->begin(); i != tagmap->end(); i++) {
-				FITAG *tag = (*i).second;
-				FreeImage_DeleteTag(tag);
+		if (tagmap) {
+			for (auto &e : *tagmap) {
+				FreeImage_DeleteTag(e.second);
 			}
 
 			delete tagmap;
@@ -1428,31 +1484,28 @@ FreeImage_SetMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const char *key, 
 	return TRUE;
 }
 
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_GetMetadata(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const char *key, FITAG **tag) {
-	if(!dib || !key || !tag) {
+	if (!dib || !key || !tag) {
 		return FALSE;
 	}
 
-	TAGMAP *tagmap = NULL;
-	*tag = NULL;
+	*tag = nullptr;
 
 	// get the metadata model
-	METADATAMAP *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
-	if(!(*metadata).empty()) {
-		METADATAMAP::iterator model_iterator = metadata->find(model);
-		if (model_iterator != metadata->end() ) {
+	auto *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
+	if (!metadata->empty()) {
+		if (auto model_iterator{ metadata->find(model) }; model_iterator != metadata->end() ) {
 			// this model exists : try to get the requested tag
-			tagmap = model_iterator->second;
-			TAGMAP::iterator tag_iterator = tagmap->find(key);
-			if (tag_iterator != tagmap->end() ) {
+			auto *tagmap = model_iterator->second;
+			if (auto tag_iterator = tagmap->find(key); tag_iterator != tagmap->end() ) {
 				// get the requested tag
 				*tag = tag_iterator->second;
 			} 
 		}
 	}
 
-	return (*tag != NULL) ? TRUE : FALSE;
+	return (*tag) ? TRUE : FALSE;
 }
 
 /**
@@ -1463,30 +1516,26 @@ Build and set a FITAG whose type is FIDT_ASCII.
 @param value Tag value as a ASCII string
 @return Returns TRUE if successful, returns FALSE otherwise
 */
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_SetMetadataKeyValue(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const char *key, const char *value) {
-	if(!dib || !key || !value) {
+	if (!dib || !key || !value) {
 		return FALSE;
 	}
 	// create a tag
-	FITAG *tag = FreeImage_CreateTag();
-	if(tag) {
-		BOOL bSuccess = TRUE;
+	if (auto *tag = FreeImage_CreateTag()) {
 		// fill the tag
-		DWORD tag_length = (DWORD)(strlen(value) + 1);
-		bSuccess &= FreeImage_SetTagKey(tag, key);
-		bSuccess &= FreeImage_SetTagLength(tag, tag_length);
-		bSuccess &= FreeImage_SetTagCount(tag, tag_length);
-		bSuccess &= FreeImage_SetTagType(tag, FIDT_ASCII);
-		bSuccess &= FreeImage_SetTagValue(tag, value);
-		if(bSuccess) {
-			// set the tag
-			bSuccess &= FreeImage_SetMetadata(model, dib, FreeImage_GetTagKey(tag), tag);
-		}
+		auto tag_length = (uint32_t)(strlen(value) + 1);
+		bool bSuccess = FreeImage_SetTagKey(tag, key);
+		bSuccess = bSuccess && FreeImage_SetTagLength(tag, tag_length);
+		bSuccess = bSuccess && FreeImage_SetTagCount(tag, tag_length);
+		bSuccess = bSuccess && FreeImage_SetTagType(tag, FIDT_ASCII);
+		bSuccess = bSuccess && FreeImage_SetTagValue(tag, value);
+		// set the tag
+		bSuccess = bSuccess && FreeImage_SetMetadata(model, dib, FreeImage_GetTagKey(tag), tag);
 		// delete the tag
 		FreeImage_DeleteTag(tag);
 
-		return bSuccess;
+		return bSuccess ? TRUE : FALSE;
 	}
 
 	return FALSE;
@@ -1496,24 +1545,21 @@ FreeImage_SetMetadataKeyValue(FREE_IMAGE_MDMODEL model, FIBITMAP *dib, const cha
 
 unsigned DLL_CALLCONV 
 FreeImage_GetMetadataCount(FREE_IMAGE_MDMODEL model, FIBITMAP *dib) {
-	if(!dib) {
+	if (!dib) {
 		return FALSE;
 	}
 
-	TAGMAP *tagmap = NULL;
-
 	// get the metadata model
-	METADATAMAP *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
-	if( (*metadata).find(model) != (*metadata).end() ) {
-		tagmap = (*metadata)[model];
-	}
-	if(!tagmap) {
-		// this model, doesn't exist: return
-		return 0;
+	auto *metadata = ((FREEIMAGEHEADER *)dib->data)->metadata;
+	if (auto it{ metadata->find(model) }; it != metadata->end()) {
+		if (auto *tagmap = it->second) {
+			// get the tag count
+			return (unsigned)tagmap->size();
+		}
 	}
 
-	// get the tag count
-	return (unsigned)tagmap->size();
+	// this model, doesn't exist: return
+	return 0;
 }
 
 // ----------------------------------------------------------
@@ -1523,11 +1569,11 @@ FreeImage_GetMemorySize(FIBITMAP *dib) {
 	if (!dib) {
 		return 0;
 	}
-	FREEIMAGEHEADER *header = (FREEIMAGEHEADER *)dib->data;
-	BITMAPINFOHEADER *bih = FreeImage_GetInfoHeader(dib);
+	auto *header = (FREEIMAGEHEADER *)dib->data;
+	auto *bih = FreeImage_GetInfoHeader(dib);
 
-	BOOL header_only = !header->has_pixels || header->external_bits != NULL;
-	BOOL need_masks = bih->biCompression == BI_BITFIELDS;
+	FIBOOL header_only = !header->has_pixels || header->external_bits;
+	FIBOOL need_masks = bih->biCompression == BI_BITFIELDS;
 	unsigned width = bih->biWidth;
 	unsigned height = bih->biHeight;
 	unsigned bpp = bih->biBitCount;
@@ -1549,7 +1595,7 @@ FreeImage_GetMemorySize(FIBITMAP *dib) {
 	}
 
 	// add metadata size
-	METADATAMAP *md = header->metadata;
+	auto *md = header->metadata;
 	if (!md) {
 		return (unsigned)size;
 	}
@@ -1564,14 +1610,13 @@ FreeImage_GetMemorySize(FIBITMAP *dib) {
 
 	unsigned tags = 0;
 
-	for (METADATAMAP::iterator i = md->begin(); i != md->end(); i++) {
-		TAGMAP *tm = i->second;
-		if (tm) {
-			for (TAGMAP::iterator j = tm->begin(); j != tm->end(); j++) {
+	for (auto &i : *md) {
+		if (auto *tm = i.second) {
+			for (auto &j : *tm) {
 				++tags;
-				const std::string & key = j->first;
+				const std::string & key = j.first;
 				size += key.capacity();
-				size += FreeImage_GetTagMemorySize(j->second);
+				size += FreeImage_GetTagMemorySize(j.second);
 			}
 		}
 	}

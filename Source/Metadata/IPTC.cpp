@@ -2,7 +2,7 @@
 // Metadata functions implementation
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -35,25 +35,25 @@ static const char* IPTC_DELIMITER = ";";	// keywords/supplemental category delim
 /**
 	Read and decode IPTC binary data
 */
-BOOL 
-read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
+FIBOOL 
+read_iptc_profile(FIBITMAP *dib, const uint8_t *dataptr, unsigned int datalen) {
 	char defaultKey[16];
 	size_t length = datalen;
-	BYTE *profile = (BYTE*)dataptr;
+	auto *profile = (const uint8_t*)dataptr;
 
 	const char *JPEG_AdobeCM_Tag = "Adobe_CM";
 
 	std::string Keywords;
 	std::string SupplementalCategory;
 
-	WORD tag_id;
+	uint16_t tag_id;
 
-	if(!dataptr || (datalen == 0)) {
+	if (!dataptr || (datalen == 0)) {
 		return FALSE;
 	}
 
-	if(datalen > 8) {
-		if(memcmp(JPEG_AdobeCM_Tag, dataptr, 8) == 0) {
+	if (datalen > 8) {
+		if (memcmp(JPEG_AdobeCM_Tag, dataptr, 8) == 0) {
 			// the "Adobe_CM" APP13 segment presumably contains color management information, 
 			// but the meaning of the data is currently unknown. 
 			// If anyone has an idea about what this means, please let me know.
@@ -66,12 +66,12 @@ read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
 
 	FITAG *tag = FreeImage_CreateTag();
 
-	TagLib& tag_lib = TagLib::instance();
+	const TagLib& tag_lib = TagLib::instance();
 
     // find start of the BIM portion of the binary data
     size_t offset = 0;
-	while(offset < length - 1) {
-		if((profile[offset] == 0x1C) && (profile[offset+1] == 0x02))
+	while (offset < length - 1) {
+		if ((profile[offset] == 0x1C) && (profile[offset+1] == 0x02))
 			break;
 		offset++;
 	}
@@ -100,21 +100,20 @@ read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
             break;
         }
 
-		if(tagByteCount == 0) {
+		if (tagByteCount == 0) {
 			// go to next tag
 			continue;
 		}
 
 		// process the tag
 
-		tag_id = (WORD)(tagType | (directoryType << 8));
+		tag_id = (uint16_t)(tagType | (directoryType << 8));
 
 		FreeImage_SetTagID(tag, tag_id);
 		FreeImage_SetTagLength(tag, tagByteCount);
 
 		// allocate a buffer to store the tag value
-		BYTE *iptc_value = (BYTE*)malloc((tagByteCount + 1) * sizeof(BYTE));
-		memset(iptc_value, 0, (tagByteCount + 1) * sizeof(BYTE));
+		auto *iptc_value = static_cast<uint8_t*>(calloc((tagByteCount + 1), sizeof(uint8_t)));
 
 		// get the tag value
 
@@ -141,7 +140,7 @@ read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
 				// string
 				FreeImage_SetTagType(tag, FIDT_ASCII);
 				FreeImage_SetTagCount(tag, tagByteCount);
-				for(int i = 0; i < tagByteCount; i++) {
+				for (int i = 0; i < tagByteCount; i++) {
 					iptc_value[i] = profile[offset + i];
 				}
 				iptc_value[tagByteCount] = '\0';
@@ -150,18 +149,18 @@ read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
 			}
 		}
 
-		if(tag_id == TAG_SUPPLEMENTAL_CATEGORIES) {
+		if (tag_id == TAG_SUPPLEMENTAL_CATEGORIES) {
 			// concatenate the categories
-			if(SupplementalCategory.length() == 0) {
+			if (SupplementalCategory.length() == 0) {
 				SupplementalCategory.append((char*)iptc_value);
 			} else {
 				SupplementalCategory.append(IPTC_DELIMITER);
 				SupplementalCategory.append((char*)iptc_value);
 			}
 		}
-		else if(tag_id == TAG_KEYWORDS) {
+		else if (tag_id == TAG_KEYWORDS) {
 			// concatenate the keywords
-			if(Keywords.length() == 0) {
+			if (Keywords.length() == 0) {
 				Keywords.append((char*)iptc_value);
 			} else {
 				Keywords.append(IPTC_DELIMITER);
@@ -176,7 +175,7 @@ read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
 			FreeImage_SetTagDescription(tag, description);
 
 			// store the tag
-			if(key) {
+			if (key) {
 				FreeImage_SetMetadata(FIMD_IPTC, dib, key, tag);
 			}
 		}
@@ -189,25 +188,25 @@ read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
     }
 
 	// store the 'keywords' tag
-	if(Keywords.length()) {
+	if (Keywords.length()) {
 		FreeImage_SetTagType(tag, FIDT_ASCII);
 		FreeImage_SetTagID(tag, TAG_KEYWORDS);
 		FreeImage_SetTagKey(tag, tag_lib.getTagFieldName(TagLib::IPTC, TAG_KEYWORDS, defaultKey));
 		FreeImage_SetTagDescription(tag, tag_lib.getTagDescription(TagLib::IPTC, TAG_KEYWORDS));
-		FreeImage_SetTagLength(tag, (DWORD)Keywords.length());
-		FreeImage_SetTagCount(tag, (DWORD)Keywords.length());
+		FreeImage_SetTagLength(tag, (uint32_t)Keywords.length());
+		FreeImage_SetTagCount(tag, (uint32_t)Keywords.length());
 		FreeImage_SetTagValue(tag, (char*)Keywords.c_str());
 		FreeImage_SetMetadata(FIMD_IPTC, dib, FreeImage_GetTagKey(tag), tag);
 	}
 
 	// store the 'supplemental category' tag
-	if(SupplementalCategory.length()) {
+	if (SupplementalCategory.length()) {
 		FreeImage_SetTagType(tag, FIDT_ASCII);
 		FreeImage_SetTagID(tag, TAG_SUPPLEMENTAL_CATEGORIES);
 		FreeImage_SetTagKey(tag, tag_lib.getTagFieldName(TagLib::IPTC, TAG_SUPPLEMENTAL_CATEGORIES, defaultKey));
 		FreeImage_SetTagDescription(tag, tag_lib.getTagDescription(TagLib::IPTC, TAG_SUPPLEMENTAL_CATEGORIES));
-		FreeImage_SetTagLength(tag, (DWORD)SupplementalCategory.length());
-		FreeImage_SetTagCount(tag, (DWORD)SupplementalCategory.length());
+		FreeImage_SetTagLength(tag, (uint32_t)SupplementalCategory.length());
+		FreeImage_SetTagCount(tag, (uint32_t)SupplementalCategory.length());
 		FreeImage_SetTagValue(tag, (char*)SupplementalCategory.c_str());
 		FreeImage_SetMetadata(FIMD_IPTC, dib, FreeImage_GetTagKey(tag), tag);
 	}
@@ -221,28 +220,28 @@ read_iptc_profile(FIBITMAP *dib, const BYTE *dataptr, unsigned int datalen) {
 
 // --------------------------------------------------------------------------
 
-static BYTE* 
-append_iptc_tag(BYTE *profile, unsigned *profile_size, WORD id, DWORD length, const void *value) {
-	BYTE *buffer = NULL;
+static uint8_t* 
+append_iptc_tag(uint8_t *profile, unsigned *profile_size, uint16_t id, uint32_t length, const void *value) {
+	uint8_t *buffer{};
 
 	// calculate the new buffer size
-	size_t buffer_size = (5 + *profile_size + length) * sizeof(BYTE);
-	buffer = (BYTE*)malloc(buffer_size);
-	if(!buffer)
-		return NULL;
+	size_t buffer_size = (5 + *profile_size + length) * sizeof(uint8_t);
+	buffer = (uint8_t*)malloc(buffer_size);
+	if (!buffer)
+		return nullptr;
 
 	// add the header
 	buffer[0] = 0x1C;
 	buffer[1] = 0x02;
 	// add the tag type
-	buffer[2] = (BYTE)(id & 0x00FF);
+	buffer[2] = (uint8_t)(id & 0x00FF);
 	// add the tag length
-	buffer[3] = (BYTE)(length >> 8);
-	buffer[4] = (BYTE)(length & 0xFF);
+	buffer[3] = (uint8_t)(length >> 8);
+	buffer[4] = (uint8_t)(length & 0xFF);
 	// add the tag value
-	memcpy(buffer + 5, (BYTE*)value, length);
+	memcpy(buffer + 5, (uint8_t*)value, length);
 	// append the previous profile
-	if(NULL == profile)	{
+	if (!profile)	{
 		*profile_size = (5 + length);
 	}
 	else {
@@ -258,31 +257,31 @@ append_iptc_tag(BYTE *profile, unsigned *profile_size, WORD id, DWORD length, co
 Encode IPTC metadata into a binary buffer. 
 The buffer is allocated by the function and must be freed by the caller. 
 */
-BOOL 
-write_iptc_profile(FIBITMAP *dib, BYTE **profile, unsigned *profile_size) {
-	FITAG *tag = NULL;
-	FIMETADATA *mdhandle = NULL;
+FIBOOL 
+write_iptc_profile(FIBITMAP *dib, uint8_t **profile, unsigned *profile_size) {
+	FITAG *tag{};
+	FIMETADATA *mdhandle{};
 
-	BYTE *buffer = NULL;
+	uint8_t *buffer{};
 	unsigned buffer_size = 0;
 
 	// parse all IPTC tags and rebuild a IPTC profile
 	mdhandle = FreeImage_FindFirstMetadata(FIMD_IPTC, dib, &tag);
 
-	if(mdhandle) {
+	if (mdhandle) {
 		do {
-			WORD tag_id	= FreeImage_GetTagID(tag);
+			uint16_t tag_id	= FreeImage_GetTagID(tag);
 
 			// append the tag to the profile
 
-			switch(tag_id) {
+			switch (tag_id) {
 				case TAG_RECORD_VERSION:
 					// ignore (already handled)
 					break;
 
 				case TAG_SUPPLEMENTAL_CATEGORIES:
 				case TAG_KEYWORDS:
-					if(FreeImage_GetTagType(tag) == FIDT_ASCII) {
+					if (FreeImage_GetTagType(tag) == FIDT_ASCII) {
 						std::string value = (const char*)FreeImage_GetTagValue(tag);
 
 						// split the tag value
@@ -301,30 +300,30 @@ write_iptc_profile(FIBITMAP *dib, BYTE **profile, unsigned *profile_size) {
 						output.push_back(value.substr(offset));
 
 						// add as many tags as there are comma separated strings
-						for(int i = 0; i < (int)output.size(); i++) {
-							std::string& tag_value = output[i];
-							buffer = append_iptc_tag(buffer, &buffer_size, tag_id, (DWORD)tag_value.length(), tag_value.c_str());
+						for (int i = 0; i < (int)output.size(); i++) {
+							const std::string& tag_value = output[i];
+							buffer = append_iptc_tag(buffer, &buffer_size, tag_id, (uint32_t)tag_value.length(), tag_value.c_str());
 						}
 
 					}
 					break;
 
 				case TAG_URGENCY:
-					if(FreeImage_GetTagType(tag) == FIDT_ASCII) {
-						DWORD length = 1;	// keep the first octet only
+					if (FreeImage_GetTagType(tag) == FIDT_ASCII) {
+						uint32_t length = 1;	// keep the first octet only
 						buffer = append_iptc_tag(buffer, &buffer_size, tag_id, length, FreeImage_GetTagValue(tag));
 					}
 					break;
 
 				default:
-					if(FreeImage_GetTagType(tag) == FIDT_ASCII) {
-						DWORD length = FreeImage_GetTagLength(tag);	
+					if (FreeImage_GetTagType(tag) == FIDT_ASCII) {
+						uint32_t length = FreeImage_GetTagLength(tag);	
 						buffer = append_iptc_tag(buffer, &buffer_size, tag_id, length, FreeImage_GetTagValue(tag));
 					}					
 					break;
 			}
 
-		} while(FreeImage_FindNextMetadata(mdhandle, &tag));
+		} while (FreeImage_FindNextMetadata(mdhandle, &tag));
 		
 		FreeImage_FindCloseMetadata(mdhandle);
 

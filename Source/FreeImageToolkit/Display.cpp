@@ -2,7 +2,7 @@
 // Display routines
 //
 // Design and implementation by
-// - Hervé Drolon (drolon@infonie.fr)
+// - Herve Drolon (drolon@infonie.fr)
 //
 // This file is part of FreeImage 3
 //
@@ -21,6 +21,7 @@
 
 #include "FreeImage.h"
 #include "Utilities.h"
+#include "FreeImage/SimpleTools.h"
 
 
 /**
@@ -39,137 +40,137 @@ For colour images, the computation is done separately for R, G, and B samples.
 @see FreeImage_IsTransparent, FreeImage_HasBackgroundColor
 */
 FIBITMAP * DLL_CALLCONV
-FreeImage_Composite(FIBITMAP *fg, BOOL useFileBkg, RGBQUAD *appBkColor, FIBITMAP *bg) {
-	if(!FreeImage_HasPixels(fg)) return NULL;
+FreeImage_Composite(FIBITMAP *fg, FIBOOL useFileBkg, FIRGBA8 *appBkColor, FIBITMAP *bg) {
+	if (!FreeImage_HasPixels(fg)) return nullptr;
 
-	int width  = FreeImage_GetWidth(fg);
-	int height = FreeImage_GetHeight(fg);
-	int bpp    = FreeImage_GetBPP(fg);
+	const int width  = FreeImage_GetWidth(fg);
+	const int height = FreeImage_GetHeight(fg);
+	const int bpp    = FreeImage_GetBPP(fg);
 
-	if((bpp != 8) && (bpp != 32))
-		return NULL;
+	if ((bpp != 8) && (bpp != 32))
+		return nullptr;
 
-	if(bg) {
-		int bg_width  = FreeImage_GetWidth(bg);
-		int bg_height = FreeImage_GetHeight(bg);
-		int bg_bpp    = FreeImage_GetBPP(bg);
-		if((bg_width != width) || (bg_height != height) || (bg_bpp != 24))
-			return NULL;
+	if (bg) {
+		const int bg_width  = FreeImage_GetWidth(bg);
+		const int bg_height = FreeImage_GetHeight(bg);
+		const int bg_bpp    = FreeImage_GetBPP(bg);
+		if ((bg_width != width) || (bg_height != height) || (bg_bpp != 24))
+			return nullptr;
 	}
 
 	int bytespp = (bpp == 8) ? 1 : 4;
 
 	
 	int x, y, c;
-	BYTE alpha = 0, not_alpha;
-	BYTE index;
-	RGBQUAD fgc;	// foreground color
-	RGBQUAD bkc;	// background color
+	uint8_t alpha = 0, not_alpha;
+	uint8_t index;
+	FIRGBA8 fgc;	// foreground color
+	FIRGBA8 bkc;	// background color
 
-	memset(&fgc, 0, sizeof(RGBQUAD));
-	memset(&bkc, 0, sizeof(RGBQUAD));
+	memset(&fgc, 0, sizeof(FIRGBA8));
+	memset(&bkc, 0, sizeof(FIRGBA8));
 
 	// allocate the composite image
 	FIBITMAP *composite = FreeImage_Allocate(width, height, 24, FI_RGBA_RED_MASK, FI_RGBA_GREEN_MASK, FI_RGBA_BLUE_MASK);
-	if(!composite) return NULL;
+	if (!composite) return nullptr;
 
 	// get the palette
-	RGBQUAD *pal = FreeImage_GetPalette(fg);
+	const FIRGBA8 *pal = FreeImage_GetPalette(fg);
 
 	// retrieve the alpha table from the foreground image
-	BOOL bIsTransparent = FreeImage_IsTransparent(fg);
-	BYTE *trns = FreeImage_GetTransparencyTable(fg);
+	FIBOOL bIsTransparent = FreeImage_IsTransparent(fg);
+	const uint8_t *trns = FreeImage_GetTransparencyTable(fg);
 
 	// retrieve the background color from the foreground image
-	BOOL bHasBkColor = FALSE;
+	FIBOOL bHasBkColor = FALSE;
 
-	if(useFileBkg && FreeImage_HasBackgroundColor(fg)) {
+	if (useFileBkg && FreeImage_HasBackgroundColor(fg)) {
 		FreeImage_GetBackgroundColor(fg, &bkc);
 		bHasBkColor = TRUE;
 	} else {
 		// no file background color
 		// use application background color ?
-		if(appBkColor) {
-			memcpy(&bkc, appBkColor, sizeof(RGBQUAD));
+		if (appBkColor) {
+			memcpy(&bkc, appBkColor, sizeof(FIRGBA8));
 			bHasBkColor = TRUE;
 		}
 		// use background image ?
-		else if(bg) {
+		else if (bg) {
 			bHasBkColor = FALSE;
 		}
 	}
 
-	for(y = 0; y < height; y++) {
+	for (y = 0; y < height; y++) {
 		// foreground
-		BYTE *fg_bits = FreeImage_GetScanLine(fg, y);
+		uint8_t *fg_bits = FreeImage_GetScanLine(fg, y);
 		// background
-		BYTE *bg_bits = FreeImage_GetScanLine(bg, y);
+		uint8_t *bg_bits = FreeImage_GetScanLine(bg, y);
 		// composite image
-		BYTE *cp_bits = FreeImage_GetScanLine(composite, y);
+		uint8_t *cp_bits = FreeImage_GetScanLine(composite, y);
 
-		for(x = 0; x < width; x++) {
+		for (x = 0; x < width; x++) {
 
 			// foreground color + alpha
 
-			if(bpp == 8) {
+			if (bpp == 8) {
 				// get the foreground color
 				index = fg_bits[0];
-				memcpy(&fgc, &pal[index], sizeof(RGBQUAD));
+				memcpy(&fgc, &pal[index], sizeof(FIRGBA8));
 				// get the alpha
-				if(bIsTransparent) {
+				if (bIsTransparent) {
 					alpha = trns[index];
 				} else {
 					alpha = 255;
 				}
 			}
-			else if(bpp == 32) {
+			else if (bpp == 32) {
 				// get the foreground color
-				fgc.rgbBlue  = fg_bits[FI_RGBA_BLUE];
-				fgc.rgbGreen = fg_bits[FI_RGBA_GREEN];
-				fgc.rgbRed   = fg_bits[FI_RGBA_RED];
+				fgc.blue  = fg_bits[FI_RGBA_BLUE];
+				fgc.green = fg_bits[FI_RGBA_GREEN];
+				fgc.red   = fg_bits[FI_RGBA_RED];
 				// get the alpha
 				alpha = fg_bits[FI_RGBA_ALPHA];
 			}
 
 			// background color
 
-			if(!bHasBkColor) {
-				if(bg) {
+			if (!bHasBkColor) {
+				if (bg) {
 					// get the background color from the background image
-					bkc.rgbBlue  = bg_bits[FI_RGBA_BLUE];
-					bkc.rgbGreen = bg_bits[FI_RGBA_GREEN];
-					bkc.rgbRed   = bg_bits[FI_RGBA_RED];
+					bkc.blue  = bg_bits[FI_RGBA_BLUE];
+					bkc.green = bg_bits[FI_RGBA_GREEN];
+					bkc.red   = bg_bits[FI_RGBA_RED];
 				}
 				else {
 					// use a checkerboard pattern
 					c = (((y & 0x8) == 0) ^ ((x & 0x8) == 0)) * 192;
 					c = c ? c : 255;
-					bkc.rgbBlue  = (BYTE)c;
-					bkc.rgbGreen = (BYTE)c;
-					bkc.rgbRed   = (BYTE)c;
+					bkc.blue  = (uint8_t)c;
+					bkc.green = (uint8_t)c;
+					bkc.red   = (uint8_t)c;
 				}
 			}
 
 			// composition
 
-			if(alpha == 0) {
+			if (alpha == 0) {
 				// output = background
-				cp_bits[FI_RGBA_BLUE] = bkc.rgbBlue;
-				cp_bits[FI_RGBA_GREEN] = bkc.rgbGreen;
-				cp_bits[FI_RGBA_RED] = bkc.rgbRed;
+				cp_bits[FI_RGBA_BLUE] = bkc.blue;
+				cp_bits[FI_RGBA_GREEN] = bkc.green;
+				cp_bits[FI_RGBA_RED] = bkc.red;
 			}
-			else if(alpha == 255) {
+			else if (alpha == 255) {
 				// output = foreground
-				cp_bits[FI_RGBA_BLUE] = fgc.rgbBlue;
-				cp_bits[FI_RGBA_GREEN] = fgc.rgbGreen;
-				cp_bits[FI_RGBA_RED] = fgc.rgbRed;
+				cp_bits[FI_RGBA_BLUE] = fgc.blue;
+				cp_bits[FI_RGBA_GREEN] = fgc.green;
+				cp_bits[FI_RGBA_RED] = fgc.red;
 			}
 			else {
 				// output = alpha * foreground + (1-alpha) * background
-				not_alpha = (BYTE)~alpha;
-				cp_bits[FI_RGBA_BLUE] = (BYTE)((alpha * (WORD)fgc.rgbBlue  + not_alpha * (WORD)bkc.rgbBlue) >> 8);
-				cp_bits[FI_RGBA_GREEN] = (BYTE)((alpha * (WORD)fgc.rgbGreen + not_alpha * (WORD)bkc.rgbGreen) >> 8);
-				cp_bits[FI_RGBA_RED] = (BYTE)((alpha * (WORD)fgc.rgbRed   + not_alpha * (WORD)bkc.rgbRed) >> 8);
+				not_alpha = (uint8_t)~alpha;
+				cp_bits[FI_RGBA_BLUE] = (uint8_t)((alpha * (uint16_t)fgc.blue  + not_alpha * (uint16_t)bkc.blue) >> 8);
+				cp_bits[FI_RGBA_GREEN] = (uint8_t)((alpha * (uint16_t)fgc.green + not_alpha * (uint16_t)bkc.green) >> 8);
+				cp_bits[FI_RGBA_RED] = (uint8_t)((alpha * (uint16_t)fgc.red   + not_alpha * (uint16_t)bkc.red) >> 8);
 			}
 
 			fg_bits += bytespp;
@@ -192,7 +193,7 @@ channel(x, y) = channel(x, y) * alpha_channel(x, y) / 255
 @param dib Input/Output dib to be premultiplied
 @return Returns TRUE on success, FALSE otherwise (e.g. when the bitdepth of the source dib cannot be handled). 
 */
-BOOL DLL_CALLCONV 
+FIBOOL DLL_CALLCONV 
 FreeImage_PreMultiplyWithAlpha(FIBITMAP *dib) {
 	if (!FreeImage_HasPixels(dib)) return FALSE;
 	
@@ -200,31 +201,164 @@ FreeImage_PreMultiplyWithAlpha(FIBITMAP *dib) {
 		return FALSE;
 	}
 
-	int width = FreeImage_GetWidth(dib);
-	int height = FreeImage_GetHeight(dib);
+	const int width = FreeImage_GetWidth(dib);
+	const int height = FreeImage_GetHeight(dib);
 
-	for(int y = 0; y < height; y++) {
-		BYTE *bits = FreeImage_GetScanLine(dib, y);
+	for (int y = 0; y < height; y++) {
+		uint8_t *bits = FreeImage_GetScanLine(dib, y);
 		for (int x = 0; x < width; x++, bits += 4) {
-			const BYTE alpha = bits[FI_RGBA_ALPHA];
+			const uint8_t alpha = bits[FI_RGBA_ALPHA];
 			// slightly faster: care for two special cases
-			if(alpha == 0x00) {
+			if (alpha == 0x00) {
 				// special case for alpha == 0x00
 				// color * 0x00 / 0xFF = 0x00
 				bits[FI_RGBA_BLUE] = 0x00;
 				bits[FI_RGBA_GREEN] = 0x00;
 				bits[FI_RGBA_RED] = 0x00;
-			} else if(alpha == 0xFF) {
+			} else if (alpha == 0xFF) {
 				// nothing to do for alpha == 0xFF
 				// color * 0xFF / 0xFF = color
 				continue;
 			} else {
-				bits[FI_RGBA_BLUE] = (BYTE)( (alpha * (WORD)bits[FI_RGBA_BLUE] + 127) / 255 );
-				bits[FI_RGBA_GREEN] = (BYTE)( (alpha * (WORD)bits[FI_RGBA_GREEN] + 127) / 255 );
-				bits[FI_RGBA_RED] = (BYTE)( (alpha * (WORD)bits[FI_RGBA_RED] + 127) / 255 );
+				bits[FI_RGBA_BLUE] = (uint8_t)( (alpha * (uint16_t)bits[FI_RGBA_BLUE] + 127) / 255 );
+				bits[FI_RGBA_GREEN] = (uint8_t)( (alpha * (uint16_t)bits[FI_RGBA_GREEN] + 127) / 255 );
+				bits[FI_RGBA_RED] = (uint8_t)( (alpha * (uint16_t)bits[FI_RGBA_RED] + 127) / 255 );
 			}
 		}
 	}
 	return TRUE;
 }
 
+
+namespace
+{
+
+	template <typename DstPixel_, typename SrcPixel_ = DstPixel_, typename BinaryOperation_>
+	void DrawRoi(FIBITMAP* dst, FIBITMAP* src, int32_t left, int32_t top, BinaryOperation_ binary_op)
+	{
+		const int32_t dstW = static_cast<int32_t>(FreeImage_GetWidth(dst));
+		const int32_t dstH = static_cast<int32_t>(FreeImage_GetHeight(dst));
+		const int32_t srcW = static_cast<int32_t>(FreeImage_GetWidth(src));
+		const int32_t srcH = static_cast<int32_t>(FreeImage_GetHeight(src));
+
+		if (left + srcW <= 0 || top + srcH <= 0) {
+			return;
+		}
+
+		const int32_t roiLeft   = std::max(0, left);
+		const int32_t roiTop    = std::max(0, top);
+		const int32_t roiRight  = std::min(left + srcW, dstW);
+		const int32_t roiBottom = std::min(top + srcH, dstH);
+
+		const int32_t offsetX = roiLeft - left;
+		const int32_t offsetY = roiTop - top;
+
+		for (int32_t y = roiBottom - roiTop; y > 0; --y) {
+			const auto srcLine = static_cast<const SrcPixel_*>(static_cast<const void*>(FreeImage_GetScanLine(src, srcH - y - offsetY))) + offsetX;
+			const auto dstLine = static_cast<DstPixel_*>(static_cast<void*>(FreeImage_GetScanLine(dst, dstH - roiTop - y))) + roiLeft;
+			for (int32_t x = 0; x < roiRight - roiLeft; ++x) {
+				binary_op(dstLine[x], srcLine[x]);
+			}
+		}
+	}
+
+
+	inline
+	bool SupportedColorType(FREE_IMAGE_COLOR_TYPE color)
+	{
+		switch (color) {
+		case FIC_RGB:
+		case FIC_RGBALPHA:
+		case FIC_MINISBLACK:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+
+	struct BlendSrcAlpha
+	{
+		template <typename DstPixel_, typename SrcPixel_>
+		void operator()(DstPixel_& dst, const SrcPixel_& src) const
+		{
+			constexpr uint32_t DstChanNum_ = PixelChannelsNumber<DstPixel_>::value;
+			constexpr uint32_t SrcChanNum_ = PixelChannelsNumber<SrcPixel_>::value;
+
+			const uint8_t alpha = GetChannel<3>(src, 255);
+			if (alpha == 255) {
+				SetChannel<0>(dst, GetChannel<0>(src));
+				if (DstChanNum_ > 1) {
+					SetChannel<1>(dst, GetChannel<1>(src));
+				}
+				if (DstChanNum_ > 2) {
+					SetChannel<2>(dst, GetChannel<2>(src));
+				}
+			}
+			else if (alpha > 0) {
+				const uint8_t notAlpha = ~alpha;
+				SetChannel<0>(dst, static_cast<uint8_t>((alpha * GetChannel<0>(src) + notAlpha * GetChannel<0>(dst)) / 255));
+				if (DstChanNum_ > 1) {
+					SetChannel<1>(dst, static_cast<uint8_t>((alpha * GetChannel<1>(src) + notAlpha * GetChannel<1>(dst)) / 255));
+				}
+				if (DstChanNum_ > 2) {
+					SetChannel<2>(dst, static_cast<uint8_t>((alpha * GetChannel<2>(src) + notAlpha * GetChannel<2>(dst)) / 255));
+				}
+			}
+		}
+	};
+
+
+} // namespace
+
+
+
+FIBOOL DLL_CALLCONV
+FreeImage_DrawBitmap(FIBITMAP* dst, FIBITMAP* src, FREE_IMAGE_ALPHA_OPERATION alpha, int32_t left, int32_t top)
+{
+	if (!FreeImage_HasPixels(dst) || !FreeImage_HasPixels(src)) {
+		return FALSE;
+	}
+
+	if (FreeImage_GetImageType(dst) != FIT_BITMAP || FreeImage_GetImageType(src) != FIT_BITMAP) {
+		return FALSE;
+	}
+
+	const auto srcColor = FreeImage_GetColorType2(src);
+	const auto dstColor = FreeImage_GetColorType2(dst);
+	if (!SupportedColorType(srcColor) || !SupportedColorType(dstColor)) {
+		return FALSE;
+	}
+
+	const auto srcBpp = FreeImage_GetBPP(src);
+	const auto dstBpp = FreeImage_GetBPP(dst);
+
+	if (srcColor != dstColor || srcBpp != dstBpp) {
+		// Implement if necessary
+		return FALSE;
+	}
+	
+	if (alpha != FIAO_SrcAlpha) {
+		// Implement if necessary
+		return FALSE;
+	}
+
+	if (srcBpp == 32) {
+		DrawRoi<FIRGBA8>(dst, src, left, top, BlendSrcAlpha{});
+	}
+	else if (srcBpp == 24) {
+		DrawRoi<FIRGB8>(dst, src, left, top, BlendSrcAlpha{});
+	}
+	else if (srcBpp == 8) {
+		if (FreeImage_IsTransparent(src)) {
+			// Implement if necessary
+			return FALSE;
+		}
+		DrawRoi<uint8_t>(dst, src, left, top, BlendSrcAlpha{});
+	}
+	else {
+		return FALSE;
+	}
+
+	return TRUE;
+}
