@@ -1,0 +1,31 @@
+Description: Link the system libwebpmux pkg-config module too
+ Source/Plugins/PluginWebP.cpp calls into the WebPMux* API (webp/mux.h),
+ which lives in a separate pkg-config module (libwebpmux) from the base
+ libwebp one. dependency.webp.cmake's USE_SYSTEM_LIBWEBP/USE_SYSTEM_LIBS
+ path only pulled in "libwebp", leaving libFreeImage.so with unresolved
+ WebPMux* symbols. These go unnoticed with lazy binding, but building
+ anything against the library with immediate binding (Debian's default
+ hardening=+all implies -Wl,-z,now via bindnow) fails, and any caller
+ that actually reaches the WebP-with-metadata save path would crash at
+ runtime otherwise.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: https://github.com/agruzdev/FreeImageRe (not yet reported upstream)
+Last-Update: 2026-08-21
+diff --git a/cmake/dependency.webp.cmake b/cmake/dependency.webp.cmake
+index d7491c1..b3b65f2 100644
+--- a/cmake/dependency.webp.cmake
++++ b/cmake/dependency.webp.cmake
+@@ -5,7 +5,12 @@
+ 
+ if (USE_SYSTEM_LIBWEBP OR USE_SYSTEM_LIBS)
+     find_package(PkgConfig)
+-    pkg_check_modules(LIBWEBP REQUIRED IMPORTED_TARGET libwebp)
++    # PluginWebP.cpp also calls into the WebPMux* API (see webp/mux.h),
++    # which is a separate pkg-config module (Debian: libwebp-dev only
++    # provides the base libwebp.pc; libwebpmux.pc comes from the same
++    # package). Link it too, or libFreeImage.so ends up with unresolved
++    # WebPMux* symbols that only surface at runtime / with -Wl,-z,now.
++    pkg_check_modules(LIBWEBP REQUIRED IMPORTED_TARGET libwebp libwebpmux)
+     add_library(LibWEBP ALIAS PkgConfig::LIBWEBP)
+     return()
+ endif()

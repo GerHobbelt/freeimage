@@ -1,0 +1,236 @@
+Description: Disable use of private libtiff / libjpeg-turbo headers
+ The G3 fax loader and the EXIF-in-TIFF metadata reader use TIFF struct
+ internals only exposed by libtiff's private <tiffiop.h>, and the JPEG
+ lossless-transform routines need libjpeg-turbo's private transupp.h/.c.
+ Neither private header is shipped by Debian's libtiff-dev / libjpeg-dev.
+ .
+ This disables G3 fax loading and the JPEGTransform* API family (same
+ functionality gap as the historical Debian freeimage package), and
+ replaces the tif_nfields/tif_fields walk in the EXIF reader/writer with
+ a hard-coded list of well-known EXIF tag ids -- the same technique used
+ by the freeimage-3.17.0_unbundle patch from Fedora, and by Debian's own
+ Disable-vendored-dependencies.patch for the previous (non-fork)
+ freeimage package.
+ .
+ Source/FreeImageToolkit/JPEGTransform.cpp itself is dropped from the
+ orig tarball via debian/copyright's Files-Excluded, same as before; this
+ patch only guards its now-dangling declarations in Source/FreeImage.h.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-21
+diff --git a/Source/FreeImage.h b/Source/FreeImage.h
+index 10bf25e..6635343 100644
+--- a/Source/FreeImage.h
++++ b/Source/FreeImage.h
+@@ -1301,6 +1301,12 @@ DLL_API const char* DLL_CALLCONV FreeImage_TagToString(FREE_IMAGE_MDMODEL model,
+ // JPEG lossless transformation routines
+ // --------------------------------------------------------------------------
+ 
++/* Debian: The JPEGTransform functions are deliberately disabled in our
++   build of FreeImage, since they require usage of libjpeg-turbo's private
++   transupp.h/transupp.c, which are not shipped by the system libjpeg-dev
++   package. See Source/FreeImageToolkit/JPEGTransform.cpp (excluded from
++   the source tarball, see debian/copyright). */
++#if 0
+ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransform(const char *src_file, const char *dst_file, FREE_IMAGE_JPEG_OPERATION operation, FIBOOL perfect FI_DEFAULT(TRUE));
+ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformU(const wchar_t *src_file, const wchar_t *dst_file, FREE_IMAGE_JPEG_OPERATION operation, FIBOOL perfect FI_DEFAULT(TRUE));
+ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGCrop(const char *src_file, const char *dst_file, int left, int top, int right, int bottom);
+@@ -1309,6 +1315,7 @@ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformFromHandle(FreeImageIO* src_i
+ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformCombined(const char *src_file, const char *dst_file, FREE_IMAGE_JPEG_OPERATION operation, int* left, int* top, int* right, int* bottom, FIBOOL perfect FI_DEFAULT(TRUE));
+ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformCombinedU(const wchar_t *src_file, const wchar_t *dst_file, FREE_IMAGE_JPEG_OPERATION operation, int* left, int* top, int* right, int* bottom, FIBOOL perfect FI_DEFAULT(TRUE));
+ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformCombinedFromMemory(FIMEMORY* src_stream, FIMEMORY* dst_stream, FREE_IMAGE_JPEG_OPERATION operation, int* left, int* top, int* right, int* bottom, FIBOOL perfect FI_DEFAULT(TRUE));
++#endif
+ 
+ 
+ // --------------------------------------------------------------------------
+diff --git a/Source/Plugins/PluginG3.cpp b/Source/Plugins/PluginG3.cpp
+index e681110..f6ea960 100644
+--- a/Source/Plugins/PluginG3.cpp
++++ b/Source/Plugins/PluginG3.cpp
+@@ -20,8 +20,13 @@
+ // Use at your own risk!
+ // ==========================================================
+ 
+-// ToDo: Avoid using the private header?
+-#include "tiffiop.h"
++/* Debian: the private libtiff header <tiffiop.h> is not shipped by the
++   system libtiff-dev package, so the G3 fax loader (which relies on
++   private TIFF struct internals not exposed by the public API) is
++   disabled in our build below, same as done historically for the
++   original FreeImage package. Only the public header is needed for the
++   parts of this file that remain enabled. */
++#include <tiffio.h>
+ 
+ #include "FreeImage.h"
+ #include "Utilities.h"
+@@ -100,7 +105,8 @@ G3ReadFile(FreeImageIO *io, fi_handle handle, uint8_t *tif_rawdata, tmsize_t tif
+ // Internal functions
+ // ==========================================================
+ 
+-static int 
++#if 0
++static int
+ copyFaxFile(FreeImageIO *io, fi_handle handle, TIFF* tifin, uint32_t xsize, int stretch, FIMEMORY *memory) {
+ 	uint32_t row;
+ 	uint16_t badrun;
+@@ -186,6 +192,7 @@ copyFaxFile(FreeImageIO *io, fi_handle handle, TIFF* tifin, uint32_t xsize, int
+ 
+ 	return (row);
+ }
++#endif
+ 
+ 
+ // ==========================================================
+@@ -223,7 +230,7 @@ SupportsExportDepth(int depth) {
+ }
+ 
+ // ----------------------------------------------------------
+-
++#if 0
+ static FIBITMAP * DLL_CALLCONV
+ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
+ 	//int verbose = 0;
+@@ -387,6 +394,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
+ 	return nullptr;
+ 
+ }
++#endif
+ 
+ // ==========================================================
+ //   Init
+@@ -404,7 +412,7 @@ InitG3(Plugin *plugin, int format_id) {
+ 	plugin->close_proc = nullptr;
+ 	plugin->pagecount_proc = nullptr;
+ 	plugin->pagecapability_proc = nullptr;
+-	plugin->load_proc = Load;
++	plugin->load_proc = nullptr; /* Debian: G3 fax loading disabled, see above */
+ 	plugin->save_proc = nullptr;
+ 	plugin->validate_proc = nullptr;
+ 	plugin->mime_proc = MimeType;
+diff --git a/Source/Plugins/XTIFF.cpp b/Source/Plugins/XTIFF.cpp
+index 04912b1..1a2951b 100644
+--- a/Source/Plugins/XTIFF.cpp
++++ b/Source/Plugins/XTIFF.cpp
+@@ -30,7 +30,14 @@
+ #endif
+ 
+ #define TIFF_DISABLE_DEPRECATED
+-#include "tiffiop.h"
++/* Debian: <tiffiop.h> is a private libtiff header not shipped by the
++   system libtiff-dev package. The direct accesses to TIFF::tif_dir /
++   tif_nfields / tif_fields below are replaced with a hard-coded list of
++   known EXIF tags, the best that can be done without private headers
++   (same approach used historically for the original FreeImage package,
++   based on Fedora's freeimage-3.17.0_unbundle patch). Only the public
++   header is needed for the parts of this file that remain enabled. */
++#include <tiffio.h>
+ 
+ #include "FreeImage.h"
+ #include "Utilities.h"
+@@ -548,7 +555,35 @@ Read all known exif tags
+ @param dib Image being read
+ @return Returns TRUE if successful, returns FALSE otherwise
+ */
+-FIBOOL 
++/* Debian: hard-coded list of known EXIF tags, used by tiff_read_exif_tags()
++   and tiff_write_exif_tags() below instead of walking TIFF::tif_nfields /
++   tif_fields (private libtiff API, see comment near the top of this file). */
++static const uint32_t exif_tag_ids[] = {
++	EXIFTAG_EXPOSURETIME, EXIFTAG_FNUMBER, EXIFTAG_EXPOSUREPROGRAM,
++	EXIFTAG_SPECTRALSENSITIVITY, EXIFTAG_ISOSPEEDRATINGS, EXIFTAG_OECF,
++	EXIFTAG_EXIFVERSION, EXIFTAG_DATETIMEORIGINAL, EXIFTAG_DATETIMEDIGITIZED,
++	EXIFTAG_COMPONENTSCONFIGURATION, EXIFTAG_COMPRESSEDBITSPERPIXEL,
++	EXIFTAG_SHUTTERSPEEDVALUE, EXIFTAG_APERTUREVALUE,
++	EXIFTAG_BRIGHTNESSVALUE, EXIFTAG_EXPOSUREBIASVALUE,
++	EXIFTAG_MAXAPERTUREVALUE, EXIFTAG_SUBJECTDISTANCE, EXIFTAG_METERINGMODE,
++	EXIFTAG_LIGHTSOURCE, EXIFTAG_FLASH, EXIFTAG_FOCALLENGTH,
++	EXIFTAG_SUBJECTAREA, EXIFTAG_MAKERNOTE, EXIFTAG_USERCOMMENT,
++	EXIFTAG_SUBSECTIME, EXIFTAG_SUBSECTIMEORIGINAL,
++	EXIFTAG_SUBSECTIMEDIGITIZED, EXIFTAG_FLASHPIXVERSION, EXIFTAG_COLORSPACE,
++	EXIFTAG_PIXELXDIMENSION, EXIFTAG_PIXELYDIMENSION,
++	EXIFTAG_RELATEDSOUNDFILE, EXIFTAG_FLASHENERGY,
++	EXIFTAG_SPATIALFREQUENCYRESPONSE, EXIFTAG_FOCALPLANEXRESOLUTION,
++	EXIFTAG_FOCALPLANEYRESOLUTION, EXIFTAG_FOCALPLANERESOLUTIONUNIT,
++	EXIFTAG_SUBJECTLOCATION, EXIFTAG_EXPOSUREINDEX, EXIFTAG_SENSINGMETHOD,
++	EXIFTAG_FILESOURCE, EXIFTAG_SCENETYPE, EXIFTAG_CFAPATTERN,
++	EXIFTAG_CUSTOMRENDERED, EXIFTAG_EXPOSUREMODE, EXIFTAG_WHITEBALANCE,
++	EXIFTAG_DIGITALZOOMRATIO, EXIFTAG_FOCALLENGTHIN35MMFILM,
++	EXIFTAG_SCENECAPTURETYPE, EXIFTAG_GAINCONTROL, EXIFTAG_CONTRAST,
++	EXIFTAG_SATURATION, EXIFTAG_SHARPNESS, EXIFTAG_DEVICESETTINGDESCRIPTION,
++	EXIFTAG_SUBJECTDISTANCERANGE, EXIFTAG_IMAGEUNIQUEID
++};
++
++FIBOOL
+ tiff_read_exif_tags(TIFF *tif, TagLib::MDMODEL md_model, FIBITMAP *dib) {
+ 
+ 	const TagLib& tagLib = TagLib::instance();
+@@ -564,46 +599,12 @@ tiff_read_exif_tags(TIFF *tif, TagLib::MDMODEL md_model, FIBITMAP *dib) {
+ 	// we want to know values of standard tags too!!
+ 
+ 	// loop over all Core Directory Tags
+-	// ### uses private data, but there is no other way
++	// Debian: best we can do without private headers is to hard-code a
++	// list of known EXIF tags and read those (see exif_tag_ids above).
+ 	if (md_model == TagLib::EXIF_MAIN) {
+-		const TIFFDirectory *td = &tif->tif_dir;
+-
+-		uint32_t lastTag = 0;	//<- used to prevent reading some tags twice (as stored in tif_fieldinfo)
+-
+-		for (int fi = 0, nfi = (int)tif->tif_nfields; nfi > 0; nfi--, fi++) {
+-			const TIFFField *fld = tif->tif_fields[fi];
+-
+-			const uint32_t tag_id = TIFFFieldTag(fld);
+-
+-			if (tag_id == lastTag) {
+-				continue;
+-			}
+-
+-			// test if tag value is set
+-			// (lifted directly from LibTiff _TIFFWriteDirectory)
+-
+-			if ( fld->field_bit == FIELD_CUSTOM ) {
+-				int is_set = FALSE;
+-
+-				for (int ci = 0; ci < td->td_customValueCount; ci++ ) {
+-					is_set |= (td->td_customValues[ci].info == fld);
+-				}
+-
+-				if (!is_set) {
+-					continue;
+-				}
+-
+-			} else if (!TIFFFieldSet(tif, fld->field_bit)) {
+-				continue;
+-			}
+-
+-			// process *all* other tags (some will be ignored)
+-
++		for (uint32_t tag_id : exif_tag_ids) {
+ 			tiff_read_exif_tag(tif, tag_id, dib, md_model);
+-
+-			lastTag = tag_id;
+ 		}
+-
+ 	}
+ 
+ 	return TRUE;
+@@ -712,11 +713,14 @@ tiff_write_exif_tags(TIFF *tif, TagLib::MDMODEL md_model, FIBITMAP *dib) {
+ 	}
+ 	
+ 	const TagLib& tag_lib = TagLib::instance();
+-	
+-	for (int fi = 0, nfi = (int)tif->tif_nfields; nfi > 0; nfi--, fi++) {
+-		const TIFFField *fld = tif->tif_fields[fi];
+-		
+-		const uint32_t tag_id = TIFFFieldTag(fld);
++
++	// Debian: iterate over the same hard-coded EXIF tag list used for
++	// reading, instead of TIFF::tif_nfields / tif_fields (private API).
++	for (uint32_t tag_id : exif_tag_ids) {
++		const TIFFField *fld = TIFFFieldWithTag(tif, tag_id);
++		if (!fld) {
++			continue;
++		}
+ 
+ 		if (skip_write_field(tif, tag_id)) {
+ 			// skip tags that are already handled by the LibTIFF writing process

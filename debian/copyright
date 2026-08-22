@@ -1,20 +1,56 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: freeimage
-Upstream-Contact: Herve Drolon <drolon@infonie.fr>
-Source: http://freeimage.sourceforge.net/
-Comment: Strip vendored libraries from source tarball.
-Files-Excluded: Source/Lib*
-                Source/OpenEXR
-                Source/ZLib
-                Source/FreeImageToolkit/JPEGTransform.cpp
+Upstream-Contact: https://github.com/agruzdev/FreeImageRe
+Source: https://github.com/agruzdev/FreeImageRe
+Comment:
+ This package switched upstream from the unmaintained FreeImage 3.18
+ (freeimage.sourceforge.net) to its maintained fork FreeImageRe, per
+ https://bugs.debian.org/1121912. The orig tarball is a repack of a
+ FreeImageRe git snapshot (Files-Excluded below, same rationale as every
+ previous upload of this package: private headers of bundled deps aren't
+ usable against Debian's system libraries), plus two additions carried in
+ at packaging time and documented below: a pinned, header-only snapshot
+ of Yato (a FreeImageRe dependency with no Debian package of its own),
+ and the FreeImagePlus C++ wrapper ported forward from FreeImage 3.18
+ (upstream FreeImageRe dropped it). See debian/freeimagere-prep/ in the
+ packaging Git history for the full analysis, verified build evidence,
+ and porting notes behind this transition.
+Files-Excluded: Source/FreeImageToolkit/JPEGTransform.cpp
 
 Files: *
 Copyright: 2003-2007 FreeImage Group
+           2020-2026 Alexey Gruzdev and FreeImageRe contributors
 License: GPL-2.0 or GPL-3.0 or FIPL-1.0
+
+Files: 3rdParty/LibJXR/*
+Copyright: 2013 Microsoft Corp.
+License: JXR-DPK
+
+Files: 3rdParty/Yato/*
+Copyright: 2016-2020 Alexey Gruzdev
+License: Apache-2.0
+Comment:
+ Vendored at packaging time (pinned commit
+ 4920cfc8cf8fa2c4879f3b7679b2a1aa6092bae4 of
+ https://github.com/agruzdev/Yato, include/ subdirectory only) since
+ FreeImageRe's CMake build otherwise fetches it from the network at
+ build time and Yato has no Debian package of its own. See
+ debian/patches/vendor-yato.patch.
+
+Files: Wrapper/FreeImagePlus/*
+Copyright: 2003-2007 FreeImage Group
+           2007-2026 Debian FreeImage packagers
+License: GPL-2.0 or GPL-3.0 or FIPL-1.0
+Comment:
+ Ported forward from FreeImage 3.18's Wrapper/FreeImagePlus at packaging
+ time (upstream FreeImageRe dropped this wrapper). See
+ debian/freeimagere-prep/PORTING_NOTES-FreeImagePlus.md and
+ debian/patches/build-freeimageplus.patch.
 
 Files: debian/*
 Copyright: 2007 Federico Di Gregorio
            2015 Ghislain Antony Vaillant
+           2026 Anton Gladky
 License: GPL-2.0
 
 License: FIPL-1.0
@@ -176,3 +212,35 @@ License: GPL-3.0
  .
  On Debian systems, the complete text of version 3 of the GNU General
  Public License can be found in '/usr/share/common-licenses/GPL-3'.
+
+License: Apache-2.0
+ On Debian systems, the complete text of the Apache License, Version 2.0
+ can be found in '/usr/share/common-licenses/Apache-2.0'.
+
+License: JXR-DPK
+ Microsoft Corporation Technical Documentation License Agreement for the
+ specification "JPEG XR Device Porting Kit"
+ Copyright 2013 Microsoft Corp.
+ All rights reserved.
+ .
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are
+ met:
+ .
+ * Redistributions of source code must retain the above copyright
+ notice, this list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright
+ notice, this list of conditions and the following disclaimer in the
+ documentation and/or other materials provided with the distribution.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+ IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+ TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+ PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+ TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+ PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

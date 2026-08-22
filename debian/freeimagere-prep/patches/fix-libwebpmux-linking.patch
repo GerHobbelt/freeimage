@@ -11,7 +11,6 @@ Description: Link the system libwebpmux pkg-config module too
 Author: Anton Gladky <gladk@debian.org>
 Forwarded: https://github.com/agruzdev/FreeImageRe (not yet reported upstream)
 Last-Update: 2026-08-21
---- 
 diff --git a/cmake/dependency.webp.cmake b/cmake/dependency.webp.cmake
 index d7491c1..b3b65f2 100644
 --- a/cmake/dependency.webp.cmake

@@ -1,0 +1,19 @@
+Description: Build the ported FreeImagePlus wrapper
+ Wires Wrapper/FreeImagePlus/ (ported from FreeImage 3.18, added to the
+ orig tarball -- see debian/copyright) into the CMake build.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-22
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -112,6 +112,10 @@
+ add_definitions("-DFREEIMAGERE_PATCH_VERSION=${FREEIMAGERE_PATCH_VERSION}")
+
+ add_subdirectory(Source)
++# Debian: FreeImagePlus source ported forward from FreeImage 3.18 and
++# added under Wrapper/FreeImagePlus/ at packaging time (upstream dropped
++# it), with its own CMakeLists.txt (upstream has none).
++add_subdirectory(Wrapper/FreeImagePlus)
+
+ option(FREEIMAGE_BUILD_TESTS "Build test executables" OFF)
+ if(FREEIMAGE_BUILD_TESTS)

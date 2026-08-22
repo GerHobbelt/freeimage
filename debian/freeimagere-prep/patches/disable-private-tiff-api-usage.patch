@@ -18,7 +18,6 @@ Description: Disable use of private libtiff / libjpeg-turbo headers
 Author: Anton Gladky <gladk@debian.org>
 Forwarded: not-needed
 Last-Update: 2026-08-21
---- 
 diff --git a/Source/FreeImage.h b/Source/FreeImage.h
 index 10bf25e..6635343 100644
 --- a/Source/FreeImage.h

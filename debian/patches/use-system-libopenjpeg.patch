@@ -1,0 +1,54 @@
+Description: Add a USE_SYSTEM_LIBOPENJPEG option, and fix OPJ_STATIC for it
+ dependency.openjpeg.cmake has no USE_SYSTEM switch, unlike every sibling
+ dependency -- it always fetches and builds OpenJPEG from the network.
+ Adds one, mirroring dependency.png.cmake's pattern.
+ .
+ Doing that alone isn't enough: Source/CMakeLists.txt unconditionally
+ defines -DOPJ_STATIC for the whole build. openjpeg.h makes OPJ_API
+ __attribute__((visibility("hidden"))) under that define, which is fine
+ for the vendored static build but breaks linking against the system's
+ dynamic libopenjp2.so ("hidden symbol ... isn't defined" at link time).
+ Move the define to only apply to the vendored, statically-built copy.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-22
+--- a/cmake/dependency.openjpeg.cmake
++++ b/cmake/dependency.openjpeg.cmake
+@@ -3,6 +3,13 @@
+ # Output target: LibOpenJPEG
+ #
+
++if (USE_SYSTEM_LIBOPENJPEG OR USE_SYSTEM_LIBS)
++    find_package(PkgConfig)
++    pkg_check_modules(LIBOPENJPEG REQUIRED IMPORTED_TARGET libopenjp2)
++    add_library(LibOpenJPEG ALIAS PkgConfig::LIBOPENJPEG)
++    return()
++endif()
++
+ include(${EXTERNALPROJECT_INCLUDE_DIR}/external_project_common.cmake)
+
+ ExternalProject_Add(OPENJPEG
+@@ -30,6 +37,9 @@
+ target_link_directories(LibOpenJPEG INTERFACE ${INSTALL_DIR}/lib)
+ target_link_libraries(LibOpenJPEG INTERFACE openjp2)
+ target_include_directories(LibOpenJPEG INTERFACE ${INSTALL_DIR}/include/openjpeg-2.5)
++# See Source/CMakeLists.txt for why this only applies to the vendored,
++# statically-built copy.
++target_compile_definitions(LibOpenJPEG INTERFACE OPJ_STATIC)
+ set_property(TARGET OPENJPEG PROPERTY FOLDER "Dependencies")
+
+ unset(INSTALL_DIR)
+--- a/Source/CMakeLists.txt
++++ b/Source/CMakeLists.txt
+@@ -40,7 +40,10 @@
+
+ add_definitions(
+     "-DFREEIMAGE_EXPORTS"
+-    "-DOPJ_STATIC"
++    # Debian: -DOPJ_STATIC moved to dependency.openjpeg.cmake's
++    # vendored branch only -- openjpeg.h makes OPJ_API hidden-visibility
++    # under this define, which breaks linking against the system's
++    # dynamic libopenjp2.so ("hidden symbol ... isn't defined").
+ )
+
+ if(MSVC)
