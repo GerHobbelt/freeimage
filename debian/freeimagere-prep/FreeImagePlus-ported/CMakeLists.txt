@@ -1,15 +1,13 @@
-# DRAFT CMakeLists.txt for the ported FreeImagePlus wrapper.
-# NOT wired into anything yet -- see ../NEXT_STEPS.md item 1 and
-# ../PORTING_NOTES-FreeImagePlus.md.
+# Debian-authored CMakeLists.txt for the FreeImagePlus wrapper.
 #
-# FreeImageRe's own CMake build has no equivalent of this at all (the
-# Wrapper/ directory doesn't exist upstream any more). This file, and the
+# FreeImageRe's own CMake build has no equivalent of this at all -- the
+# Wrapper/ directory doesn't exist upstream any more. This file, and the
 # source tree next to it, is this package porting the old FreeImage 3.18
 # Wrapper/FreeImagePlus onto FreeImageRe's headers/library -- verified to
-# compile, link and run correctly (2026-08-21), see NEXT_STEPS.md item 1.
+# compile, link and run correctly, see ../PORTING_NOTES-FreeImagePlus.md.
 #
-# To wire this in for real: `add_subdirectory` this from the top-level
-# CMakeLists.txt (patched in), after `add_subdirectory(Source)`.
+# Wired in via a patch adding `add_subdirectory(Wrapper/FreeImagePlus)`
+# to the top-level CMakeLists.txt, after `add_subdirectory(Source)`.
 
 project(FreeImagePlus)
 
@@ -23,8 +21,7 @@ target_include_directories(FreeImagePlus
 )
 target_link_libraries(FreeImagePlus PUBLIC FreeImage)
 set_target_properties(FreeImagePlus PROPERTIES PUBLIC_HEADER "FreeImagePlus.h")
-
-# TODO (NEXT_STEPS.md item 2): set OUTPUT_NAME/VERSION/SOVERSION here too,
-# same as the FreeImage target -- see Source/CMakeLists.txt's own TODO.
+# See Source/CMakeLists.txt for why this doesn't reuse libfreeimageplus.so.3.
+set_target_properties(FreeImagePlus PROPERTIES OUTPUT_NAME "freeimageplus" VERSION 4.0.0 SOVERSION 4)
 
 install(TARGETS FreeImagePlus)

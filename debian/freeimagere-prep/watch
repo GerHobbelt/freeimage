@@ -1,0 +1,7 @@
+version=4
+# Current upload is a git snapshot (see debian/changelog), not a tagged
+# release -- FreeImageRe's system-library CMake support this package
+# depends on landed after v4.2.0 and hasn't been tagged yet. This watch
+# line will start matching again once a new tag ships.
+opts=filenamemangle=s/.*\/v?(\d\S*)\.tar\.gz/freeimage-$1.tar.gz/ \
+  https://github.com/agruzdev/FreeImageRe/tags .*/v?(\d[\d.]*)\.tar\.gz

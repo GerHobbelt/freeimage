@@ -1,0 +1,24 @@
+Description: Give libfreeimage a real SONAME, bumped to 4
+ add_library(FreeImage SHARED) sets no OUTPUT_NAME/VERSION/SOVERSION, so
+ it installs as plain libFreeImage.so with no .so.N at all. The abidiff
+ against the current package's libfreeimage.so.3 (see
+ debian/freeimagere-prep/NEXT_STEPS.md) found a removed function and a
+ changed signature, so this bumps to a new SONAME (4) rather than reusing
+ 3, per Debian's shared library policy.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-22
+--- a/Source/CMakeLists.txt
++++ b/Source/CMakeLists.txt
+@@ -142,6 +142,11 @@
+ source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Source files" FILES ${freeimage_all_sources})
+ target_sources(FreeImage PRIVATE ${freeimage_all_sources})
+ set_target_properties(FreeImage PROPERTIES PUBLIC_HEADER "FreeImage.h;FreeImage.hpp")
++# Debian: the abidiff against libfreeimage.so.3 (see
++# debian/freeimagere-prep/NEXT_STEPS.md) found a removed function and a
++# changed signature, so this ships as a new SONAME rather than reusing
++# libfreeimage.so.3.
++set_target_properties(FreeImage PROPERTIES OUTPUT_NAME "freeimage" VERSION 4.0.0 SOVERSION 4)
+
+ message(STATUS "CMAKE_INSTALL_BINDIR=${CMAKE_INSTALL_PREFIX}")
+ install(TARGETS FreeImage)
