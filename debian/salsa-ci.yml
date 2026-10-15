@@ -8,3 +8,4 @@ variables:
   # (only its own hardcoded 0.0~git... form). Re-enable once there's a
   # real tag to track.
   SALSA_CI_DISABLE_USCAN: "yes"
+  SALSA_CI_DISABLE_LICENSERECON: 0

@@ -24,7 +24,7 @@ License: GPL-2.0 or GPL-3.0 or FIPL-1.0
 
 Files: 3rdParty/LibJXR/*
 Copyright: 2013 Microsoft Corp.
-License: JXR-DPK
+License: BSD-2-clause
 
 Files: 3rdParty/Yato/*
 Copyright: 2016-2020 Alexey Gruzdev
@@ -46,6 +46,13 @@ Comment:
  time (upstream FreeImageRe dropped this wrapper). See
  debian/freeimagere-prep/PORTING_NOTES-FreeImagePlus.md and
  debian/patches/build-freeimageplus.patch.
+
+Files: Source/Plugins/PluginPICT.cpp
+Copyright: 1996-2002 Ulrich von Zadow and other contributors
+           2003-2007 FreeImage Group
+License: Paintlib
+Comment:
+ PICT loader by Amir Ebrahimi, based on paintlib code.
 
 Files: debian/*
 Copyright: 2007 Federico Di Gregorio
@@ -217,7 +224,7 @@ License: Apache-2.0
  On Debian systems, the complete text of the Apache License, Version 2.0
  can be found in '/usr/share/common-licenses/Apache-2.0'.
 
-License: JXR-DPK
+License: BSD-2-clause
  Microsoft Corporation Technical Documentation License Agreement for the
  specification "JPEG XR Device Porting Kit"
  Copyright 2013 Microsoft Corp.
@@ -244,3 +251,30 @@ License: JXR-DPK
  LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
  NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+License: Paintlib
+ The paintlib source code and all documentation are copyright (c) 1996-2002
+ Ulrich von Zadow and other contributors.
+ .
+ The paintlib source code is supplied "AS IS". Ulrich von Zadow and other
+ contributors disclaim all warranties, expressed or implied, including,
+ without limitation, the warranties of merchantability and of fitness for
+ any purpose. The authors assume no liability for direct, indirect,
+ incidental, special, exemplary, or consequential damages, which may
+ result from the use of paintlib, even if advised of the possibility of
+ such damage.
+ .
+ Permission is hereby granted to use, copy, modify, and distribute this
+ source code, or portions hereof, for any purpose, without fee, subject to
+ the following restrictions:
+ .
+ 1. The origin of this source code must not be misrepresented.
+ 2. Altered versions must be plainly marked as such and must not be
+    misrepresented as being the original source.
+ 3. This Copyright notice may not be removed or altered from any source or
+    altered source distribution.
+ 4. Executables containing paintlib or parts of it must state that the
+    software "contains paintlib code. paintlib is copyright (c) 1996-2002
+    Ulrich von Zadow and other contributors.". This notice must be
+    displayed in at least one place where the copyright for the software
+    itself is displayed. The documentation must also contain this notice.
