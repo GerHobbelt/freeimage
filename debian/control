@@ -1,7 +1,6 @@
 Source: freeimage
 Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>
-Uploaders: Anton Gladky <gladk@debian.org>,
-           Ghislain Antony Vaillant <ghisvail@gmail.com>
+Uploaders: Anton Gladky <gladk@debian.org>
 Section: libs
 Priority: optional
 Build-Depends: cmake (>= 4.2),

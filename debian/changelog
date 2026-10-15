@@ -15,8 +15,28 @@ freeimage (4.2.1~git20260701.97e3a99+ds1-1~exp1) experimental; urgency=medium
     no Debian package); see debian/freeimagere-prep/.
   * Drop libfreeimageplus-doc for now (doxygen config not ported yet).
   * debian/copyright, debian/patches: rewritten for the new source.
+    Upstream-Contact now points to the FreeImageRe project.
+    (Closes: #1082375)
+  * The switch to FreeImageRe supersedes packaging FreeImage r1909.
+    (Closes: #1068718)
+  * Security fixes included in FreeImageRe:
+    - CVE-2019-12212: JXR stack exhaustion. (Closes: #947477)
+    - CVE-2020-24292: ICO load() buffer overflow.
+    - CVE-2020-24293, CVE-2020-24294, CVE-2020-24295: PSD plugin
+      buffer overflows. (Closes: #1059152)
+    - CVE-2021-40266: TIFF ReadPalette heap overflow. (Closes: #1055305)
+    - CVE-2023-47992: _MemoryReadProc integer overflow.
+    - CVE-2023-47993: Exif ReadInt32 out-of-bounds read.
+    - CVE-2023-47994: BMP LoadPixelDataRLE4 integer overflow.
+    - CVE-2023-47996: Exif jpeg_read_exif_dir integer overflow.
+    - CVE-2023-47997: FreeImage_AllocateBitmap infinite loop.
+      (Closes: #1060691)
+    - CVE-2023-47995: FreeImage_AllocateBitmap excessive allocation.
+      (Closes: #1060862)
+    - CVE-2024-28579, CVE-2024-28582: HDR plugin memory errors.
+  * Remove Ghislain Antony Vaillant from Uploaders. (Closes: #1138102)
 
- -- Anton Gladky <gladk@debian.org>  Sat, 22 Aug 2026 14:00:00 +0200
+ -- Anton Gladky <gladk@debian.org>  Thu, 15 Oct 2026 13:12:39 +0200
 
 freeimage (3.18.0+ds2-11) unstable; urgency=medium
 
