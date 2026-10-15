@@ -1,3 +1,0 @@
-version=4
-opts=filenamemangle=s/.*\/v?(\d\S*)\.tar\.gz/freeimage-$1.tar.gz/ \
-  https://github.com/agruzdev/FreeImageRe/tags .*/v?(\d[\d.]*)\.tar\.gz

@@ -1,9 +1,0 @@
-disable-private-tiff-api-usage.patch
-fix-libtiff-alias-typo.patch
-fix-libwebpmux-linking.patch
-restore-default-color-order.patch
-build-freeimageplus.patch
-vendor-yato.patch
-use-system-libopenjpeg.patch
-set-soname.patch
-disable-testing-of-jpeg-transform.patch

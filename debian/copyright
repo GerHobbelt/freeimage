@@ -12,9 +12,7 @@ Comment:
  at packaging time and documented below: a pinned, header-only snapshot
  of Yato (a FreeImageRe dependency with no Debian package of its own),
  and the FreeImagePlus C++ wrapper ported forward from FreeImage 3.18
- (upstream FreeImageRe dropped it). See debian/freeimagere-prep/ in the
- packaging Git history for the full analysis, verified build evidence,
- and porting notes behind this transition.
+ (upstream FreeImageRe dropped it).
 Files-Excluded: Source/FreeImageToolkit/JPEGTransform.cpp
 
 Files: *
@@ -44,7 +42,6 @@ License: GPL-2.0 or GPL-3.0 or FIPL-1.0
 Comment:
  Ported forward from FreeImage 3.18's Wrapper/FreeImagePlus at packaging
  time (upstream FreeImageRe dropped this wrapper). See
- debian/freeimagere-prep/PORTING_NOTES-FreeImagePlus.md and
  debian/patches/build-freeimageplus.patch.
 
 Files: Source/Plugins/PluginPICT.cpp

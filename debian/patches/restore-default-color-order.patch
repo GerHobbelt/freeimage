@@ -46,8 +46,8 @@ Last-Update: 2026-08-21
 +// byte order returned by FreeImage_GetScanLine() et al. compared to every
 +// FreeImage 3.18-based build (including this package's own prior
 +// uploads), for any caller that doesn't explicitly set
-+// FREEIMAGE_COLORORDER before including this header -- see
-+// debian/freeimagere-prep/NEXT_STEPS.md item 0. Restored here to the
++// FREEIMAGE_COLORORDER before including this header.
++// Restored here to the
 +// original auto-detection so the default behaviour matches what
 +// reverse-dependencies were built against.
  #define FREEIMAGE_COLORORDER_BGR    0

@@ -8,11 +8,10 @@ freeimage (4.2.1~git20260701.97e3a99+ds1-1~exp1) experimental; urgency=medium
   * CMake-based build, replacing the old Makefile-based one.
   * SONAME bump (libfreeimage3 -> libfreeimage4, libfreeimageplus3 ->
     libfreeimageplus4): abidiff against the previous upload found a
-    removed function and a changed signature, see
-    debian/freeimagere-prep/NEXT_STEPS.md for the full comparison.
+    removed function and a changed signature.
   * FreeImagePlus ported forward from FreeImage 3.18 (upstream dropped
     it) and vendor a pinned Yato snapshot (a FreeImageRe dependency with
-    no Debian package); see debian/freeimagere-prep/.
+    no Debian package).
   * Drop libfreeimageplus-doc for now (doxygen config not ported yet).
   * debian/copyright, debian/patches: rewritten for the new source.
     Upstream-Contact now points to the FreeImageRe project.
