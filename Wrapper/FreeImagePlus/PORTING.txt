@@ -1,0 +1,23 @@
+FreeImagePlus for FreeImageRe
+=============================
+
+FreeImageRe no longer ships the FreeImagePlus C++ wrapper. The files in
+this directory were taken from FreeImage 3.18.0 (Wrapper/FreeImagePlus)
+and adapted for the Debian package by Anton Gladky <gladk@debian.org>,
+2026-08-21, last changed 2026-10-17.
+
+Changes against FreeImage 3.18.0:
+
+ * Type renames following FreeImageRe's public header (same size and
+   layout): BOOL -> FIBOOL, BYTE -> uint8_t, WORD -> uint16_t,
+   DWORD -> uint32_t, BITMAPINFO -> FIBITMAPINFO,
+   BITMAPINFOHEADER -> FIBITMAPINFOHEADER, RGBQUAD -> FIRGBA8 (fields
+   rgbRed/rgbGreen/rgbBlue -> red/green/blue).
+ * fipImage::getHistogram(): FreeImage_GetHistogram() was removed from
+   the library, so its FreeImage 3.18 implementation now lives in
+   src/fipImage.cpp.
+ * CMakeLists.txt: new file, builds libfreeimageplus against the
+   FreeImage library target.
+
+These files remain under the FreeImage licence terms of the original
+(GPL-2, GPL-3 or FIPL-1.0, at your option).

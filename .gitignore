@@ -1,0 +1,7 @@
+/dependencies
+/build
+/build-*
+/build_*
+/install
+/install-*
+.vs

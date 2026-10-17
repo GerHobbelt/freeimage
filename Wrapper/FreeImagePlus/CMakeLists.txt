@@ -4,7 +4,7 @@
 # Wrapper/ directory doesn't exist upstream any more. This file, and the
 # source tree next to it, is this package porting the old FreeImage 3.18
 # Wrapper/FreeImagePlus onto FreeImageRe's headers/library -- verified to
-# compile, link and run correctly, see ../PORTING_NOTES-FreeImagePlus.md.
+# compile, link and run correctly; the changes are listed in PORTING.txt.
 #
 # Wired in via a patch adding `add_subdirectory(Wrapper/FreeImagePlus)`
 # to the top-level CMakeLists.txt, after `add_subdirectory(Source)`.
