@@ -20,6 +20,7 @@
 // ==========================================================
 
 #include "FreeImagePlus.h"
+#include <cstring>
 
 ///////////////////////////////////////////////////////////////////   
 // Protected functions
@@ -950,25 +951,55 @@ FIBOOL fipImage::adjustBrightnessContrastGamma(double brightness, double contras
 }
 
 FIBOOL fipImage::getHistogram(uint32_t *histo, FREE_IMAGE_COLOR_CHANNEL channel) const {
-	// Debian: FreeImage_GetHistogram was removed upstream; ported onto the
-	// new FreeImage_MakeHistogram (256 bins, 8-bit range) as the closest
-	// equivalent for FIT_BITMAP images. FICC_ALPHA has no equivalent output
-	// in the new API and is not supported here.
-	if(_dib) {
-		uint8_t minVal = 0, maxVal = 255;
+	// Debian: FreeImage_GetHistogram() was removed in FreeImageRe. This is
+	// the FreeImage 3.18 implementation, moved here unchanged apart from the
+	// type renames, so the wrapper keeps its exact previous behaviour.
+	if(!_dib || !FreeImage_HasPixels(_dib) || !histo) return FALSE;
+
+	const unsigned width  = FreeImage_GetWidth(_dib);
+	const unsigned height = FreeImage_GetHeight(_dib);
+	const unsigned bpp    = FreeImage_GetBPP(_dib);
+
+	if(bpp == 8) {
+		memset(histo, 0, 256 * sizeof(uint32_t));
+		for(unsigned y = 0; y < height; y++) {
+			const uint8_t *bits = FreeImage_GetScanLine(_dib, y);
+			for(unsigned x = 0; x < width; x++) {
+				histo[bits[x]]++;
+			}
+		}
+		return TRUE;
+	}
+	else if((bpp == 24) || (bpp == 32)) {
+		const unsigned bytespp = bpp / 8;
+		int index;
 		switch(channel) {
-			case FICC_RED:
-				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, histo);
-			case FICC_GREEN:
-				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, nullptr, 1u, histo);
-			case FICC_BLUE:
-				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, nullptr, 1u, nullptr, 1u, histo);
+			case FICC_RED:   index = FI_RGBA_RED;   break;
+			case FICC_GREEN: index = FI_RGBA_GREEN; break;
+			case FICC_BLUE:  index = FI_RGBA_BLUE;  break;
 			case FICC_BLACK:
-				return FreeImage_MakeHistogram(_dib, 256, &minVal, &maxVal, nullptr, 1u, nullptr, 1u, nullptr, 1u, histo);
+			case FICC_RGB:   index = -1;            break;
 			default:
 				return FALSE;
 		}
+		memset(histo, 0, 256 * sizeof(uint32_t));
+		for(unsigned y = 0; y < height; y++) {
+			const uint8_t *bits = FreeImage_GetScanLine(_dib, y);
+			for(unsigned x = 0; x < width; x++) {
+				uint8_t pixel;
+				if(index >= 0) {
+					pixel = bits[index];
+				} else {
+					// RGB to grey conversion (Rec. 709 luma), as in FreeImage 3.18
+					pixel = (uint8_t)(0.2126F * bits[FI_RGBA_RED] + 0.7152F * bits[FI_RGBA_GREEN] + 0.0722F * bits[FI_RGBA_BLUE] + 0.5F);
+				}
+				histo[pixel]++;
+				bits += bytespp;
+			}
+		}
+		return TRUE;
 	}
+
 	return FALSE;
 }
 
