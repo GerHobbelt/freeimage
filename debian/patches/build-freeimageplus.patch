@@ -6,14 +6,14 @@ Forwarded: not-needed
 Last-Update: 2026-08-22
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -112,6 +112,10 @@
+@@ -112,6 +112,10 @@ add_definitions("-DFREEIMAGERE_MINOR_VER
  add_definitions("-DFREEIMAGERE_PATCH_VERSION=${FREEIMAGERE_PATCH_VERSION}")
-
+ 
  add_subdirectory(Source)
 +# Debian: FreeImagePlus source ported forward from FreeImage 3.18 and
 +# added under Wrapper/FreeImagePlus/ at packaging time (upstream dropped
 +# it), with its own CMakeLists.txt (upstream has none).
 +add_subdirectory(Wrapper/FreeImagePlus)
-
+ 
  option(FREEIMAGE_BUILD_TESTS "Build test executables" OFF)
  if(FREEIMAGE_BUILD_TESTS)

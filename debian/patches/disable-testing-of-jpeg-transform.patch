@@ -7,10 +7,8 @@ Description: Disable testing of JPEG lossless transform
 Author: Anton Gladky <gladk@debian.org>
 Forwarded: not-needed
 Last-Update: 2026-08-22
-Index: freeimage/TestAPI/testJPEG.cpp
-===================================================================
---- freeimage.orig/TestAPI/testJPEG.cpp
-+++ freeimage/TestAPI/testJPEG.cpp
+--- a/TestAPI/testJPEG.cpp
++++ b/TestAPI/testJPEG.cpp
 @@ -25,6 +25,7 @@
  // Local test functions
  // ----------------------------------------------------------

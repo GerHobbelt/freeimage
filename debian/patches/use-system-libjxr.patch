@@ -1,0 +1,33 @@
+Description: Build against the system jxrlib
+ FreeImageRe builds its own copy of jxrlib from 3rdParty/LibJXR. That copy
+ is removed from the Debian orig tarball, so find libjxr through pkg-config
+ and include its JXRGlue.h, as the FreeImage 3.18 package did.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-10-17
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -102,7 +102,11 @@ endif()
+ # Internal dependencies
+ option(FREEIMAGE_WITH_LIBJXR "Compile with the LibJXR backend" ON)
+ if (FREEIMAGE_WITH_LIBJXR)
+-    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/3rdParty/LibJXR ${CMAKE_CURRENT_BINARY_DIR}/LibJXR)
++    # Debian: link the system jxrlib (libjxr-dev) instead of the bundled copy
++    find_package(PkgConfig REQUIRED)
++    pkg_check_modules(LIBJXR REQUIRED IMPORTED_TARGET libjxr)
++    add_library(LibJXR INTERFACE)
++    target_link_libraries(LibJXR INTERFACE PkgConfig::LIBJXR)
+ endif()
+ 
+ set(FREEIMAGE_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Source)
+--- a/Source/Plugins/PluginJXR.cpp
++++ b/Source/Plugins/PluginJXR.cpp
+@@ -23,7 +23,7 @@
+ #include "Utilities.h"
+ #include "../Metadata/FreeImageTag.h"
+ 
+-#include "jxrgluelib/JXRGlue.h"
++#include <JXRGlue.h>
+ 
+ // ==========================================================
+ // Plugin Interface

@@ -60,5 +60,5 @@ Last-Update: 2026-08-21
 +		#define FREEIMAGE_COLORORDER FREEIMAGE_COLORORDER_BGR
 +	#endif // FREEIMAGE_BIGENDIAN
  #endif // FREEIMAGE_COLORORDER
-
+ 
  // Ensure 4-byte enums if we're using Borland C++ compilers

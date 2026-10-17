@@ -17,7 +17,7 @@ Last-Update: 2026-08-22
 @@ -3,6 +3,13 @@
  # Output target: LibOpenJPEG
  #
-
+ 
 +if (USE_SYSTEM_LIBOPENJPEG OR USE_SYSTEM_LIBS)
 +    find_package(PkgConfig)
 +    pkg_check_modules(LIBOPENJPEG REQUIRED IMPORTED_TARGET libopenjp2)
@@ -26,9 +26,9 @@ Last-Update: 2026-08-22
 +endif()
 +
  include(${EXTERNALPROJECT_INCLUDE_DIR}/external_project_common.cmake)
-
+ 
  ExternalProject_Add(OPENJPEG
-@@ -30,6 +37,9 @@
+@@ -30,6 +37,9 @@ add_dependencies(LibOpenJPEG OPENJPEG)
  target_link_directories(LibOpenJPEG INTERFACE ${INSTALL_DIR}/lib)
  target_link_libraries(LibOpenJPEG INTERFACE openjp2)
  target_include_directories(LibOpenJPEG INTERFACE ${INSTALL_DIR}/include/openjpeg-2.5)
@@ -36,12 +36,12 @@ Last-Update: 2026-08-22
 +# statically-built copy.
 +target_compile_definitions(LibOpenJPEG INTERFACE OPJ_STATIC)
  set_property(TARGET OPENJPEG PROPERTY FOLDER "Dependencies")
-
+ 
  unset(INSTALL_DIR)
 --- a/Source/CMakeLists.txt
 +++ b/Source/CMakeLists.txt
-@@ -40,7 +40,10 @@
-
+@@ -40,7 +40,10 @@ include_directories(
+ 
  add_definitions(
      "-DFREEIMAGE_EXPORTS"
 -    "-DOPJ_STATIC"
@@ -50,5 +50,5 @@ Last-Update: 2026-08-22
 +    # under this define, which breaks linking against the system's
 +    # dynamic libopenjp2.so ("hidden symbol ... isn't defined").
  )
-
+ 
  if(MSVC)

@@ -1,0 +1,19 @@
+Description: Load libheif by its SONAME
+ The HEIF plugin opens libheif with dlopen("libheif.so"). That name is the
+ development symlink, which is only installed together with libheif-dev,
+ so on a normal system HEIF and AVIF support silently disappears. Try the
+ runtime name libheif.so.1 first.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: no
+Last-Update: 2026-10-17
+--- a/Source/Plugins/PluginHEIF.cpp
++++ b/Source/Plugins/PluginHEIF.cpp
+@@ -164,7 +164,7 @@ private:
+         : LibraryLoader(std::vector<std::string>{ "heifd.dll", "libheifd.dll", "heif.dll", "libheif.dll" })
+ # endif
+ #else
+-        : LibraryLoader("libheif.so")
++        : LibraryLoader(std::vector<std::string>{ "libheif.so.1", "libheif.so" })
+ #endif
+     {
+         heif_init_f = LoadSymbol<decltype(&::heif_init)>("heif_init", /*required=*/false);

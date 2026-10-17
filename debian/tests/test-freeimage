@@ -1,13 +1,18 @@
 #!/bin/sh
-# Build and execute the upstream's testsuite for FreeImage against the
-# installed binaries.
+# Build and run the upstream test suite against the installed library.
 
 set -e
 
-# Fetch the upstream testsuite.
 cp -a TestAPI "$AUTOPKGTEST_TMP"
+cd "$AUTOPKGTEST_TMP/TestAPI"
 
-# Build using the installed FreeImagePlus package.
-cd "$AUTOPKGTEST_TMP/TestAPI" && \
-g++ *.cpp -lfreeimage -o test-freeimage && \
+# The suite enables its per-format tests with the FREEIMAGE_WITH_LIB*
+# macros that upstream's CMake build passes; set them for the formats the
+# Debian package supports (JPEG XL is disabled in debian/rules).
+g++ -DFREEIMAGE_WITH_LIBJPEG=1 \
+    -DFREEIMAGE_WITH_LIBTIFF=1 \
+    -DFREEIMAGE_WITH_LIBPNG=1 \
+    -DFREEIMAGE_WITH_LIBJXR=1 \
+    -DFREEIMAGE_WITH_LIBHEIF=1 \
+    *.cpp -lfreeimage -o test-freeimage
 ./test-freeimage

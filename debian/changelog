@@ -1,29 +1,39 @@
-freeimage (4.2.1~git20260701.97e3a99+ds1-1~exp1) experimental; urgency=medium
+freeimage (4.2.1+ds-1~exp1) experimental; urgency=medium
 
-  * New upstream source: switch to FreeImageRe, a maintained fork
+  * New upstream release: switch to FreeImageRe 4.2.1, a maintained fork
     (Closes: #1121912). FreeImage itself is dead upstream with open
     security issues; FreeImageRe carries CVE fixes and active
-    maintenance. Packaging a git snapshot since the CMake system-library
-    support this package relies on landed after the v4.2.0 tag.
+    maintenance.
   * CMake-based build, replacing the old Makefile-based one.
   * SONAME bump (libfreeimage3 -> libfreeimage4, libfreeimageplus3 ->
     libfreeimageplus4): abidiff against the previous upload found a
     removed function and a changed signature.
   * FreeImagePlus ported forward from FreeImage 3.18 (upstream dropped
-    it) and vendor a pinned Yato snapshot (a FreeImageRe dependency with
+    it), with the changes listed in Wrapper/FreeImagePlus/PORTING.txt.
+    fipImage::getHistogram() keeps the FreeImage 3.18 implementation.
+  * Vendor a pinned Yato copy (a header-only FreeImageRe dependency with
     no Debian package).
+  * Build against the system jxrlib; the embedded copy is removed from
+    the orig tarball.
+  * Load libheif by its SONAME, so HEIF/AVIF support works without
+    libheif-dev installed, and recommend libheif1.
+  * Build the library with the colour order the installed header uses on
+    the host architecture (BGR on little-endian, RGB on big-endian).
   * Drop libfreeimageplus-doc for now (doxygen config not ported yet).
   * debian/copyright, debian/patches: rewritten for the new source.
     Upstream-Contact now points to the FreeImageRe project.
     (Closes: #1082375)
   * The switch to FreeImageRe supersedes packaging FreeImage r1909.
     (Closes: #1068718)
+  * autopkgtest: enable the per-format upstream tests and add a
+    FreeImagePlus test.
+  * debian/watch: convert to version 5 and track upstream releases.
   * Security fixes included in FreeImageRe:
-    - CVE-2019-12212: JXR stack exhaustion. (Closes: #947477)
     - CVE-2020-24292: ICO load() buffer overflow.
     - CVE-2020-24293, CVE-2020-24294, CVE-2020-24295: PSD plugin
       buffer overflows. (Closes: #1059152)
-    - CVE-2021-40266: TIFF ReadPalette heap overflow. (Closes: #1055305)
+    - CVE-2021-40266: TIFF ReadPalette NULL pointer dereference.
+      (Closes: #1055305)
     - CVE-2023-47992: _MemoryReadProc integer overflow.
     - CVE-2023-47993: Exif ReadInt32 out-of-bounds read.
     - CVE-2023-47994: BMP LoadPixelDataRLE4 integer overflow.
@@ -35,7 +45,7 @@ freeimage (4.2.1~git20260701.97e3a99+ds1-1~exp1) experimental; urgency=medium
     - CVE-2024-28579, CVE-2024-28582: HDR plugin memory errors.
   * Remove Ghislain Antony Vaillant from Uploaders. (Closes: #1138102)
 
- -- Anton Gladky <gladk@debian.org>  Thu, 15 Oct 2026 13:12:39 +0200
+ -- Anton Gladky <gladk@debian.org>  Sat, 17 Oct 2026 15:00:00 +0200
 
 freeimage (3.18.0+ds2-11) unstable; urgency=medium
 

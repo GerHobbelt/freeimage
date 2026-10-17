@@ -7,13 +7,14 @@ Build-Depends: cmake (>= 4.2),
                debhelper-compat (= 13),
                libheif-dev,
                libjpeg-dev,
+               libjxr-dev,
                libopenexr-dev,
                libopenjp2-7-dev,
                libpng-dev,
                libraw-dev,
                libtiff-dev,
                libwebp-dev,
-               pkg-config,
+               pkgconf,
                zlib1g-dev
 Standards-Version: 4.7.2
 Vcs-Browser: https://salsa.debian.org/science-team/freeimage
@@ -40,6 +41,7 @@ Architecture: any
 Multi-Arch: same
 Depends: ${misc:Depends},
          ${shlibs:Depends}
+Recommends: libheif1
 Pre-Depends: ${misc:Pre-Depends}
 Description: Support library for graphics image formats (library)
  FreeImageRe is a maintained fork of FreeImage, an Open Source C/C++

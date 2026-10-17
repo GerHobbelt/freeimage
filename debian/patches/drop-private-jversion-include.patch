@@ -1,0 +1,17 @@
+Description: Do not include the private jversion.h header
+ jversion.h is not installed by libjpeg-turbo. It only provides JVERSION,
+ which is used in the plain IJG libjpeg branch; with libjpeg-turbo,
+ LIBJPEG_TURBO_VERSION comes from jconfig.h via jpeglib.h.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: no
+Last-Update: 2026-10-17
+--- a/Source/Plugins/PluginJPEG.cpp
++++ b/Source/Plugins/PluginJPEG.cpp
+@@ -37,7 +37,6 @@ extern "C" {
+ 
+ #include <cstddef>
+ #include <cstdio>
+-#include "jversion.h"
+ #include "jpeglib.h"
+ #include "jerror.h"
+ #include "jmorecfg.h"

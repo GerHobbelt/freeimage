@@ -10,7 +10,7 @@ Forwarded: not-needed
 Last-Update: 2026-08-22
 --- a/Source/CMakeLists.txt
 +++ b/Source/CMakeLists.txt
-@@ -142,6 +142,11 @@
+@@ -145,6 +145,11 @@ list(APPEND freeimage_all_sources ${free
  source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} PREFIX "Source files" FILES ${freeimage_all_sources})
  target_sources(FreeImage PRIVATE ${freeimage_all_sources})
  set_target_properties(FreeImage PROPERTIES PUBLIC_HEADER "FreeImage.h;FreeImage.hpp")
@@ -19,6 +19,6 @@ Last-Update: 2026-08-22
 +# changed signature, so this ships as a new SONAME rather than reusing
 +# libfreeimage.so.3.
 +set_target_properties(FreeImage PROPERTIES OUTPUT_NAME "freeimage" VERSION 4.0.0 SOVERSION 4)
-
+ 
  message(STATUS "CMAKE_INSTALL_BINDIR=${CMAKE_INSTALL_PREFIX}")
  install(TARGETS FreeImage)

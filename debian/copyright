@@ -5,31 +5,30 @@ Source: https://github.com/agruzdev/FreeImageRe
 Comment:
  This package switched upstream from the unmaintained FreeImage 3.18
  (freeimage.sourceforge.net) to its maintained fork FreeImageRe, per
- https://bugs.debian.org/1121912. The orig tarball is a repack of a
- FreeImageRe git snapshot (Files-Excluded below, same rationale as every
- previous upload of this package: private headers of bundled deps aren't
- usable against Debian's system libraries), plus two additions carried in
- at packaging time and documented below: a pinned, header-only snapshot
- of Yato (a FreeImageRe dependency with no Debian package of its own),
- and the FreeImagePlus C++ wrapper ported forward from FreeImage 3.18
- (upstream FreeImageRe dropped it).
+ https://bugs.debian.org/1121912. The orig tarball is the FreeImageRe
+ 4.2.1 release with the files below removed, plus two additions made at
+ packaging time and documented below: a pinned, header-only copy of Yato
+ (a FreeImageRe dependency with no Debian package of its own) and the
+ FreeImagePlus C++ wrapper ported forward from FreeImage 3.18 (upstream
+ FreeImageRe dropped it).
+ .
+ Removed: JPEGTransform.cpp needs private libjpeg headers that are not
+ usable with Debian's libjpeg; 3rdParty/LibJXR is an embedded copy of
+ jxrlib, which is built against libjxr-dev instead.
 Files-Excluded: Source/FreeImageToolkit/JPEGTransform.cpp
+                3rdParty/LibJXR
 
 Files: *
 Copyright: 2003-2007 FreeImage Group
            2020-2026 Alexey Gruzdev and FreeImageRe contributors
 License: GPL-2.0 or GPL-3.0 or FIPL-1.0
 
-Files: 3rdParty/LibJXR/*
-Copyright: 2013 Microsoft Corp.
-License: BSD-2-clause
-
 Files: 3rdParty/Yato/*
 Copyright: 2016-2020 Alexey Gruzdev
 License: Apache-2.0
 Comment:
  Vendored at packaging time (pinned commit
- 4920cfc8cf8fa2c4879f3b7679b2a1aa6092bae4 of
+ 246c83a29912db50535b3e0737d32f8cdf39165e of
  https://github.com/agruzdev/Yato, include/ subdirectory only) since
  FreeImageRe's CMake build otherwise fetches it from the network at
  build time and Yato has no Debian package of its own. See
@@ -41,7 +40,8 @@ Copyright: 2003-2007 FreeImage Group
 License: GPL-2.0 or GPL-3.0 or FIPL-1.0
 Comment:
  Ported forward from FreeImage 3.18's Wrapper/FreeImagePlus at packaging
- time (upstream FreeImageRe dropped this wrapper). See
+ time (upstream FreeImageRe dropped this wrapper). The changes are
+ listed in Wrapper/FreeImagePlus/PORTING.txt; see also
  debian/patches/build-freeimageplus.patch.
 
 Files: Source/Plugins/PluginPICT.cpp
@@ -50,6 +50,34 @@ Copyright: 1996-2002 Ulrich von Zadow and other contributors
 License: Paintlib
 Comment:
  PICT loader by Amir Ebrahimi, based on paintlib code.
+
+Files: Source/FreeImage/NNQuantizer.cpp
+Copyright: 1994 Anthony Dekker
+           2001-2004 Herve Drolon
+License: NeuQuant
+Comment:
+ NeuQuant neural-net quantization algorithm, adapted for FreeImage.
+
+Files: cmake/libjpeg/*
+Copyright: 1991-1994 Thomas G. Lane
+           2009-2013 Guido Vollbeding
+License: IJG
+Comment:
+ Configuration header for the bundled libjpeg build. Only used when
+ FreeImageRe downloads and builds its own libjpeg, which the Debian build
+ never does.
+
+Files: Source/Plugins/PSDParser.cpp
+       Source/Plugins/PSDParser.h
+       Source/Plugins/PluginPSD.cpp
+Copyright: 2003-2007 FreeImage Group
+           2020-2026 Alexey Gruzdev and FreeImageRe contributors
+License: GPL-2.0 or GPL-3.0 or FIPL-1.0
+Comment:
+ These files state that they are "based on LGPL code created and
+ published by http://sourceforge.net/projects/elynx/" (eLynx Image
+ Processing SDK). The LGPL version is not given; the GPL-2.0 and GPL-3.0
+ options cover the combination.
 
 Files: debian/*
 Copyright: 2007 Federico Di Gregorio
@@ -221,34 +249,6 @@ License: Apache-2.0
  On Debian systems, the complete text of the Apache License, Version 2.0
  can be found in '/usr/share/common-licenses/Apache-2.0'.
 
-License: BSD-2-clause
- Microsoft Corporation Technical Documentation License Agreement for the
- specification "JPEG XR Device Porting Kit"
- Copyright 2013 Microsoft Corp.
- All rights reserved.
- .
- Redistribution and use in source and binary forms, with or without
- modification, are permitted provided that the following conditions are
- met:
- .
- * Redistributions of source code must retain the above copyright
- notice, this list of conditions and the following disclaimer.
- * Redistributions in binary form must reproduce the above copyright
- notice, this list of conditions and the following disclaimer in the
- documentation and/or other materials provided with the distribution.
- .
- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
- IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
- TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
- PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
- HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
- TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
- PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
- LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
- NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
 License: Paintlib
  The paintlib source code and all documentation are copyright (c) 1996-2002
  Ulrich von Zadow and other contributors.
@@ -275,3 +275,50 @@ License: Paintlib
     Ulrich von Zadow and other contributors.". This notice must be
     displayed in at least one place where the copyright for the software
     itself is displayed. The documentation must also contain this notice.
+
+License: NeuQuant
+ Any party obtaining a copy of these files from the author, directly or
+ indirectly, is granted, free of charge, a full and unrestricted
+ irrevocable, world-wide, paid up, royalty-free, nonexclusive right and
+ license to deal in this software and documentation files (the
+ "Software"), including without limitation the rights to use, copy,
+ modify, merge, publish, distribute, sublicense, and/or sell copies of the
+ Software, and to permit persons who receive copies from any such party to
+ do so, with the only requirement being that this copyright notice remain
+ intact.
+
+License: IJG
+ The authors make NO WARRANTY or representation, either express or implied,
+ with respect to this software, its quality, accuracy, merchantability, or
+ fitness for a particular purpose.  This software is provided "AS IS", and
+ you, its user, assume the entire risk as to its quality and accuracy.
+ .
+ This software is copyright (C) 1991-2013, Thomas G. Lane, Guido Vollbeding.
+ All Rights Reserved except as specified below.
+ .
+ Permission is hereby granted to use, copy, modify, and distribute this
+ software (or portions thereof) for any purpose, without fee, subject to
+ these conditions:
+ (1) If any part of the source code for this software is distributed, then
+ this README file must be included, with this copyright and no-warranty
+ notice unaltered; and any additions, deletions, or changes to the original
+ files must be clearly indicated in accompanying documentation.
+ (2) If only executable code is distributed, then the accompanying
+ documentation must state that "this software is based in part on the work
+ of the Independent JPEG Group".
+ (3) Permission for use of this software is granted only if the user
+ accepts full responsibility for any undesirable consequences; the authors
+ accept NO LIABILITY for damages of any kind.
+ .
+ These conditions apply to any software derived from or based on the IJG
+ code, not just to the unmodified library.  If you use our work, you ought
+ to acknowledge us.
+ .
+ Permission is NOT granted for the use of any IJG author's name or company
+ name in advertising or publicity relating to this software or products
+ derived from it.  This software may be referred to only as "the
+ Independent JPEG Group's software".
+ .
+ We specifically permit and encourage the use of this software as the
+ basis of commercial products, provided that all warranty or liability
+ claims are assumed by the product vendor.

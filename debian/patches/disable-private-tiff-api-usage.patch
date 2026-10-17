@@ -18,11 +18,9 @@ Description: Disable use of private libtiff / libjpeg-turbo headers
 Author: Anton Gladky <gladk@debian.org>
 Forwarded: not-needed
 Last-Update: 2026-08-21
-diff --git a/Source/FreeImage.h b/Source/FreeImage.h
-index 10bf25e..6635343 100644
 --- a/Source/FreeImage.h
 +++ b/Source/FreeImage.h
-@@ -1301,6 +1301,12 @@ DLL_API const char* DLL_CALLCONV FreeImage_TagToString(FREE_IMAGE_MDMODEL model,
+@@ -1301,6 +1301,12 @@ DLL_API const char* DLL_CALLCONV FreeIma
  // JPEG lossless transformation routines
  // --------------------------------------------------------------------------
  
@@ -35,7 +33,7 @@ index 10bf25e..6635343 100644
  DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransform(const char *src_file, const char *dst_file, FREE_IMAGE_JPEG_OPERATION operation, FIBOOL perfect FI_DEFAULT(TRUE));
  DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformU(const wchar_t *src_file, const wchar_t *dst_file, FREE_IMAGE_JPEG_OPERATION operation, FIBOOL perfect FI_DEFAULT(TRUE));
  DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGCrop(const char *src_file, const char *dst_file, int left, int top, int right, int bottom);
-@@ -1309,6 +1315,7 @@ DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformFromHandle(FreeImageIO* src_i
+@@ -1309,6 +1315,7 @@ DLL_API FIBOOL DLL_CALLCONV FreeImage_JP
  DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformCombined(const char *src_file, const char *dst_file, FREE_IMAGE_JPEG_OPERATION operation, int* left, int* top, int* right, int* bottom, FIBOOL perfect FI_DEFAULT(TRUE));
  DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformCombinedU(const wchar_t *src_file, const wchar_t *dst_file, FREE_IMAGE_JPEG_OPERATION operation, int* left, int* top, int* right, int* bottom, FIBOOL perfect FI_DEFAULT(TRUE));
  DLL_API FIBOOL DLL_CALLCONV FreeImage_JPEGTransformCombinedFromMemory(FIMEMORY* src_stream, FIMEMORY* dst_stream, FREE_IMAGE_JPEG_OPERATION operation, int* left, int* top, int* right, int* bottom, FIBOOL perfect FI_DEFAULT(TRUE));
@@ -43,8 +41,6 @@ index 10bf25e..6635343 100644
  
  
  // --------------------------------------------------------------------------
-diff --git a/Source/Plugins/PluginG3.cpp b/Source/Plugins/PluginG3.cpp
-index e681110..f6ea960 100644
 --- a/Source/Plugins/PluginG3.cpp
 +++ b/Source/Plugins/PluginG3.cpp
 @@ -20,8 +20,13 @@
@@ -63,7 +59,7 @@ index e681110..f6ea960 100644
  
  #include "FreeImage.h"
  #include "Utilities.h"
-@@ -100,7 +105,8 @@ G3ReadFile(FreeImageIO *io, fi_handle handle, uint8_t *tif_rawdata, tmsize_t tif
+@@ -100,7 +105,8 @@ G3ReadFile(FreeImageIO *io, fi_handle ha
  // Internal functions
  // ==========================================================
  
@@ -73,7 +69,7 @@ index e681110..f6ea960 100644
  copyFaxFile(FreeImageIO *io, fi_handle handle, TIFF* tifin, uint32_t xsize, int stretch, FIMEMORY *memory) {
  	uint32_t row;
  	uint16_t badrun;
-@@ -186,6 +192,7 @@ copyFaxFile(FreeImageIO *io, fi_handle handle, TIFF* tifin, uint32_t xsize, int
+@@ -186,6 +192,7 @@ copyFaxFile(FreeImageIO *io, fi_handle h
  
  	return (row);
  }
@@ -90,7 +86,7 @@ index e681110..f6ea960 100644
  static FIBITMAP * DLL_CALLCONV
  Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
  	//int verbose = 0;
-@@ -387,6 +394,7 @@ Load(FreeImageIO *io, fi_handle handle, int page, int flags, void *data) {
+@@ -387,6 +394,7 @@ Load(FreeImageIO *io, fi_handle handle,
  	return nullptr;
  
  }
@@ -107,8 +103,6 @@ index e681110..f6ea960 100644
  	plugin->save_proc = nullptr;
  	plugin->validate_proc = nullptr;
  	plugin->mime_proc = MimeType;
-diff --git a/Source/Plugins/XTIFF.cpp b/Source/Plugins/XTIFF.cpp
-index 04912b1..1a2951b 100644
 --- a/Source/Plugins/XTIFF.cpp
 +++ b/Source/Plugins/XTIFF.cpp
 @@ -30,7 +30,14 @@
@@ -164,7 +158,7 @@ index 04912b1..1a2951b 100644
  tiff_read_exif_tags(TIFF *tif, TagLib::MDMODEL md_model, FIBITMAP *dib) {
  
  	const TagLib& tagLib = TagLib::instance();
-@@ -564,46 +599,12 @@ tiff_read_exif_tags(TIFF *tif, TagLib::MDMODEL md_model, FIBITMAP *dib) {
+@@ -564,46 +599,12 @@ tiff_read_exif_tags(TIFF *tif, TagLib::M
  	// we want to know values of standard tags too!!
  
  	// loop over all Core Directory Tags
@@ -214,7 +208,7 @@ index 04912b1..1a2951b 100644
  	}
  
  	return TRUE;
-@@ -712,11 +713,14 @@ tiff_write_exif_tags(TIFF *tif, TagLib::MDMODEL md_model, FIBITMAP *dib) {
+@@ -712,11 +713,14 @@ tiff_write_exif_tags(TIFF *tif, TagLib::
  	}
  	
  	const TagLib& tag_lib = TagLib::instance();

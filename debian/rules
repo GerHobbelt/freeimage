@@ -5,6 +5,14 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 include /usr/share/dpkg/architecture.mk
 
+# Match the default of the installed FreeImage.h (see
+# restore-default-color-order.patch): BGR on little-endian, RGB on big-endian.
+ifeq ($(DEB_HOST_ARCH_ENDIAN),big)
+COLORORDER = RGB
+else
+COLORORDER = BGR
+endif
+
 %:
 	dh $@ --buildsystem=cmake
 
@@ -23,7 +31,7 @@ override_dh_auto_configure:
 		-DFREEIMAGE_WITH_LIBJPEGXL=OFF \
 		-DFREEIMAGE_WITH_PYTHON_BINDINGS=OFF \
 		-DFREEIMAGE_BUILD_TESTS=OFF \
-		-DFREEIMAGE_COLORORDER=BGR
+		-DFREEIMAGE_COLORORDER=$(COLORORDER)
 
 override_dh_installchangelogs:
 	dh_installchangelogs FreeImage-Whatsnew.txt

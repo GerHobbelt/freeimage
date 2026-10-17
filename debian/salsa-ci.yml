@@ -2,10 +2,4 @@ include:
   - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
 
 variables:
-  # Packaging a git snapshot (no upstream tag yet -- see debian/changelog).
-  # uscan's git HEAD mode can follow the repo fine, but its uversionmangle
-  # is ignored in that mode, so it can never match our 4.2.1~git... scheme
-  # (only its own hardcoded 0.0~git... form). Re-enable once there's a
-  # real tag to track.
-  SALSA_CI_DISABLE_USCAN: "yes"
   SALSA_CI_DISABLE_LICENSERECON: 0
