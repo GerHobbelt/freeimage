@@ -45,7 +45,7 @@ freeimage (4.2.1+ds-1~exp1) experimental; urgency=medium
     - CVE-2024-28579, CVE-2024-28582: HDR plugin memory errors.
   * Remove Ghislain Antony Vaillant from Uploaders. (Closes: #1138102)
 
- -- Anton Gladky <gladk@debian.org>  Sat, 17 Oct 2026 15:00:00 +0200
+ -- Anton Gladky <gladk@debian.org>  Sat, 17 Oct 2026 19:26:24 +0200
 
 freeimage (3.18.0+ds2-11) unstable; urgency=medium
 
