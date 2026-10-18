@@ -4,7 +4,7 @@ freeimage (4.2.1+ds-1~exp2) experimental; urgency=medium
     detect the architecture by pointer size instead of raising "Unknown
     architecture!".
 
- -- Anton Gladky <gladk@debian.org>  Sun, 18 Oct 2026 20:55:16 +0200
+ -- Anton Gladky <gladk@debian.org>  Sun, 18 Oct 2026 21:04:35 +0200
 
 freeimage (4.2.1+ds-1~exp1) experimental; urgency=medium
 
