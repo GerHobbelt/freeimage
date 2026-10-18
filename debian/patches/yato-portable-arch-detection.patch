@@ -1,0 +1,22 @@
+Description: Detect architecture by pointer size on non-x86/ARM64 targets
+ prerequisites.h only whitelists x86, x86_64 and arm64, and raises
+ #error "Unknown architecture!" everywhere else, which breaks the build on
+ armhf, ppc64el, s390x, loong64, riscv64 and the ports architectures.
+ YATO_X64/YATO_X86 are only used as a 64/32-bit marker, so fall back to
+ __SIZEOF_POINTER__ for other GCC/Clang targets.
+Author: Anton Gladky <gladk@debian.org>
+Forwarded: no
+Last-Update: 2026-10-18
+--- a/3rdParty/Yato/include/yato/prerequisites.h
++++ b/3rdParty/Yato/include/yato/prerequisites.h
+@@ -19,6 +19,10 @@
+ #define YATO_X64
+ #elif defined(__i386) || defined(_M_IX86) || defined(__ANDROID__)
+ #define YATO_X86
++#elif defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 8)
++#define YATO_X64
++#elif defined(__SIZEOF_POINTER__) && (__SIZEOF_POINTER__ == 4)
++#define YATO_X86
+ #else
+ #error "Unknown architecture!"
+ #endif

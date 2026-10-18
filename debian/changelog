@@ -1,3 +1,11 @@
+freeimage (4.2.1+ds-1~exp2) experimental; urgency=medium
+
+  * Fix FTBFS on non-x86/arm64 architectures: make the vendored Yato
+    detect the architecture by pointer size instead of raising "Unknown
+    architecture!".
+
+ -- Anton Gladky <gladk@debian.org>  Sun, 18 Oct 2026 20:55:16 +0200
+
 freeimage (4.2.1+ds-1~exp1) experimental; urgency=medium
 
   * New upstream release: switch to FreeImageRe 4.2.1, a maintained fork

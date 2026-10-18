@@ -10,3 +10,4 @@ use-system-libjxr.patch
 dlopen-libheif-soname.patch
 drop-private-jversion-include.patch
 disable-testing-of-jpeg-transform.patch
+yato-portable-arch-detection.patch
