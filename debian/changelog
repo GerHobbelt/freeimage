@@ -3,7 +3,7 @@ freeimage (4.2.1+ds-1~exp3) experimental; urgency=medium
   * Fix FTBFS on big-endian architectures: update identifiers in the
     FREEIMAGE_BIGENDIAN-only code of the BMP and DDS plugins.
 
- -- Anton Gladky <gladk@debian.org>  Mon, 19 Oct 2026 08:00:11 +0200
+ -- Anton Gladky <gladk@debian.org>  Mon, 19 Oct 2026 08:03:45 +0200
 
 freeimage (4.2.1+ds-1~exp2) experimental; urgency=medium
 
